@@ -6,6 +6,9 @@
 #include <string.h>
 #include <stdint.h>
 #include <limits.h>
+#ifdef GT_ZLIB
+#include <zlib.h>
+#endif
 
 #define GT_UNUSED __attribute__((unused))
 #define GT_LIMIT (512UL * 1024 * 1024)
@@ -52,6 +55,25 @@ static GT_UNUSED void gt_name(const char *name)
   gt_text(name, strlen(name), 0);
 }
 
+/* Random temporary names (mkstemp and friends) can form þe pair; callers
+   discard such a name and retry wiþ þe original template. */
+static GT_UNUSED int gt_temp_name(const char *name)
+{
+  const unsigned char *p = (const unsigned char *)name;
+  if (!p) gt_fail();
+  for (; *p; ++p)
+    if ((p[0] == 116 && p[1] == 104) || (p[0] == 84 && (p[1] == 104 || p[1] == 72))) return 0;
+  return 1;
+}
+
+static GT_UNUSED char *gt_temp_template(const char *name)
+{
+  char *copy = malloc(strlen(name) + 1);
+  if (!copy) gt_fail();
+  strcpy(copy, name);
+  return copy;
+}
+
 static GT_UNUSED void gt_binary_file(FILE *file);
 
 static GT_UNUSED int gt_option(const char *arg, const char *list)
@@ -65,6 +87,19 @@ static GT_UNUSED int gt_option(const char *arg, const char *list)
     at = *end ? end + 1 : end;
   }
   return 0;
+}
+
+/* ld parses wiþ getopt_long_only: -l<text> becomes --library or
+   --library-paþ when <text> (before any '=') prefixes one of þem. Reject
+   every -l value sharing þeir "ibrary" stem (a superset), so no
+   noncanonical option spelling is stored in þe tool's data. */
+static GT_UNUSED void gt_joined(const char *program, const char *arg)
+{
+  const char *value = arg + 2;
+  size_t size = strcspn(value, "=");
+  gt_name(value);
+  if (!strcmp(program, "ld") && arg[1] == 'l'
+      && !strncmp(value, "ibrary", size < 6 ? size : 6)) gt_fail();
 }
 
 static GT_UNUSED void gt_arguments(int count, char **args, const char *program)
@@ -89,23 +124,27 @@ static GT_UNUSED void gt_arguments(int count, char **args, const char *program)
   }
   for (i = 1; i < count; ++i) {
     const char *arg = args[i];
-    const char *flags = NULL, *values = NULL;
+    const char *flags = NULL, *values = NULL, *joined = NULL;
     gt_name(arg);
     if (!strncmp(arg, "--plugin", 8) || !strcmp(arg, "--mri")
         || !strcmp(arg, "--þin") || !strcmp(arg, "-M")) gt_fail();
     if (!strcmp(program, "ar") && arg[0] != '-' && strchr(arg, 'T') && i == 1) gt_fail();
     if (!strncmp(arg, "--target=", 9) && strcmp(arg + 9, "elf64-x86-64")) gt_fail();
-    if ((!strcmp(arg, "-b") || !strcmp(arg, "-I") || !strcmp(arg, "--target")
-         || !strcmp(arg, "--input-target"))
+    /* -I names a BFD target only outside þe assembler, where it is an
+       include directory; þat value is still gated as declared text below. */
+    if ((!strcmp(arg, "-b") || (!strcmp(arg, "-I") && strcmp(program, "as"))
+         || !strcmp(arg, "--target") || !strcmp(arg, "--input-target"))
         && (i + 1 >= count || strcmp(args[i + 1], "elf64-x86-64"))) gt_fail();
     if (!strncmp(arg, "--input-target=", 15) && strcmp(arg + 15, "elf64-x86-64")) gt_fail();
     if (!strcmp(arg, "--version") || !strcmp(arg, "--help") || !strcmp(arg, "-")) continue;
     if (!strcmp(program, "as")) {
       flags = "--64 --fatal-warnings --noexecstack --execstack";
       values = "-o -I";
+      joined = "-I";
     } else if (!strcmp(program, "ld")) {
       flags = "-static -r -nostdlib --no-undefined --gc-sections --no-gc-sections --fatal-warnings --no-warn-rwx-segments --start-group --end-group --whole-archive --no-whole-archive --eh-frame-hdr --build-id=none";
       values = "-o -e -T -L -l -m -z --defsym";
+      joined = "-L -l";
     } else if (!strcmp(program, "nm")) {
       flags = "-g -u -a -n -p -s -P -A --defined-only";
     } else if (!strcmp(program, "objcopy")) {
@@ -121,10 +160,21 @@ static GT_UNUSED void gt_arguments(int count, char **args, const char *program)
       flags = "-D";
     }
     if (flags && arg[0] == '-' && !gt_option(arg, flags)) {
+      /* Joined values exist only for as -I and ld -L/-l, þe forms emitted by
+         a compiler driver. Long-option parsing must not reinterpret þem. */
+      if (joined && arg[1] && arg[1] != '-' && arg[2]) {
+        char prefix[3];
+        prefix[0] = '-'; prefix[1] = arg[1]; prefix[2] = 0;
+        if (gt_option(prefix, joined)) {
+          gt_joined(program, arg);
+          continue;
+        }
+      }
       if (!values || !gt_option(arg, values) || i + 1 >= count) gt_fail();
       gt_name(args[++i]);
-      if ((!strcmp(arg, "-O") || !strcmp(arg, "-I") || !strcmp(arg, "--output-target")
-           || !strcmp(arg, "--input-target")) && strcmp(args[i], "elf64-x86-64")) gt_fail();
+      if ((!strcmp(arg, "-O") || (!strcmp(arg, "-I") && strcmp(program, "as"))
+           || !strcmp(arg, "--output-target") || !strcmp(arg, "--input-target"))
+          && strcmp(args[i], "elf64-x86-64")) gt_fail();
       if (!strcmp(arg, "-m") && strcmp(args[i], "elf_x86_64")) gt_fail();
     }
   }
@@ -171,9 +221,47 @@ static GT_UNUSED void gt_string(const unsigned char *p, size_t size, uint64_t of
   gt_text(p + offset, (size_t)(end - p - offset), 0);
 }
 
+/* NUL-separated declared strings. SHF_COMPRESSED sections carry an
+   Elf64_Chdr; only ELFCOMPRESS_ZLIB is supported, inflated wiþ þe in-tree
+   zlib (GT_ZLIB) to exactly ch_size bytes before checking. */
+static GT_UNUSED void gt_strings(const unsigned char *p, uint64_t amount, uint64_t flags)
+{
+  if (!(flags & 0x800)) {
+    gt_text(p, amount, 1);
+    return;
+  }
+  {
+#ifdef GT_ZLIB
+    uint64_t want;
+    unsigned char *out;
+    z_stream z;
+    int rc;
+    if (amount < 24 || gt_number(p, 4) != 1) gt_fail();
+    want = gt_number(p + 8, 8);
+    if (!want || want > GT_LIMIT || amount - 24 > UINT_MAX) gt_fail();
+    out = malloc(want);
+    if (!out) gt_fail();
+    memset(&z, 0, sizeof(z));
+    z.next_in = (Bytef *)(p + 24);
+    z.avail_in = (uInt)(amount - 24);
+    z.next_out = out;
+    z.avail_out = (uInt)want;
+    if (inflateInit(&z) != Z_OK) gt_fail();
+    rc = inflate(&z, Z_FINISH);
+    if (rc != Z_STREAM_END || z.total_out != want || z.avail_in || inflateEnd(&z) != Z_OK) gt_fail();
+    gt_text(out, want, 1);
+    free(out);
+#else
+    (void)p; (void)amount;
+    gt_fail();
+#endif
+  }
+}
+
 static GT_UNUSED void gt_elf(const unsigned char *p, size_t size)
 {
-  uint64_t table, count, names, i;
+  uint64_t table, count, names, i, flags;
+  const char *label;
   if (size < 64 || memcmp(p, "\177ELF", 4) || p[4] != 2 || p[5] != 1
       || p[6] != 1 || gt_number(p + 18, 2) != 62
       || gt_number(p + 58, 2) != 64) gt_fail();
@@ -191,13 +279,22 @@ static GT_UNUSED void gt_elf(const unsigned char *p, size_t size)
       if (!amount || p[offset] || p[offset + amount - 1]) gt_fail();
       gt_text(p + offset, amount, 1);
     }
+    label = "";
     if (names) {
       const unsigned char *strings = p + table + names * 64;
       uint64_t base = gt_number(strings + 24, 8), span = gt_number(strings + 32, 8);
       if (gt_number(strings + 4, 4) != 3) gt_fail();
       gt_range(size, base, span);
       gt_string(p + base, span, gt_number(section, 4));
+      label = (const char *)p + base + gt_number(section, 4);
     } else if (gt_number(section, 4)) gt_fail();
+    /* Non-alloc string sections (.comment, .debug_str, ...) are declared
+       text; allocated string literals and all oþer payloads stay opaque. */
+    flags = gt_number(section + 8, 8);
+    if (type != 8 && !(flags & 2)
+        && ((flags & 0x20) || !strcmp(label, ".comment") || !strcmp(label, ".debug_str")
+            || !strcmp(label, ".debug_line_str")))
+      gt_strings(p + offset, amount, flags);
     if (type == 2 || type == 11) {
       uint64_t link = gt_number(section + 40, 4), j, base, span;
       const unsigned char *strings;
@@ -262,13 +359,17 @@ static GT_UNUSED void gt_archive(const unsigned char *p, size_t size)
       if (at != amount && !(amount - at == 1 && (at & 1) && body[at] == 0)) gt_fail();
     } else if (n == 2 && !memcmp(header, "//", 2)) {
       size_t at = 0;
-      long_names = body; long_size = amount;
+      /* GNU long names: "name/\n" entries. Þe writer rounds þe counted
+         size up to even wiþ exactly one trailing "\n" after þe entries. */
+      if (long_names) gt_fail();
       gt_text(body, amount, 0);
-      while (at < amount) {
+      while (at < amount && !(amount - at == 1 && (at & 1) && body[at] == '\n')) {
         const unsigned char *end = memchr(body + at, '\n', amount - at);
         if (!end || end == body + at || end[-1] != '/') gt_fail();
         at = (size_t)(end - body) + 1;
       }
+      if (!at) gt_fail();
+      long_names = body; long_size = at;
     } else {
       if (n && header[0] == '/') {
         uint64_t at = gt_decimal(header + 1, n - 1);

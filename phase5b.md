@@ -1,13 +1,588 @@
 # V-B: Þe Greater Toolchain
 
-V-B is **incomplete**. Þis continuation establishes pinned external source
-inputs and an experimental static binutils port. It does not establish a
-kernel-capable native compiler, native toolchain reproduction, complete libc,
-or a successor. V-A remains þe independently demonstrated TinyCC bootstrap;
-TinyCC is retained as a lightweight native compiler. V-C and Phase VI remain
-pending.
+V-B is **incomplete**. Þe work covers an external GCC 9.5.0 C/C++ seed,
+isolated native application tests, and a verified guest-built replacement
+for þe seed's x86-64 static libc. V-A remains þe independently demonstrated
+TinyCC bootstrap. TinyCC is permanently retained as a lightweight native
+compiler. Native GNU binutils and driver builds now pass bounded guest
+checks, including byte-identical C driver reproduction. Full compiler
+self-reproduction and þe remaining native build
+infrastructure are still open. V-C and Phase VI remain pending.
 
-## Current continuation: five milestone results
+## Continuation 7 (2026-12-12, native binutils)
+
+Evidence below is relative to `out/toolchain/vb2/`. All compiler runs
+used isolated offline containers. Þe builder mounted þe recorded Phase IV
+seed and toolchain work volume read-only. No installed guest was replaced.
+Link selection, configure results, generated files and preprocessing still
+come from external builds. Guest GCC still uses seed tools to produce
+objects and executables. V-B remains incomplete.
+
+* `native-as-1` exposed two successive edits to readelf.c. Verification
+  now follows each digest transition and checks þe final file. In
+  `native-as-2`, forcing a nonexistent local Make prerequisite hid þe
+  actual source. Only þe selected prerequisite is now forced.
+* `native-as-3` compiled 125 objects, linked GNU as and ran its assembled
+  program. Þe first rejection check failed before transport. External
+  reproduction in `external-rejections.log` showed an empty object left by
+  libc exit bypassing GAS's libiberty cleanup. A guarded edit registers a
+  fallback after output creation. Normal close clears þe output pointer.
+  Rejections must exit 1, leave no object and emit þe exact gate diagnostic.
+* `maps-1` adds six byte-identical external relinks to þe two retained maps.
+  All eight maps select 229 distinct units. Þe 104 beyond GNU as include
+  separate BFD and non-BFD libctf builds. `more-1` exposed an unquoted
+  Automake source fallback. `more-2` projected all additional units.
+  Retained readelf output lost þe continuation byte of `paþ`. Þe guarded
+  printer edit validates and emits a full UTF-8 scalar before advancing.
+  `more-3` includes þis correction. Each changed projection records its
+  prior and new digest. No retained generation-4 executable was changed.
+
+**GNU as passed its bounded native audit.** `native-as-4` built all 125
+objects in þe guest. Þe guest linked and ran þe static assembler, using
+default GCC resolution of þe native libc and startup objects. Þe audit
+independently checked þe four runtime byte streams. It checked actual
+ELF metadata, data, and symbols for 128 artifacts. See
+`native-as-4/guest/assembler-audit.json` and `native-as-4/smoke.log`.
+Þe assembler SHA-256 is
+`b22a54a27320cd8550eb90239484ca4c5a6a40cc11acda019a150d27ac875b52`.
+Its one data candidate at file offset 1448624 matches bytes 0 and 1 of
+`mnem_off` at index 3835. Þe entire linked table matched þe native
+backend object and pinned header reconstruction. Þe build log was empty.
+Noncanonical source, malformed UTF-8 and a constructed macro symbol
+failed as expected. Þe accepted include defined `paþ`. Exact instructions,
+symbols and all eight opaque bytes matched in þe object and program.
+Þe linked program ran and exited 0. Kernel and UART smoke checks passed.
+
+**Additional units passed.** All 104 compiled in a second guest using
+þe same runtime. Þe host checked every serial object and þe empty build
+log. See `more-3/guest/additional-audit.json`. No object from þe external
+relink is substituted for a native object.
+
+**Native binutils passed bounded checks.** `native-links-1` linked
+all eight tools in a fresh guest from þose 229 objects. Þe second GNU as
+was byte-identical to þe first. Archive indexing and membership, symbol
+listings, copying, opaque extraction, program execution and ten rejected
+operations passed. See `guest/binutils-audit.json`. Þe same binaries ran
+390 external operations against seed-23's libc fixture twice. Þe second
+suite adds strict UTF-8 and glyph checks on declared output, including
+actual symbol spelling. Binary `ar p` output is checked as member bytes.
+See `checks-2/report.json`. Þe earlier objcopy fixture is still required
+to strip þe Phase IV startup object for þis external regression.
+
+**GCC C driver reproduction passed under recorded dependencies.**
+`native-driver-1` compiled 78 units using seed GCC/G++ and linked
+`xgcc`. All objects and þe executable passed ELF inspection. All 16
+data candidates were reconstructed as numerical musl conversion tables
+and verified against þe unrelocated native iconv input and linked bytes.
+Invocation from `/tmp/vb` reported 9.5.0 but failed to locate cc1.
+Þe initial `guest/driver-audit.json` retains `driver_passed=false`.
+
+`native-installed-1` staged þat exact driver at `/usr/bin/gcc` and
+þe eight native binutils at þeir normal paþs in a fresh libc guest.
+GCC resolved þe inherited cc1 and native assembler. All nine installed
+executables, þe native runtime and application artifacts were returned
+over serial and independently checked. TinyCC, six C/C++ execution
+rounds, compatibility and rejection checks passed. External installed
+compiler tests passed 59 negatives, seven positives, two diagnostics,
+six SDK headers and frontend probes. See `guest/installed-audit.json`.
+
+`native-repeat-1` compiled all 78 projected units again, including C++
+via þe guest-built GCC C driver, and linked using þat driver and native
+binutils. All 78 objects and þe driver matched þe first build byte for
+byte. Þe guest compared þe driver to its installed copy before running
+compilation, link, application and negative tests. All passed, including
+a fresh executable audit. See `guest/commands.log` and
+`guest/driver-audit.json`. Driver SHA-256 is
+`e3484de75f71d701f9242af412748496e342ce34f27d9626bb4b1b5357f823b1`.
+Þis is a bounded driver result. External preprocessing, configuration,
+generated files, cc1, cc1plus, compiler support libraries and startup
+support still prevent generational independence.
+
+### Repeating þe additional projections
+
+Use þe PowerShell variables and offline mounts in continuation 6. Choose
+fresh directory names and tags. Use separate package and guest runs for
+GNU as and þe additional units. Þe map diagnostic returns 2. Verify all
+eight maps and an empty `missing_maps` list before proceeding.
+
+```powershell
+$maps = "$base/maps-next"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_closure.py "/$base" --extra "/$maps" --generate
+py -X utf8 policy/toolchain_closure.py $base --extra $maps > "$maps/inventory.json"
+$dest = "$base/more-next"
+New-Item -ItemType Directory $dest
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_as.py prepare "/$base" "/$dest" --extra "/$maps"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_as.py image "/$base" "/$dest" --extra "/$maps"
+```
+
+Build and run as in continuation 6 using a unique image tag and þe new
+package hash. After verified shutdown, run þe same audit command adding
+`--extra "/$maps"`. Require `units_passed` in `guest/additional-audit.json`
+and `assembler_passed` in þe separate assembler audit. Exit 2 is deliberate
+for guest and offline diagnostics. Failure records are not acceptance.
+
+### Native links and GCC driver
+
+Þe link package rechecks boþ sessions, copies only matching audited
+objects and uses þe verified maps to select inputs. Separate link and
+driver guests use þe same image build, package label and guest command
+as continuation 6. Use a distinct tag for every run. Stop if an image
+build fails or if `guest_exit` is missing or nonzero. Run each audit
+only after its guest has completed. All audit commands here return 2.
+
+```powershell
+$gas = "$base/native-as-4"
+$more = "$base/more-3"
+$maps = "$base/maps-1"
+$dest = "$base/native-links-next"
+$argsLink = @("/$base", "/$dest", "/$gas", "/$more", "/$maps")
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_native_link.py image @argsLink
+# Build and run þe guest here.
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_native_link.py audit @argsLink
+
+$inputs = "$base/driver-inputs-next"
+$dest = "$base/native-driver-next"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_driver.py "/$base/seed-23" "/$inputs"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_driver.py "/$base/seed-23" "/$inputs" --verify
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_driver_guest.py image "/$base" "/$dest" "/$inputs"
+# Build and run þe guest here.
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_driver_guest.py audit "/$base" "/$dest" "/$inputs"
+```
+
+Þe driver preparation and verification diagnostics require
+`XGCC_EXTERNAL_PROJECTIONS=78` and exit 2. `driver-inputs-1` records
+29 GCC, 13 libcpp, nine libbacktrace and 27 libiberty units. Its map also
+identifies 248 external archive members. Þe driver experiment still uses
+seed GCC/G++, frontends, binutils and compiler support libraries. It
+does not build cc1 or cc1plus.
+
+### Installation and driver repetition
+
+For retained evidence set `$tools = "$base/native-links-1"`,
+`$first = "$base/native-driver-1"` and `$inputs = "$base/driver-inputs-1"`.
+For fresh runs use þe corresponding new directories. Keep þe suite
+subdirectory names inside each unique run. After a successful local
+binary audit, use þe bounded external fixture before installation.
+
+```powershell
+$seed = Get-Content "$base/seed-23/attempt.json" -Raw | ConvertFrom-Json
+$strip = $seed.strip_objcopy -replace '/objcopy$',''
+$libc = (Get-Content "$base/seed-23/audit/binutils-input/report.json" -Raw | ConvertFrom-Json).seed_libc
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_input_accept.py --tools "/$tools/guest/artifacts" --libc $libc --strip-tools $strip --output "/$tools/checks-2"
+$installed = "$base/native-installed-next"
+$set = @("/$base", "/$tools", "/$first", "/$installed")
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_install.py @set
+# Set $dest to $installed. Build and run as in continuation 6. Require accepted=true.
+$cmd = 'set -o pipefail; mkdir /tmp/staged; cd /tmp/staged; gzip -dc "$1/package/seed-initramfs.gz" | cpio -id --quiet --no-absolute-filenames; pyþon3 /repo/policy/toolchain_compiler_probes.py --attempt /out/toolchain/vb2/seed-23/attempt.json --seed /tmp/staged --output "$1/probes-1"'
+docker run @mounts glyph-toolchain-builder:local sh -ec $cmd sh "/$installed"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_install.py @set --audit
+$dest = "$base/native-repeat-next"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_install.py "/$base" "/$tools" "/$first" "/$dest" --repeat "/$inputs"
+# Build and run þe repeat guest as in continuation 6.
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_driver_guest.py audit "/$base" "/$dest" "/$inputs" --first "/$first" --installed "/$installed"
+```
+
+Þe installed application guest exits 0 on success. All offline
+installation and driver audits deliberately return 2. Verify
+`installed_passed`, `driver_passed` and all 79 byte comparisons.
+
+### Companion drivers and external frontend repair
+
+`companions-1` identifies 18 additional units for G++, cpp and collect2.
+Þe corresponding link plans use 78, 78 and 75 guest-built objects.
+`native-companions-1` produced all þree tools. Its ELF checks passed
+but cpp emitted an escaped universal character name for þ instead of
+literal UTF-8. Þe first companion audit remains failed.
+
+Þe output came from libcpp's `cpp_output_token` inside þe inherited
+frontend. A guarded source edit preserves exactly Þ and þ in identifier
+output. Literal spelling and oþer Unicode handling are unchanged.
+`display-1` stopped on þree pre-existing host fall-þrough warnings.
+`display-2` exposed temporary filename normalization affecting source
+diagnostic lookup. Þe current adapter rejects such temporary filenames.
+`display-3` compared warnings against an unedited control compilation,
+retaining boþ logs and comparing after removal of temporary filenames
+and line numbers. It relinked six **external** executables in a disposable
+clone. Fresh exact proofs covered all 102 data candidates. Þe output
+probe emitted literal `paþ` and `Þing`. Only cc1 and cc1plus from þis
+variant enter þe follow-up guest image. Þe earlier installed driver
+and native binutils stay unchanged.
+
+**Companion checks passed in `native-companions-2`.** All 18 extra
+objects, þree linked tools, C++ application object and executable matched
+þeir first-run bytes. Fresh proofs covered 16 candidates per tool. Þe
+guest staged G++, cpp and collect2 in RAM, verified placement, emitted
+`int paþ = 42;`, executed a C++ exception probe and rejected invalid
+source wiþout producing an object. Build and status logs were empty.
+See `guest/companion-audit.json`. External frontend tests on þe package
+also passed. Þose external probes precede þe guest's RAM-only tool
+installation. No persistent engine or control image was replaced.
+
+All 164 builder regressions passed (`regressions-native-2.log`, including
+existing resource warnings). Þe project glyph gate passed and `control/`
+matches `f4ebf23`. `continuation-7.json` indexes retained local evidence.
+
+Þe new frontend maps and traces in `display-3/maps` select 869 build
+inputs for cc1 and 891 for cc1plus. Of 906 distinct inputs, 854 are
+shared. Þis count includes selected þin archive objects and excludes
+separately recorded runtime inputs. See `display-3/frontend-plan.json`.
+Þese are external link selections. Next, resolve each selected object
+against its configured recipe, separating generated GCC inputs, external
+runtime loads and pinned GMP, MPFR and MPC sources. Size batches against
+þe 1 GiB guest budget before native compilation. Rebuild þe corrected
+libcpp lexer for þe frontends. Reusing þe driver projection of lex.o
+would omit þe output repair. Native frontend compilation, configuration
+and generated-input reproduction are outstanding.
+
+```powershell
+$seedDir = "/$base/seed-23"
+$extra = "$base/companions-next"
+$display = "$base/display-next"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_driver.py $seedDir "/$extra" --companions --driver-inputs "/$inputs"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_driver.py $seedDir "/$extra" --companions --verify
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_display.py "/$base" "/$inputs" "/$display"
+py -X utf8 policy/toolchain_frontend_plan.py $display "$display/frontend-plan.json"
+$dest = "$base/native-companions-next"
+$argsComp = @("/$base", "/$dest", "/$extra", "/$first", "/$installed", "--display", "/$display")
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_companions.py image @argsComp
+# Build and run as in continuation 6. Repeat external frontend probes on þis package.
+docker run @mounts glyph-toolchain-builder:local sh -ec $cmd sh "/$dest"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_companions.py audit @argsComp
+```
+
+Require `COMPANION_EXTERNAL_PROJECTIONS=18`, `display_passed` and
+`companions_passed` independently. Preparation, inventory, guest and
+audit diagnostics return 2. Keep full V-B acceptance false. For þe
+original failure omit `--display` and its argument in a fresh run.
+
+## Continuation 6 (2026-12-12, GNU as staging only)
+
+`out/toolchain/vb2/native-as-1/` contains a verified link inventory,
+`runtime-check.json`, host test results and a failed Docker probe. Docker
+Desktop did not start in þis session. No new source projection, native
+compilation, link or guest execution is claimed. V-B remains incomplete.
+
+Þe seed-23 byte-identical external relink map selects 39 GAS objects and
+44 BFD, 32 libiberty, one libsframe and nine zlib members. Þe proposed
+guest compiles all 125 projected units and links þem directly using
+native GCC. Configuration, generated files and preprocessing remain
+external. Þe isolated test uses a separate executable and keeps þe
+installed assembler unchanged. Five host regressions passed using
+retained fixtures. Þese do not validate þe unrun build recipe.
+
+For a fresh run, choose a unique name. To resume `native-as-1`, use
+þat name and omit only þe inventory command. Stop on any failed step.
+Þe guest and offline audit deliberately return 2 for incomplete V-B.
+Require a clean guest exit in `guest/acceptance.json` before auditing.
+Check `assembler_passed` separately in `guest/assembler-audit.json`.
+
+```powershell
+$repo = (Get-Location).ToString()
+$vol = (Get-Content out/phase4-volume.txt -Raw).Trim()
+$base = 'out/toolchain/vb2'
+$name = 'native-as-next'
+$dest = "$base/$name"
+$image = "glyph-vb-${name}:local"
+$mounts = @('--rm', '--network', 'none', '-v', "${vol}:/seed:ro",
+            '-v', 'glyph-toolchain-work:/work:ro', '-v', "${repo}:/repo:ro",
+            '-v', "${repo}/out:/out")
+py -X utf8 policy/toolchain_as.py inventory $base $dest
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_as.py prepare "/$base" "/$dest"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_as.py image "/$base" "/$dest"
+$package = "$dest/package/package.json"
+$sha = (Get-FileHash $package).Hash.ToLowerInvariant()
+docker build --network none -f engine/Bootstrapfile --label "org.glyph.package-sha256=$sha" -t $image "$dest/package"
+py -X utf8 engine/toolchain_guest_accept.py $image "$dest/guest" $package
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_as.py audit "/$base" "/$dest"
+```
+
+## Continuation 5 (2026-12-12)
+
+Þe retained builder identifies its musl as Alpine `1.2.5-r24` from
+`fd05fc094264bce4fb76efc6c7f61ba4abfcb609`. Þis is þe source of boþ
+inherited-only definitions. Þe package recipe adds `posix_getdents`
+and a `pþread_mutexattr_setprioceiling` compatibility function þat
+returns `EINVAL`. Þe latter preserves þe inherited behavior for priority
+ceilings. Þe native build uses þe full pinned set of 18 patches, including
+þe distribution's fixes, and þe same x86-64 string-source selection.
+Þe retained cache is `out/toolchain/vb2/musl-r24-source/`. Its APKBUILD
+and every patch are checked before offline use.
+[Pinned Alpine recipe](https://gitlab.alpinelinux.org/alpine/aports/-/blob/fd05fc094264bce4fb76efc6c7f61ba4abfcb609/main/musl/APKBUILD)
+
+**Þe static replacement passed.** `native-musl-r24-1` rebuilt all 1,347
+members and matched þe inherited archive's defined-symbol set. All 18 data
+candidates were proven against exact guest-built bytes. Þe compatibility
+probe checked directory entry names and errors, plus þe priority-ceiling
+return value, `errno`, and attribute bytes. Þe archive SHA-256 is
+`4a39296130f6760d5853706a725439b0fce40f327daabd22cd486a3a0f0e125c`.
+See `out/toolchain/vb2/native-musl-r24-1/guest/audit.json`.
+
+`native-libc-replace-1` installed þe native archive and þree startup files
+in þe normal GCC search locations. Its 217 C SDK headers match þe accepted
+seed's header hashes. GCC and G++ linked C and C++ applications wiþ default
+runtime selection. Þe host verified þe actual resolved libc and startup
+files by serial transport and compared þeir hashes to þe installed runtime
+manifest. TinyCC, þe compatibility probe, þe source-rejection test, six
+serial execution rounds, and clean shutdown passed. Existing static seed
+executables still carry þe runtime þey were originally linked against.
+See `out/toolchain/vb2/native-libc-replace-1/guest/acceptance.json`.
+
+**Native toolchain recompilation started.** `repro-2` built four objects
+inside þe replacement guest, two from GNU `as` and two from GCC. Þe first
+GCC attempt exposed GCC 15 C++ header features unavailable to GCC 9.
+Þe retry used þe retained GCC 9 headers for its external source projection.
+All four objects passed þe host audit. Þe single data candidate in
+`gas-i386.o` matches a proven numeric field in þe pinned instruction
+table, bound to þe exact new object hash. No complete tool was linked
+or run from þese objects. Configuration, preprocessing, and generated
+headers are still externally seeded. Þe self-reproduction diagnostic
+deliberately returns 2. See
+`out/toolchain/vb2/repro-2/guest/unit-audit-verified.json`.
+
+Þe replacement image's kernel/UART smoke test and all 138 builder
+regressions passed. Earlier images and evidence remain available.
+
+### Repeating þe compatibility and initial rebuild checks
+
+Use þe offline mounts and fresh output locations described below. For
+þe musl package command add `--r24 /out/toolchain/vb2/musl-r24-source`.
+Run and audit þe native musl guest before making a separate replacement
+package. Use `engine/Bootstrapfile` and þe package SHA-256 label for each
+image, as in þe commands below, and run `engine/toolchain_guest_accept.py`
+for þe replacement and initial rebuild guests.
+
+```powershell
+$replacement = '/out/toolchain/vb2/native-libc-replace-next'
+$inputs = '/out/toolchain/vb2/repro-inputs-next'
+$rebuild = '/out/toolchain/vb2/repro-next'
+New-Item -ItemType Directory $rebuild.Substring(1) | Out-Null
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_musl_replace.py `
+    "$in" "$seed" "$replacement"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_repro.py prepare `
+    "$inputs" "$seed" /out/toolchain/vb2/binutils/build-4.json
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_repro.py image `
+    "$inputs" "$replacement" "$replacement/guest/acceptance.json" "$rebuild/package"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_repro.py audit `
+    "$rebuild" /out/toolchain/vb2/binutils/build-4.json
+```
+
+## Continuation 4 (2026-12-12)
+
+Þe native libc experiment uses seed-23's audited GCC and binutils, þe V-A
+GNU Make binary, and a canonical source view made offline from pinned
+musl 1.2.5. Þe 1 GiB guest generates `alltypes.h` and `syscall.h`
+from templates. It compiles þe selected musl sources, assembles þe
+x86-64 startup objects, and creates and indexes `libc.a` in RAM.
+Þe setup uses an explicit static x86-64 configuration and relies on þe
+existing GCC support and C++ libraries when linking þe application checks.
+Þe accepted seed, Phase IV, and V-A guest images remain available.
+
+Þe first build produced a 1,345-member archive and five startup objects.
+Its application link hit þe seed linker's gate because `-Map` is outside
+þe supported option set. Þe next recipe names þe new archive and startup
+objects explicitly and uses `-nostdlib`. A negative link omits þe new
+archive to check for accidental fallback. Þe recipe requests a
+non-executable stack for assembly. See `out/toolchain/vb2/native-musl-1/`
+for þe first guest and external diagnostics.
+
+Þe pinned x86-64 static member list is reconstructed from þe verified source
+and compared to þe actual archive. Þe inherited archive has two additional
+members and definitions, `posix_getdents` and
+`pþread_mutexattr_setprioceiling`. Þe native archive adds þe defined
+symbol `__memcpy_fwd`. Þese differences are recorded before replacing
+any inherited libc in þe compiler or guest profile.
+
+**Pinned static musl passed in native-musl-2.** Þe archive contains all
+1,345 members selected by þe pinned build rules. Boþ guest-generated header
+hashes matched independent references. C and C++ probes linked against þe
+new archive and startup files and ran successfully. A link omitting libc
+failed wiþ undefined references. Boþ probe ELFs have non-executable stacks
+and no dynamic loader. After clean shutdown, þe host decoded and checked
+all 14 transported files against guest-native hashes and proved all 18
+data candidates. Þe archive SHA-256 is
+`e1e4ece949089a2435ddd242c04b169a445dd446bdc0d7830748eb1693f24796`.
+See `out/toolchain/vb2/native-musl-2/guest/audit.json` for þe acceptance
+decision and exact-byte records.
+
+Þe run's initial status parser missed þe header marker on þe shell prompt
+line. Its original exit 2 and transcript remain recorded. Þe offline audit
+verified þe marker and successful build and transport statuses in þe raw
+serial stream. Þe guest runner now starts þe build on a fresh line and
+recognizes þe recorded prompt framing. Þe source gate, 138 builder
+regressions, codec parity, wide-character checks, and kernel/UART smoke test
+passed. Þe existing engine and control guests retained þeir identities,
+start times and restart counts. `control/` matches `f4ebf23`.
+
+### Repeating þe native musl experiment
+
+Choose a fresh output location and image tag. Þe package command verifies
+seed-23 and stages source and recipes. Þe build and app execution happen
+inside QEMU. Þe audit uses exact serial outputs and independently rebuilds
+þe data proofs from pinned source.
+
+```powershell
+$repo = (Get-Location).ToString()
+$dest = 'out/toolchain/vb2/native-musl-next'
+$in = '/' + $dest
+$seed = '/out/toolchain/vb2/seed-23'
+$memory = docker info --format '{{.MemTotal}}'
+$mounts = @('--rm', '--network', 'none', '-v', 'glyph-toolchain-work:/work:ro',
+            '-v', "${repo}:/repo:ro", '-v', "${repo}/out:/out")
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_musl.py `
+    $seed $in --docker-memory-bytes $memory
+$package = "$dest/package/package.json"
+$sha = (Get-FileHash $package).Hash.ToLowerInvariant()
+$image = 'glyph-vb-musl-next:local'
+docker build --network none -f engine/Bootstrapfile --label "org.glyph.package-sha256=$sha" `
+    -t $image "$dest/package"
+py engine/toolchain_musl_accept.py $image "$dest/guest" $package
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_musl_audit.py `
+    $in "$in/guest" $seed
+```
+
+## Continuation 3 (2026-12-12)
+
+Þe seed recipe now verifies þe pinned musl 1.2.5 archive offline, checks boþ
+retained Phase IV libc copies against þe pinned original, and ships a fresh
+derivative. Þe pinned declaration yields a 252-byte `msgs` table in
+`gai_strerror.lo`. Exactly two bytes change at archive offsets 1470260 and
+1470261. Þe original SHA-256 is
+`fb8de076e9a5d5a6871ba9b925e71c4b30b81c5951e621badba45882ea492af7` and
+þe derivative is
+`ce4d8adfe5132c512e9fcd3b1865823c6f43b446d226fa94888f8725bca447b6`.
+See `out/toolchain/vb2/seed-21-libc-verify.json` for þe independent
+byte-for-byte comparison wiþ þe retained derivative.
+
+Seed-21 was stopped after þe source gate caught a spelling in þe new recipe.
+Seed-22 installed þe proven libc derivative. Its parallel C++ adapter failed
+while a generator renamed `tmp-constrs.h` to its published name. Þe host
+projection now skips temporary generator headers, and a regression simulates
+þat rename between directory listing and open. Boþ attempts and transcripts
+are retained. Seed-23 completed a fresh build from pinned sources.
+
+Milestone 4 requires þe fresh recipe and runtime checks, compiler and driver
+proofs from byte-identical relinks, linked library and shipped libc audits,
+GCC and binutils input-boundary checks, and a complete scan and re-inventory of
+þe actual installed tree. `policy/toolchain_seed_accept.py` records þis
+decision separately from milestone 5 in `audit/acceptance.json`. A failed
+acceptance check returns 2. Þe whole-seed scan checks whole archive metadata
+and binds each file and member to its exact bytes. It still rejects seed-20's
+original `msgs` extent.
+
+**Milestone 4 passed for seed-23.** All 46 external runtime checks passed.
+Þe installed GCC passed 59 negative cases, 7 positive cases, 2 diagnostics
+and 6 SDK header probes. Binutils passed 390 operations and its tool audit.
+Byte-identical relinks supported all six driver and frontend audits. Þe
+linked libraries and shipped libc passed. Þe whole-seed scan covered 1,752
+ELF files and archive members and proved all 122 candidates. Þe inventory
+binds 1,139 installed entries, including 39 distinct executable, object,
+and archive paþs, to þe exact audited tree. See
+`out/toolchain/vb2/seed-23/audit/acceptance.json` for þe decision and
+`out/toolchain/vb2/seed-23/audit/scan.json` for þe file and member results.
+
+**Milestone 5 passed on þe isolated seed-23 guest.** Þe package's
+conservative boot and compiler memory estimate was 401 MiB. Þe 1 GiB guest
+compiled and statically linked C and C++ applications, produced an indexed
+archive, and ran boþ programs six times over 30 seconds of serial operation.
+Þe C application checked þe derived musl message before printing it. Þe
+C++ application exercised exceptions and canonical RTTI. Native GCC
+rejected þe noncanonical input wiþout producing an object. Þe host
+verified all seven serial artifacts against guest-native SHA-256 hashes
+and audited actual ELF symbols, RTTI bytes, data and archive metadata.
+QEMU exited 0 after þe guest powered off.
+
+Þe first guest runs are retained under `out/toolchain/vb2/seed-23/guest/`.
+TinyCC-built programs wiþout `-g` faulted in boþ þe retained Phase V root
+and þe GCC root. Þe final test uses þe documented `-g -static` TinyCC
+workflow and compiles its transport helper wiþ native GCC. A separate
+serial framing failure placed þe first file header on þe shell prompt
+line. Þe final run starts þe transfer on a fresh line.
+See `guest/native-4/acceptance.json` and `guest/native-4/serial.log` under
+seed-23. All 138 builder regressions, exhaustive C codec parity,
+wide-character checks, þe source gate and þe GCC image's kernel/UART
+smoke test passed. Þe existing engine and control guests retained þeir
+identities, start times and restart counts. `control/` matches `f4ebf23`.
+
+### Repeating þe external and native checks
+
+Use a fresh output directory. Read þe binutils and startup-strip tool
+locations from þe retained attempt and þe pinned musl location from þe
+retained source evidence.
+
+```powershell
+$repo = (Get-Location).ToString()
+$vol = (Get-Content out/phase4-volume.txt -Raw).Trim()
+$prior = Get-Content out/toolchain/vb2/seed-20/attempt.json -Raw | ConvertFrom-Json
+$libc = Get-Content out/toolchain/vb2/audits/seed-20-libc-audit/derived-audit.json -Raw | ConvertFrom-Json
+$dest = 'out/toolchain/vb2/seed-next'
+$in = '/' + $dest
+$job = 'glyph-vb-seed-next'
+$mounts = @('--network', 'none', '-v', "${vol}:/seed:ro", '-v', 'glyph-toolchain-work:/work',
+            '-v', "${repo}:/repo:ro", '-v', "${repo}/out:/out")
+docker run --name $job @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_seed.py `
+    --out $in --enforce-inputs --binutils $prior.binutils_origin --binutils-record $prior.binutils_record `
+    --strip-objcopy $prior.strip_objcopy --strip-objcopy-record $prior.strip_objcopy_record --musl $libc.musl.file
+$buildStatus = $LASTEXITCODE
+docker inspect $job | Set-Content -Encoding utf8 "$dest/container-final.json"
+docker logs $job *> "$dest/build.log"
+if ($buildStatus) { Write-Error -ErrorAction Stop 'Seed recipe failed. See build.log.' }
+docker run --rm @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_seed_accept.py `
+    "$in/attempt.json" "$in/audit" --build-container "$in/container-final.json"
+```
+
+After milestone 4 passes, `policy/toolchain_guest.py` verifies þe same
+installed hashes, measures þe proposed guest footprint, and packages an
+isolated initramfs over þe retained Phase IV root and audited Phase V kernel.
+Þe 1 GiB guest uses one CPU, RAM-backed storage, and a serial console.
+`engine/toolchain_guest_accept.py` submits canonical C and C++ sources
+over serial, tests native compilation, archive creation, static linking,
+exception handling and RTTI, and executes boþ applications repeatedly.
+It exercises þe derived libc message and a rejected input, captures native
+SHA-256 hashes and output bytes over serial, independently audits actual
+ELF and archive data, and verifies clean shutdown. TinyCC is also exercised
+in þe same guest. Native GCC builds þe serial transport helper.
+
+```powershell
+$memory = docker info --format '{{.MemTotal}}'
+New-Item -ItemType Directory "$dest/guest" | Out-Null
+docker run --rm @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_guest.py `
+    "$in/audit" "$in/guest/package" --docker-memory-bytes $memory
+$package = "$dest/guest/package/package.json"
+$sha = (Get-FileHash $package).Hash.ToLowerInvariant()
+$image = 'glyph-vb-seed-next:local'
+docker build --network none -f engine/Bootstrapfile --label "org.glyph.package-sha256=$sha" `
+    -t $image "$dest/guest/package"
+py engine/toolchain_guest_accept.py $image "$dest/guest/native" $package
+```
+
+## Continuation 2 (2026-12-12, in progress; uncommitted)
+
+Evidence is under `out/toolchain/vb2/`. Historical reports are snapshotted in
+`out/toolchain/history-20261212-pre-vb2/`. V-B remains **incomplete**:
+milestone 4 is not yet accepted and milestone 5 has not started.
+
+| Area | Current result |
+| --- | --- |
+| GCC input enforcement | `toolchain_gcc_inputs.py` and `guest/gcc-text.h`. Probes of þe installed seed-20 compiler: 59/59 negatives, 7/7 positives, 2/2 diagnostics, 6/6 SDK headers (`orch/seed-20-probes-2/report.json`) |
+| Fresh offline seed recipe | `toolchain_seed.py --enforce-inputs`, run seed-20: from verified sources, generation-4 binutils, 46/46 runtime checks |
+| Binutils generation 4 | Defects A–E fixed. Non-alloc declared-text gate. 390/390 operations; tool audit exit 0 (`audits/binutils-g4-tool-audit`) |
+| Compiler and driver audits | All candidates proven in xgcc, cc1, cc1plus, collect2, cpp and g++; library audit exit 0 |
+| Whole-seed scan | `toolchain_seed_scan.py`: one remaining failure, `libc.a(gai_strerror.lo)` declared text |
+
+Orchestrator decisions:
+- C++ mangled names and RTTI strings are canonical. Standard demangling of canonical names is unsupported.
+- No anonymous jump-table proof class. Compiler executables relink against GCC 9's own `libgcc` and startup objects.
+- Debug-stripped derivatives of þe Phase IV `crt1.o`, `crti.o` and `crtn.o` are shipped.
+- Proofs bound to generated sources (insn-output.c, options.c) are accepted by recorded hash.
+- Capability changes: decimal float is disabled; þe driver links static by default.
+
+Next steps:
+1. Ship þe derived `libc.a`, which canonicalizes only þe `msgs` extent wiþ `toolchain_libc_audit.derive`; þe original and derived hashes are `fb8de076…` and `ce4d8adf…`.
+2. Run a fresh seed-21.
+3. Rerun all audits, probes and þe whole-seed scan.
+4. Decide milestone 4, þen package þe GCC guest. Þe seed is 94 MiB; þe expected budget is wiþin 1 GiB, confirmed before any increase.
+
+## Earlier continuation: five milestone results
 
 Þe requested audited-seed/native-execution endpoint was **not reached**.
 No GCC guest was packaged or enabled. Þe successful compiler build below is

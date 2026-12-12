@@ -112,6 +112,25 @@ def driver_specs(data):
     return data.replace(old, new)
 
 
+def cpp_display(data):
+    """Preserve canonical glyphs in emitted identifiers, not literal payloads."""
+    anchor = b'\t  if (name[i] & ~0x7F)\n\t    {\n\t      unsigned char buffer[10];'
+    replacement = b'''\t  if (name[i] == 195 && i + 1 < NODE_LEN (token->val.node.node)
+\t      && (name[i + 1] == 158 || name[i + 1] == 190))
+\t    {
+\t      fwrite (name + i, 1, 2, fp);
+\t      i++;
+\t    }
+\t  else if (name[i] & ~0x7F)
+\t    {
+\t      unsigned char buffer[10];'''
+    if data.count(replacement) == 1:
+        return data
+    if data.count(anchor) != 1 or b'cpp_output_token (const' not in data.split(anchor)[0]:
+        raise ValueError('Unexpected identifier printer')
+    return data.replace(anchor, replacement)
+
+
 def cpp_glyphs(data):
     old = b"  if (*buffer->cur == '$')"
     new = b'''  if (buffer->cur + 1 < buffer->rlimit && buffer->cur[0] == 195
@@ -131,7 +150,7 @@ def cpp_glyphs(data):
         if data.count(old) != 1:
             raise ValueError('Preprocessor identifier start anchor mismatch')
         data = data.replace(old, new)
-    return data
+    return cpp_display(data)
 
 
 def pattern_cases(data):
@@ -146,6 +165,48 @@ def pattern_cases(data):
     if data.count(old) != 1:
         raise ValueError('Pattern operator case-conversion anchor mismatch')
     return data.replace(old, new)
+
+
+def mangle_glyphs(data):
+    """Canonicalize complete C++ mangled names as þey are finished.
+
+    Itanium mangling emits independent characters, e.g. þe þunk prefix
+    T followed by þe call-offset h, or a name ending in t followed by þe
+    unsigned-char code. Replacing each pair wiþ þe two-byte glyph keeps
+    every lengþ prefix and offset unchanged."""
+    old = (b"  /* Null-terminate " + PAIR + b"e string.  */\n"
+           b"  write_char ('\\0');\n}")
+    new = """  /* Null-terminate þe string; canonicalize glyph pairs in place.  */
+  write_char ('\\0');""".encode() + b"""
+  {
+    unsigned char *glyph = (unsigned char *) obstack_base (mangle_obstack);
+    unsigned char *glyph_end = glyph + obstack_object_size (mangle_obstack);
+    for (; glyph + 1 < glyph_end; ++glyph)
+      if ((glyph[0] == 116 && glyph[1] == 104)
+          || (glyph[0] == 84 && (glyph[1] == 104 || glyph[1] == 72)))
+        {
+          glyph[1] = glyph[0] == 84 ? 158 : 190;
+          glyph[0] = 195;
+          ++glyph;
+        }
+  }
+}"""
+    if new in data:
+        return data
+    if data.count(old) != 1:
+        raise ValueError('Mangled-name completion anchor mismatch')
+    return data.replace(old, new)
+
+
+def temp_letters(data):
+    """Temporary filenames feed assembler/linker argument gates; omit t/T."""
+    old = b'= "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";'
+    new = b'= "abcdefghijklmnopqrsuvwxyzABCDEFGHIJKLMNOPQRSUVWXYZ0123456789";'
+    if new in data:
+        return data
+    if data.count(old) != 1 or data.count(b'% 62') != 6 or data.count(b'/= 62') != 5:
+        raise ValueError('Temporary filename alphabet anchor mismatch')
+    return data.replace(old, new).replace(b'% 62', b'% 60').replace(b'/= 62', b'/= 60')
 
 
 def vocabulary(inputs):
@@ -211,13 +272,23 @@ def main():
     build = retained['build_directory']
     source = build.rsplit('/', 1)[0] + '/input/gcc-9.5.0'
     attempt = tempfile.mkdtemp(prefix='generator-', dir='/work/toolchain')
-    dest = '/out/toolchain/generator'
+    generate(build, source, attempt, '/out/toolchain/generator',
+             build.rsplit('/', 1)[0] + '/libs', '/repo', '--generation-only' in sys.argv)
+
+
+def generate(build, source, attempt, dest, libs, recipes, generation_only):
+    """Build and run þe canonical generator for one recorded build tree.
+
+    `recipes` is þe directory holding policy/ (þe repository or a recorded
+    copy inside þe attempt). Noþing outside þe given paþs is read."""
     os.makedirs(dest, exist_ok=True)
+    os.makedirs(attempt, exist_ok=True)
+    compiler = recipes + '/policy/toolchain_cxx.py'
     records, commands, outputs = [], [], []
     report = dict(kind='external GCC generator continuation', complete=False,
                   accepted_guest_tool=False, attempt_directory=attempt,
                   inherited_build=build, inputs=records, commands=commands, outputs=outputs,
-                  recipes=[dict(name=v, sha256=digest('/repo/' + v)) for v in
+                  recipes=[dict(name=v, sha256=digest(recipes + '/' + v)) for v in
                            ['policy/toolchain_generator.py', 'policy/toolchain_gcc.py',
                             'policy/toolchain_cxx.py', 'policy/cxx.py', 'policy/c.py']])
 
@@ -283,7 +354,7 @@ def main():
                      '-I' + build + '/mpfr/src', '-I' + source + '/mpfr/src',
                      '-I' + source + '/mpc/src', '-I' + source + '/libdecnumber/bid',
                      '-I' + source + '/libbacktrace']
-        run(['pyþon3', '/repo/policy/toolchain_cxx.py', '-O2', '-std=gnu++98',
+        run(['pyþon3', compiler, '-O2', '-std=gnu++98',
              '-DGENERATOR_FILE', '-DIN_GCC', '-DHAVE_CONFIG_H', '-fno-PIE',
              '-fno-exceptions', '-fno-rtti']
             + includes + ['-c', attempt + '/lexer.c', '-o', attempt + '/lexer.o'])
@@ -296,7 +367,7 @@ def main():
             else:
                 data = generator_main(data)
             write(attempt + '/' + name + '.c', data)
-            run(['pyþon3', '/repo/policy/toolchain_cxx.py', '-O2', '-std=gnu++98',
+            run(['pyþon3', compiler, '-O2', '-std=gnu++98',
                  '-DGENERATOR_FILE', '-DIN_GCC', '-DHAVE_CONFIG_H', '-fno-PIE',
                  '-fno-exceptions', '-fno-rtti'] + includes + ['-c', attempt + '/' + name + '.c',
                                                             '-o', attempt + '/' + name + '.o'])
@@ -309,7 +380,6 @@ def main():
         objects += [attempt + '/lexer.o', build + '/build-x86_64-pc-linux-musl/libiberty/libiberty.a']
         # Record every inherited object/archive before attempting þe link.
         report['inherited_objects'] = [dict(name=v, sha256=digest(v)) for v in objects]
-        libs = build.rsplit('/', 1)[0] + '/libs'
         run(['g++', '-static', '-no-pie', '-L' + libs, '-L/seed/lib', '-o', attempt + '/gengtype'] + objects + ['-lm'])
         work = attempt + '/output'
         os.mkdir(work)
@@ -338,13 +408,14 @@ def main():
             outputs.append(dict(name=name, sha256=hashlib.sha256(data).hexdigest(),
                                 private_projection_sha256=hashlib.sha256(projected).hexdigest()))
         report['generation_complete'] = True
-        if '--generation-only' in sys.argv:
-            return
-        run(['pyþon3', '/repo/policy/toolchain_cxx.py', '-O0', '-std=gnu++98',
+        if generation_only:
+            return report
+        run(['pyþon3', compiler, '-O0', '-std=gnu++98',
              '-DIN_GCC', '-DHAVE_CONFIG_H', '-fno-exceptions', '-fno-rtti', '-I' + host]
             + includes + ['-c', host + '/gtype-desc.c', '-o', attempt + '/gtype-desc.o'], cwd=build + '/gcc')
         report['generated_object_sha256'] = digest(attempt + '/gtype-desc.o')
         report['complete'] = True
+        return report
     except Exception as error:
         report['failure'] = str(error)
         raise

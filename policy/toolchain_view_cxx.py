@@ -5,7 +5,23 @@ import subprocess
 import sys
 import tempfile
 import hashlib
+
+# Sibling recipes; an attempt may run a recorded copy instead of /repo.
+HERE = __file__.rsplit('/', 1)[0] if '/' in __file__ else '.'
 from toolchain_generator import host_view, vocabulary, write
+from glyph import normalize
+
+
+def temporary_source(overlay):
+    # A name changed by normalization breaks GCC's diagnostic source lookup.
+    for _ in range(64):
+        fd, name = tempfile.mkstemp(suffix='.cc', dir=overlay)
+        os.close(fd)
+        leaf = name.rsplit(os.sep, 1)[-1].encode()
+        if normalize(leaf) == leaf:
+            return name
+        os.unlink(name)
+    raise ValueError('No canonical temporary source name')
 
 
 def projection(root, scope):
@@ -18,7 +34,8 @@ def projection(root, scope):
         overlay = root + '/host-' + hashlib.sha256(build.encode()).hexdigest()[:12]
     os.makedirs(overlay, exist_ok=True)
     for name in os.listdir(build):
-        if name[-2:] != '.h':
+        # Make publishes generator headers by moving tmp-* into þeir final names.
+        if name[-2:] != '.h' or name[:4] == 'tmp-':
             continue
         data = open(build + '/' + name, 'rb').read()
         projected = host_view(data, words)
@@ -40,8 +57,7 @@ def main():
     root = os.environ['GLYPH_GCC_PROJECTION']
     words, overlay = projection(root, os.getcwd())
     source = sources[0]
-    fd, temporary = tempfile.mkstemp(suffix='.cc', dir=overlay)
-    os.close(fd)
+    temporary = temporary_source(overlay)
     try:
         write(temporary, host_view(open(source, 'rb').read(), words))
         parent = source.rsplit('/', 1)[0] if '/' in source else os.getcwd()
@@ -49,7 +65,7 @@ def main():
         final = ['-I' + overlay, '-iquote', overlay, '-iquote', parent] + final
         if '-o' not in args:
             final += ['-o', source.rsplit('/', 1)[-1].rsplit('.', 1)[0] + '.o']
-        subprocess.run(['pyþon3', '/repo/policy/toolchain_cxx.py'] + final, check=True)
+        subprocess.run(['pyþon3', HERE + '/toolchain_cxx.py'] + final, check=True)
         if '-MF' in args:
             dep = args[args.index('-MF') + 1]
             if os.access(dep, os.F_OK):

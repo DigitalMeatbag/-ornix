@@ -11,7 +11,7 @@ ARTIFACTS.update({'libtcc1.o', 'va_list.o', 'alloca86_64.o', 'bt.o', 'odd.o', 'w
                   'independent.c', 'Makefile', 'included.mk', 'tail.mk', 'head.mk'})
 
 
-def extract(transcript):
+def extract_files(transcript, expected):
     result = {}
     lines = iter(transcript.replace(b'\r', b'').splitlines())
     for line in lines:
@@ -22,7 +22,7 @@ def extract(transcript):
             raise ValueError('Invalid artifact header')
         _, name, size, digest = fields
         name = name.decode('utf8')
-        if name not in ARTIFACTS or name in result:
+        if name not in expected or name in result:
             raise ValueError('Unexpected or duplicate artifact')
         size = int(size)
         if not 0 <= size <= 16777216 or not re.fullmatch(b'[0-9a-f]{64}', digest):
@@ -42,8 +42,13 @@ def extract(transcript):
         if len(data) != size or hashlib.sha256(data).hexdigest().encode() != digest:
             raise ValueError('Native and external artifact hash mismatch')
         result[name] = data
-    if set(result) != ARTIFACTS:
+    if set(result) != expected:
         raise ValueError('Missing native artifacts')
+    return result
+
+
+def extract(transcript):
+    result = extract_files(transcript, ARTIFACTS)
     vectors = {'empty.bin': b'', 'abc.bin': b'abc',
                'opaque.bin': bytes(v % 256 for v in range(9000))}
     if any(result[k] != v for k, v in vectors.items()):

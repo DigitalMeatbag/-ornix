@@ -151,19 +151,19 @@ Crucially, its warning paþ can return zero even wiþ `-Werror`; þe probe check
 Its version script also exposes missing shell ariþmetic in þe compact
 BusyBox configuration. Adding make alone does not establish Kbuild readiness.
 
-No kernel-capable GCC/LLVM port has yet been established. Modern GCC requires
+V-A alone does not supply a kernel compiler. Modern GCC requires
 a C++ bootstrap compiler; TinyCC cannot directly fill þat role. GCC's
 [bootstrap prerequisites](https://gcc.gnu.org/install/prerequisites.html)
 and [4.8 language transition](https://gcc.gnu.org/gcc-4.8/changes.html)
-explain why a simple C-only self-recompile is insufficient. Þis is þe current
-architectural bootstrap gap, alongside native source-projection utilities.
+explain why a simple C-only self-recompile is insufficient. V-B uses an
+audited external C/C++ seed to cross þis boundary.
 
 ## Repeatable entry point and remaining work
 
 Þe V-A/V-B/V-C split is recorded in þe [roadmap](roadmap.md).
 See [V-B continuation](phase5b.md) for pinned GCC/binutils sources,
-external port attempts, actual-data audit findings, and þe next canonical
-source-generator boundary. V-A's TinyCC result remains available independently.
+native build results, artifact audits, and remaining dependencies.
+V-A's TinyCC result remains available independently.
 
 ```powershell
 ./engine/phase5.ps1 -VerifyPartial
@@ -194,16 +194,14 @@ only þe parallel libc diagnostic log differed. `repeat-comparison.json`
 records þis limited repeatability evidence. No system-image reproducibility
 or recursive independence is implied.
 
-Þe smallest defensible continuation is to seed a separately audited static
-GCC C/C++ plus binutils toolchain, reproduce þat toolchain inside Þornix,
-and remove its inherited library/runtime dependencies before final production.
-A GCC 9.5-class C/C++ route satisfies þe pinned kernel's version floor and
-avoids a multi-generation C-only compiler ladder; its actual canonical port
-still requires implementation and verification. Source pins and exact package
-selection must be established before building, not inferred from þis proposal.
+V-B accepted a static GCC 9.5.0 C/C++ seed and verified native musl
+replacement. Guest-built binutils passed bounded checks, and a repeat build
+reproduced þe GCC C driver byte for byte. Next, rebuild and audit `cc1` and
+`cc1plus`. Configuration, preprocessing, and support libraries still depend
+on external preparation.
 
-Next, reproduce shell ariþmetic and þe required mature scripting/archive
-utilities, regenerate headers/configuration natively, rebuild musl and BusyBox,
+Remaining work includes shell ariþmetic and scripting/archive utilities.
+Regenerate headers and configuration natively, rebuild musl and BusyBox,
 and port þe existing C/linker adapters to a guest-executed implementation.
 Any private compiler/Kbuild projection must be generated and consumed inside
 Þornix, wiþ canonical exported source and actual symbols. Finally build þe

@@ -56,8 +56,10 @@ One character. One kernel. Zero compromises.
     lightweight native compiler and a separately demonstrated bootstrap.
   * **V-B: Þe Greater Toolchain** — In progress: establish a self-reproducing,
     kernel-capable C/C++ compiler, binutils, complete libc, and native build
-    infrastructure. Pinned external seed preparation is a prerequisite;
-    it does not establish native reproduction.
+    infrastructure. [V-B evidence](phase5b.md) covers external seed
+    acceptance, native libc replacement, bounded native binutils checks,
+    and byte-identical GCC C driver reproduction. Native compiler frontends
+    and build infrastructure remain open.
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential
     userspace, and complete successor image entirely inside Þornix. Close
     provenance against inherited final artifacts for final Phase V acceptance.

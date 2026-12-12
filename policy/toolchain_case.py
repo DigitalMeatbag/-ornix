@@ -4,14 +4,14 @@ from toolchain_generator import write
 from toolchain_sources import digest
 
 
-def port(source):
+def port(source, header='/repo/guest/toolchain-case.h'):
     records = []
 
     def patch(name, edits):
         file = source + '/' + name
         data = open(file, 'rb').read()
         original = digest(file)
-        include = b'#include "/repo/guest/toolchain-case.h"'
+        include = b'#include "' + header.encode() + b'"'
         if include in data:
             return
         for old, new, amount in edits:

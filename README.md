@@ -39,20 +39,30 @@ pending. See [V-B continuation](phase5b.md) for pinned external GCC/binutils
 seed experiments and current boundaries. TinyCC remains a supported native
 compiler and a separate bootstrap result.
 
-Þe current V-B WIP builds static GCC 9.5.0 C/C++ compiler executables
-externally. Exact retained binutils candidate proofs, bounded binutils input
-enforcement, and þe exercised GCC generator projection pass. Complete seed
-acceptance still fails: GCC accepts a noncanonical source fixture, declared
-debug strings remain noncanonical, and executable/library data candidates
-need exact evidence. Target SDK/runtime completion and fresh offline seed
-reproduction also remain pending. No GCC guest has been packaged or verified.
-
-Current verification passes 76 host regressions, exhaustive C codec parity,
-wide-character checks, 54 binutils boundary operations, verified offline source
-reuse, and þe retained kernel/UART smoke test. See [V-B report](phase5b.md) for
-each milestone's scope, failure reproducers, and continuation commands.
-Generated binaries, transcripts, and machine-readable evidence remain local
-under ignored `out/`; a source WIP commit does not establish seed acceptance.
+Þe V-B recipe builds static GCC 9.5.0 C/C++ drivers, frontends, and support
+libraries offline. It installs enforcing binutils, canonical SDK headers,
+and a Phase IV libc derivative whose only changes are two bytes in a
+source-proven message. Seed-23 passed external seed acceptance and native
+GCC C/C++ application verification in a separate 1 GiB guest. Boþ programs
+ran repeatedly, transported outputs passed host hash and binary audits, and
+þe guest powered off cleanly. A follow-on guest built Alpine-patched static
+musl and matched þe inherited archive's member and defined-symbol sets.
+A separate guest passed default GCC and G++ links using þe native runtime
+and tested boþ inherited compatibility calls. A separate rebuild guest
+recompiled four GCC and binutils source units and returned þem for audit.
+GNU as subsequently passed a native rebuild from 125 externally projected
+units, including checks of its actual assembled and linked outputs.
+Anoþer 104 guest-built binutils objects passed independent inspection.
+All eight tools linked and passed bounded native and external checks.
+Using native binutils and þe installed guest-built GCC C driver, a repeat
+build matched all 78 driver objects and þe driver executable byte for
+byte. Native G++, cpp and collect2 passed separate bounded checks using
+externally rebuilt frontends. Compiler support libraries and source
+projection remain seeded.
+Native toolchain self-reproduction remains open. See
+[V-B report](phase5b.md) for evidence, reproducers, and commands. Generated
+binaries, transcripts, and machine-readable evidence remain local under
+ignored `out/`.
 
 ```powershell
 ./engine/phase5.ps1 -VerifyPartial

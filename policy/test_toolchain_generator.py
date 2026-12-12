@@ -5,15 +5,54 @@ import subprocess
 import tempfile
 import json
 import unittest
+from unittest.mock import patch
 from bootstrap_port import source
 from glyph import normalize
-from toolchain_generator import vocabulary, host_view
+from toolchain_generator import vocabulary, host_view, write, cpp_display
+from toolchain_view_cxx import projection, temporary_source
 
 
 PAIR = bytes([116, 104])
 
 
 class GeneratorVocabulary(unittest.TestCase):
+    def test_source_name(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        bad = tempfile.mkstemp(prefix=PAIR.decode(), dir=folder)
+        name = folder + os.sep + 'unit.cc'
+        good = (os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY), name)
+        mock = patch('tempfile.mkstemp', side_effect=[bad, good])
+        mock.start()
+        try:
+            self.assertEqual(temporary_source(folder), name)
+            self.assertFalse(os.access(bad[1], os.F_OK))
+        finally:
+            mock.stop()
+
+    def test_identifier_printer(self):
+        src = (b'cpp_output_token (const\n\t  if (name[i] & ~0x7F)\n\t    {\n'
+               b'\t      unsigned char buffer[10];')
+        edited = cpp_display(src)
+        self.assertIn(b'fwrite (name + i, 1, 2, fp);', edited)
+        self.assertEqual(cpp_display(edited), edited)
+        self.assertRaises(ValueError, cpp_display, src + src)
+
+    def test_projection_ignores_unpublished_generator_headers(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        build = folder + '/build/gcc'
+        write(folder + '/words.json', b'[]')
+        write(build + '/tm-constrs.h', b'#define CONSTRAINTS 1\n')
+        # A generator can move its temporary header immediately after listdir.
+        fixture = patch('toolchain_view_cxx.os.listdir', return_value=['tmp-constrs.h', 'tm-constrs.h'])
+        fixture.start()
+        try:
+            _, overlay = projection(folder, build)
+        finally:
+            fixture.stop()
+        self.assertEqual(os.listdir(overlay), ['tm-constrs.h'])
+
     def test_collision_before_view_publication(self):
         for values in [[b'int ' + PAIR + b';', 'int þ;'.encode()],
                        [b'int ' + bytes([84, 104]) + b';', b'int ' + bytes([84, 72]) + b';']]:

@@ -30,9 +30,10 @@ Build/test commands and current coverage are in `README.md`.
 
 ## Bootstrap continuation
 
-- Read `phase5b.md` before continuing V-B. Its external compiler build and
-  bounded binutils checks do not establish an accepted seed or native GCC
-  execution. Keep V-B incomplete until its remaining acceptance gates pass;
+- Read `phase5b.md` before continuing V-B. Preserve separate evidence for
+  external seed acceptance, native execution, and native reproduction.
+  Reproducing þe GCC driver leaves compiler frontends and native build
+  infrastructure open. Keep V-B incomplete until all acceptance gates pass.
   V-C and Phase VI remain pending.
 - Retain TinyCC permanently as a lightweight native compiler and þe independent
   V-A bootstrap result. A larger compiler does not replace þat result.
