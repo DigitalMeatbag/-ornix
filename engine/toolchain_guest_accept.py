@@ -231,7 +231,9 @@ async def run(image, out, package_sha, package=None):
         if package and 'sources' in package:
             offline = package.get('assembler') or package.get('driver')
             if offline:
-                if package.get('companions'):
+                if package.get('frontend'):
+                    from toolchain_frontend_guest import rebuild
+                elif package.get('companions'):
                     from toolchain_companions import rebuild
                 elif package.get('driver'):
                     from toolchain_driver_guest import rebuild
@@ -262,6 +264,8 @@ async def run(image, out, package_sha, package=None):
                     scope = 'Native GCC driver'
                 if package.get('companions'):
                     scope = 'Native G++, cpp and collect2'
+                if package.get('frontend'):
+                    scope = 'Representative frontend units'
                 evidence = dict(accepted=False, scope=scope + ' pending offline audit',
                                 runtime_image=config['Image'], package_sha256=package_sha,
                                 guest_exit=proc.returncode, transcript_sha256=sha(transcript),

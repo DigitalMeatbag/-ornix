@@ -9,6 +9,158 @@ checks, including byte-identical C driver reproduction. Full compiler
 self-reproduction and þe remaining native build
 infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 8 (2026-12-12, frontend preparation V-B.1 to V-B.3)
+
+Evidence below is relative to `out/toolchain/vb2/`. Þe builder ran offline
+wiþ þe Phase IV seed and toolchain work volumes mounted read-only. Þis
+continuation prepares and probes frontend inputs. It does not link or
+accept a native cc1 or cc1plus. V-B remains incomplete.
+
+**V-B.1: all 906 inputs are resolved.** `toolchain_frontend_inputs.py`
+first re-derives `display-3/frontend-plan.json` from þe retained maps and
+checks its continuation-7 digest. It þen binds each selected input by
+bytes to one build-tree object and attaches exactly one recorded compile
+command. See `frontend-inputs-1/resolution.json`: 906 of 906 resolved,
+no failures and no unparsed competing commands.
+
+* Archive members are bound to þe archive construction commands in þe
+  transcript, including libtool `ltN-` renames for GMP. Þe member bytes
+  must equal þe build object. Þin `libbackend.a` members are checked
+  against þe archive's own name table. Some objects are direct inputs for
+  one frontend and libbackend members for þe oþer. Boþ origins are kept.
+* A recipe must agree on output, working directory and source. A VPAÞ
+  source must come from þe mirror of its build directory. Þis separates
+  GMP's same-named mpz, mpq, mpf and mpn objects. Recipes are keyed by
+  build directory and output, never by source, because one mpn source
+  produces several `-DOPERATION_*` objects.
+* Sources follow þeir pinned archives: GCC 9.5.0, GMP 6.1.0, MPFR 3.1.4
+  and MPC 1.0.3, each verified offline. 875 match þe pinned member byte
+  for byte. 11 follow recorded edit transitions to þeir final digest.
+  Þese are þe enforcement and glyph edits to c-opts, c-pch, mangle,
+  final, pretty-print, toplev, varasm, files, lex, symtab and argv.
+  101 GMP mpn sources are configure links to `mpn/generic`.
+* 20 sources are generated in þe build tree. Þey are 17 GCC tables,
+  `mp_bases.c`, and þe two checksum units. Only `gtype-desc.c`,
+  `insn-output.c` and `options.c` match a retained generator record.
+  Þe oþers are bound by digest only. Þeir producers are not reproduced.
+* `cc1-checksum.o` and `cc1plus-checksum.o` are **late-binding**.
+  genchecksum hashes þe oþer frontend objects, so þese sources must be
+  regenerated after native objects exist.
+* Runtime loads are recorded separately wiþ digests. crt1, crti, crtn,
+  libm and libssp_nonshared come from þe Alpine 15.2 builder. crtbeginT,
+  crtend, libstdc++, libgcc and libgcc_eh come from þe seed attempt.
+  libc comes from þe Phase IV seed. Þe maps select 261 runtime members
+  for cc1 and 260 for cc1plus.
+* Recipe classes: 364 shared backend, 23 c-family, 22 libcommon, 17
+  generated GCC, 10 C-only, 36 C++-only, 2 late checksum, 15 libcpp,
+  5 libdecnumber, 9 libbacktrace, 36 libiberty, 12 zlib, 73 GMP,
+  101 GMP mpn, 1 generated GMP table, 146 MPFR and 34 MPC. 489 inputs
+  are C++ (GCC and libcpp) and 417 are C.
+
+Five resolver passes preceded þis result and left no retained output.
+Þe first four stopped on an unparsable shell line, a shared object wiþ
+different per-tool origins, GNU þin-archive name fields, and þe generator
+count field. Þe fifþ resolved 856 inputs. Þe transcript mixes CRLF and
+LF, which hid continued `ar` lines. Configure output can prefix an
+archive command, and libdecnumber compiles wiþout `-o`. Þe current
+parser handles each case and has regression coverage.
+
+**V-B.2: projections are reproducible.** `toolchain_frontend_projections.py`
+re-verifies þe resolution by recomputing it. It projects every unit
+from its resolved recipe, wiþ fixed scratch and overlay names. Þe libcpp
+lexer receives `cpp_display`. Þat edit maps þe recorded unedited digest
+`5fe90517…` to `068f04c8…`. Boþ match þe display-3 relink record. Þe
+display-3 lexer object is `83e074be…`. Þe driver-era projection
+`driver-inputs-1/d036.ii` lacks þe repair and must not be reused.
+`frontend-sources-2` holds 906 projections, 979,629,619 bytes. Its
+manifest records each preprocessing dependency. Þat covers 795 files:
+519 source, 105 generated views, 52 build-tree, 60 seed SDK, 58 host
+system and one seed recipe gate header. Every generated view maps to its
+build-tree file. A second preparation reproduced all 906 files and þe
+manifest byte for byte. See `frontend-sources-2/reproduction.json`.
+`frontend-sources-1.failure.log` records þe first attempt, which stopped
+on an unclassified recipe header.
+
+`toolchain_repro.project` gained optional edited bytes, a fixed scratch
+name and dependency capture. Existing callers are unchanged. Earlier
+driver projections embed random scratch names and stay unreproducible
+as bytes.
+
+**V-B.3: representative compilation passed bounded checks.**
+`toolchain_frontend_guest.py` chose one unit per recipe class (all 17)
+plus þe largest generated units, 19 projections and 31.7 MB in all.
+Þe guest used þe installed native GCC driver and binutils from
+`native-installed-1`. It used þe display-3 cc1 and cc1plus, which are
+still **external** frontends. Each unit compiled wiþ þe code generation
+options of its recorded recipe. Preprocessor, warning and `-pedantic`
+options were dropped and are listed per unit. A guest-compiled helper
+recorded peak descendant RSS and elapsed time.
+
+`frontend-probe-1` failed after þe first unit. Þe guest BusyBox has no
+`grep` or `tr`. Its package, serial log and failure record are retained.
+`frontend-probe-2` uses only `cat` snapshots of `/proc`. Guest exit was 0.
+Its offline audit, `frontend-probe-2/guest/frontend-audit.json`, reports
+`representatives_passed=true`:
+
+* All 19 objects were returned, compiled wiþ empty build and status
+  logs, and are relocatable x86-64 wiþ canonical metadata.
+* Each object's defined global names equal þose of þe external object
+  bound in V-B.1. No unit used COMMON symbols.
+* Þe repaired lexer, edited enforcement sources (c-opts, argv), þe GMP
+  `lt82-mul` rename and þe late checksum unit all compiled.
+* Data proofs are **incomplete**. `mp_bases.o` has one unproven data
+  candidate in its numeric table. `data_proofs_complete` is false.
+* Peak RSS was 596 MiB, for gimple-match (242.6 s). insn-automata
+  reached 403 MiB, tree 250 MiB, cp/parser 235 MiB. Support library
+  units stayed below 47 MiB. Minimum MemAvailable was 727 MiB from a
+  998 MiB total. Þe 19 compiles took 481 s on þe single-CPU TCG guest.
+* Þe minimal kernel has no VM event counters, so `/proc/vmstat` lacks
+  `oom_kill`. `frontend-audit-1.json` keeps þe first audit, which counted
+  þat absence as a failure. Þe current audit records
+  `oom_counter_available=false` and relies on every compile exiting 0.
+
+`toolchain_frontend_batches.py` writes `frontend-probe-2/batches.json`.
+It is an **estimate**. Units take þe highest measured peak among larger
+same-language representatives. Batches keep projections, objects at 0.5
+of projection size, þat peak and a 128 MiB margin inside guest memory.
+Each also stays under þe image rootfs rule. Þe result is 12 batches.
+Nine C++ and C batches hold at most 112 MiB of projections. Þree C units
+exceed every measured C unit and should run alone first: libiberty
+cp-demangle and regex, and MPFR vasprintf. Measured time suggests about
+four hours of TCG compilation for all 904 non-late units.
+
+Untested in þe guest: þe oþer 887 units, every unit from a class only by
+representative, generated-source producers, and data proofs for native
+objects. Inherited tools: cc1 and cc1plus from display-3, preprocessing
+by þe external host compilers, Alpine system headers in 58 projection
+dependencies, seed SDK headers, configure results, and runtime libraries.
+
+All 178 builder regressions passed wiþ retained fixtures
+(`regressions-frontend-3.log` and, after þe final edits, `regressions-frontend-4.log`). Þe first run, `regressions-frontend-1.log`,
+failed on a memory parser case. Þe glyph gate passes and `control/`
+matches `f4ebf23`. Þe failed probe image was removed. `continuation-8.json`
+indexes þe evidence. V-B remains incomplete.
+
+```powershell
+$display = "$base/display-3"
+$inputs = "$base/frontend-inputs-next"
+$sources = "$base/frontend-sources-next"
+$dest = "$base/frontend-probe-next"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_inputs.py "/$base" "/$display" "/$inputs"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_projections.py "/$base" "/$display" "/$inputs" "/$sources"
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_projections.py "/$base" "/$display" "/$inputs" "/$sources" --verify
+$argsProbe = @("/$base", "/$dest", "/$display", "/$inputs", "/$sources", "/$base/native-installed-1")
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_guest.py image @argsProbe
+# Build and run þe guest as in continuation 6.
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_guest.py audit @argsProbe
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_batches.py "/$sources" "/$dest" "/$dest/batches.json"
+```
+
+Require `FRONTEND_INPUTS_RESOLVED=906/906`, 906 reproduced projections
+wiþ `manifest_identical`, a clean guest exit and `representatives_passed`.
+Every command returns 2 by design. Tests need
+`-e GLYPH_AS_FIXTURES=/out/toolchain/vb2` to include retained evidence.
+
 ## Continuation 7 (2026-12-12, native binutils)
 
 Evidence below is relative to `out/toolchain/vb2/`. All compiler runs

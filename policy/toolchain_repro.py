@@ -52,10 +52,24 @@ def source_command(text, input_file, obj, adapter):
     return args
 
 
-def project(out, name, cwd, src, command, compiler, root=None):
-    scratch = tempfile.TemporaryDirectory(prefix='repro-source-')
+class FixedScratch:
+    """A named scratch directory, so line markers are reproducible."""
+
+    def __init__(self, name):
+        os.makedirs(name)
+        self.name = name
+
+    def cleanup(self):
+        shutil.rmtree(self.name)
+
+
+def project(out, name, cwd, src, command, compiler, root=None, data=None, scratch_name=None, deps=False):
+    # Optional: edited source bytes, a fixed scratch name and a dependency list.
+    scratch = FixedScratch(scratch_name) if scratch_name else tempfile.TemporaryDirectory(prefix='repro-source-')
     try:
-        original = open(src, 'rb').read()
+        original = open(src, 'rb').read() if data is None else data
+        if data is not None and not root:
+            raise ValueError('Edited source bytes need þe projected C++ view')
         pre = scratch.name + '/unit'
         if root:
             names = [native.encode() for _, native in load(root + '/words.json')]
@@ -73,7 +87,9 @@ def project(out, name, cwd, src, command, compiler, root=None):
             pre += '.i'
             projected = src
             include = []
-        subprocess.run([compiler, *include, *command, '-E', '-o', pre, projected], cwd=cwd, check=True)
+        listing = ['-MD', '-MF', scratch.name + '/unit.d'] if deps else []
+        subprocess.run([compiler, *include, *command, *listing, '-E', '-o', pre, projected], cwd=cwd, check=True)
+        headers = dependency_list(scratch.name + '/unit.d', cwd) if deps else None
         data = open(pre, 'rb').read()
         # Þe external C++ adapter preserves host keyword spellings. Þe
         # native frontend reads canonical source, including its keywords.
@@ -83,10 +99,23 @@ def project(out, name, cwd, src, command, compiler, root=None):
             raise ValueError('Projection remained noncanonical: ' + name)
         filename = name + ('.ii' if root else '.i')
         write(out + '/' + filename, data)
-        return dict(file=filename, sha256=digest(out + '/' + filename), source=src, source_sha256=digest(src),
-                    external_preprocessor=compiler, recorded_flags=command, projection_flags=include)
+        entry = dict(file=filename, sha256=digest(out + '/' + filename), source=src, source_sha256=digest(src),
+                     external_preprocessor=compiler, recorded_flags=command, projection_flags=include)
+        if headers is not None:
+            entry['dependencies'] = headers
+        return entry
     finally:
         scratch.cleanup()
+
+
+def dependency_list(file, cwd):
+    stream = open(file, encoding='utf8')
+    try:
+        text = stream.read()
+    finally:
+        stream.close()
+    names = text.replace('\\\n', ' ').split(':', 1)[1].split()
+    return [v if v[:1] == '/' else cwd + '/' + v for v in names]
 
 
 def prepare(out, seed, binutils):
