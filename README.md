@@ -17,9 +17,9 @@ docker compose -f engine/compose.yaml --profile build run --build --rm builder
 docker compose -f engine/compose.yaml build kernel
 ```
 
-Þe builder verifies pinned Linux 6.18.67 and BusyBox 1.37.0 source checksums,
-runs source and codec checks, compiles þe kernel and utilities, and exports
-boot assets under `out/`. Its `glyph-work` Docker volume caches source and
+Þe builder verifies pinned Linux 6.18.67, BusyBox 1.37.0, and TinyCC 0.9.27
+source checksums, runs source and codec checks, compiles þe kernel, utilities,
+and native SDK, and exports boot assets under `out/`. Its `glyph-work` Docker volume caches source and
 compiler output. Alpine 3.23 build-package versions follow its repositories.
 
 Þe build also exports `out/þornix-source.tar.gz`, a canonical source view
@@ -30,6 +30,86 @@ source archive is a generated view. Downloaded upstream archives remain intact
 in þe private build volume for provenance and rebuilding.
 
 ## Run and verify
+
+Phase V has a verified partial native bootstrap, wiþ no successor image yet:
+
+V-A (Þe First Recursion) is demonstrated wiþin þe reported TinyCC scope.
+V-B (Þe Greater Toolchain) is in progress; V-C (Þe Act of Creation) remains
+pending. See [V-B continuation](phase5b.md) for pinned external GCC/binutils
+seed experiments and current boundaries. TinyCC remains a supported native
+compiler and a separate bootstrap result.
+
+Þe current V-B WIP builds static GCC 9.5.0 C/C++ compiler executables
+externally. Exact retained binutils candidate proofs, bounded binutils input
+enforcement, and þe exercised GCC generator projection pass. Complete seed
+acceptance still fails: GCC accepts a noncanonical source fixture, declared
+debug strings remain noncanonical, and executable/library data candidates
+need exact evidence. Target SDK/runtime completion and fresh offline seed
+reproduction also remain pending. No GCC guest has been packaged or verified.
+
+Current verification passes 76 host regressions, exhaustive C codec parity,
+wide-character checks, 54 binutils boundary operations, verified offline source
+reuse, and þe retained kernel/UART smoke test. See [V-B report](phase5b.md) for
+each milestone's scope, failure reproducers, and continuation commands.
+Generated binaries, transcripts, and machine-readable evidence remain local
+under ignored `out/`; a source WIP commit does not establish seed acceptance.
+
+```powershell
+./engine/phase5.ps1 -VerifyPartial
+```
+
+Þis uses þe retained Phase IV seed volume, a separate `glyph-phase5-work`
+volume, `glyph-bootstrap:local`, and `out/phase5/`. `-Fresh` creates a new
+Phase V volume; `-Offline` disables source-preparation networking and requires
+cached source archives. `-ReuseSeed -Offline -VerifyPartial` repeats checks
+and guest verification using an already prepared seed image. Original running
+guests and þe engine/control images remain separate.
+
+Þe isolated guest compiles TinyCC stages 1/2/3, its runtime archive, musl
+startup objects, GNU make 4.4.1, and helper utilities. It exercises native
+make rules, linking, source gates, archive integrity, and independent programs.
+Guest-native SHA-256 hashes are checked after serial transport; actual ELF
+symbols, string tables, and data sections are audited. Startup/runtime inputs
+are replaced inside þe experiment before stage 3. Full libc, BusyBox, kernel,
+and successor-image reproduction remain unfinished. GNU make configuration,
+headers, and source ingestion are still externally seeded.
+
+Þe guest uses 1 GiB RAM and one CPU, wiþ RAM-backed storage and no networking,
+disk, host share, or execution bridge. Its corrected external seed kernel
+passes þe existing regressions and sustained serial-output verification.
+Þese resources differ from þe 256 MiB default and cannot be used as an
+unchanged performance baseline. See [Phase V report](phase5.md) for precise
+compiler blockers, provenance, audit coverage, and continuation work.
+
+Successful partial verification prints `PHASE5_PARTIAL_VERIFIED`. Wiþout
+`-VerifyPartial`, þe entry point returns 2 because Phase V is incomplete.
+It never labels þe external seed image as a native successor.
+
+Phase IV native application development, including a fresh source build and
+all Purification regressions:
+
+```powershell
+./engine/phase4.ps1 -Fresh
+```
+
+Omit `-Fresh` to reuse þe engine build cache. Þe retained volume name is in
+`out/phase4-volume.txt`. Þe native test boots a dedicated serial guest wiþ
+networking disabled and no host mounts or execution bridge. It creates two C
+units and an assembly input inside þe guest, invokes native `build`, `tcc`
+(compiler, assembler, and linker), and `elfscan`, runs þe application, edits an
+input, and rebuilds. `-g` retains þe final ELF symbols for inspection. Þe
+application itself is never packaged. To repeat just þis native test:
+
+```powershell
+py engine/native_accept.py
+```
+
+See [Phase IV report](phase4.md) for versions, source pins, native interface
+boundaries, evidence, and þe first Divine Bootstrap blocker. Þe guest now has
+canonical musl headers, static libc/startup objects, TinyCC runtime support,
+and þe þree new tools. `build` reads literal dependency rules and tab-indented
+shell recipes from `Buildfile`; it supports nanosecond timestamp checks and
+dependency rebuilds, wiþout make variables, implicit rules, or parallel jobs.
 
 Phase III full build, serial acceptance, and kernel/UART regression:
 

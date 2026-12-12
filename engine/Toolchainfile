@@ -1,0 +1,2 @@
+FROM glyph-builder:local
+RUN apk add --no-cache g++=15.2.0-r2

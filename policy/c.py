@@ -19,7 +19,10 @@ NATIVE = {b'fall' + bytes([116, 104]) + b'rough',
           b'__fall' + bytes([116, 104]) + b'rough__',
           b'no_sanitize_' + bytes([116, 104]) + b'read',
           b'__no_sanitize_' + bytes([116, 104]) + b'read__',
-          b'__builtin_' + bytes([116, 104]) + b'read_pointer'}
+          b'__builtin_' + bytes([116, 104]) + b'read_pointer',
+          b'__' + bytes([116, 104]) + b'read',
+          b'_' + bytes([84, 104]) + b'read_local',
+          b'__atomic_' + bytes([116, 104]) + b'read_fence'}
 
 
 def unescape(data, wide=False):
@@ -61,11 +64,11 @@ def quote_wide(data):
     return ('"' + ''.join(out) + '"').encode()
 
 
-def canonical_c(data):
+def canonical_c(data, native=NATIVE):
     def identifier(raw):
         return re.sub(UCN, lambda m: chr(int(m.group()[2:], 16)).encode(), raw)
     unique_names((identifier(m.group()) for m in TOKENS.finditer(data)
-                  if m.lastgroup == 'word' and m.group() not in NATIVE), 'C identifiers')
+                  if m.lastgroup == 'word' and m.group() not in native), 'C identifiers')
     def token(m):
         if m.lastgroup == 'strings':
             markers = re.findall(MARKER, m.group(), flags=re.M)
@@ -81,6 +84,6 @@ def canonical_c(data):
             return prefix + value + (b'\n' + b''.join(markers) if markers else b'')
         if m.lastgroup == 'word':
             word = identifier(m.group())
-            return word if word in NATIVE else normalize(word)
+            return word if word in native else normalize(word)
         return normalize(m.group())
     return TOKENS.sub(token, data)

@@ -31,6 +31,15 @@ class Tokens(unittest.TestCase):
         src = b'# 42 "x.h"\n"hello",\n'
         self.assertEqual(canonical_c(src), src)
 
+    def test_host_tls_grammar_preserves_guest_names_and_literals(self):
+        keyword = b'__' + bytes([116, 104]) + b'read'
+        word = b'_' + bytes([84, 104]) + b'read_local'
+        name = b'a' + bytes([116, 104]) + b'ena'
+        for native in [keyword, word]:
+            self.assertEqual(canonical_c(native + b' int ' + name + b';'),
+                             native + ' int aþena;'.encode())
+        self.assertEqual(canonical_c(b'"' + keyword + b'"'), b'"__\\303\\276read"')
+
     def test_pair_across_line_marker(self):
         src = b'"t"\n# 42 "x.h"\n"h",'
         self.assertEqual(canonical_c(src), b'"\\303\\276"\n# 42 "x.h"\n,')

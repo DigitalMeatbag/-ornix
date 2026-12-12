@@ -1,0 +1,3 @@
+FROM glyph-kernel:local
+COPY seed-kernel /boot/bzImage
+COPY seed-initramfs.gz /boot/initramfs.cpio.gz

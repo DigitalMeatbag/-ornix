@@ -3,14 +3,19 @@ import asyncio
 import os
 
 ROOT = __file__.rsplit(os.sep, 2)[0]
-LOG = ROOT + '/out/userspace.log'
+LOG = ROOT + '/' + os.environ.get('GLYPH_ACCEPT_LOG', 'out/userspace.log')
 
 
 async def main():
     os.chdir(ROOT)
-    proc = await asyncio.create_subprocess_exec(
-        'docker', 'compose', '-f', 'engine/compose.yaml', 'run', '--rm', '-T',
-        '--name', 'glyph-accept', '-e', 'KERNEL_APPEND=', 'kernel',
+    args = ['docker', 'compose', '-f', 'engine/compose.yaml', 'run', '--rm', '-T',
+            '--name', 'glyph-accept', '-e', 'KERNEL_APPEND=', 'kernel']
+    if os.environ.get('GLYPH_ACCEPT_IMAGE'):
+        args = ['docker', 'run', '--rm', '-i', '--name', 'glyph-accept',
+                '--network', 'none', '--read-only', '--tmpfs', '/tmp', '--cap-drop', 'ALL',
+                '--security-opt', 'no-new-privileges:true', '-e', 'MEMORY=1024M',
+                os.environ['GLYPH_ACCEPT_IMAGE']]
+    proc = await asyncio.create_subprocess_exec(*args,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.STDOUT)
     transcript = bytearray()

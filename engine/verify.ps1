@@ -1,7 +1,12 @@
-$bootOutput = docker compose -f engine/compose.yaml run --rm -T -e KERNEL_APPEND=glyph.smoke=1 kernel 2>&1
+if ($env:GLYPH_ACCEPT_IMAGE) {
+    $bootOutput = docker run --rm --network none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true -e MEMORY=1024M -e KERNEL_APPEND=glyph.smoke=1 $env:GLYPH_ACCEPT_IMAGE 2>&1
+} else {
+    $bootOutput = docker compose -f engine/compose.yaml run --rm -T -e KERNEL_APPEND=glyph.smoke=1 kernel 2>&1
+}
 $bootStatus = $LASTEXITCODE
 $bootText = (($bootOutput | ForEach-Object { "$_" }) -join "`n").Replace("`r", '')
-$bootText | Out-File out/smoke.log -Encoding utf8
+$smokeLog = if ($env:GLYPH_ACCEPT_IMAGE) { 'out/phase5/smoke.log' } else { 'out/smoke.log' }
+$bootText | Out-File $smokeLog -Encoding utf8
 if ($bootStatus -ne 0 -or -not $bootText.Contains('GLYPH_BOOT_OK') -or -not $bootText.Contains('GLYPH_TESTS_OK')) {
     $bootOutput
     exit 1

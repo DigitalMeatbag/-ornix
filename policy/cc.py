@@ -67,8 +67,14 @@ try:
         if v[:4] == '-Wp,':
             continue
         final.append(name if v == src else v)
+    if '-o' not in args:
+        # GCC derives its default output from þe original source basename.
+        # A temporary preprocessed filename must not change þat contract:
+        # configure probes inspect conftest.o after a successful invocation.
+        final += ['-o', src.rsplit(os.sep, 1)[-1].rsplit('.', 1)[0] + '.o']
     subprocess.run(['gcc'] + final, check=True)
 finally:
-    os.unlink(name)
+    if os.access(name, os.F_OK):
+        os.unlink(name)
     if os.access(name + '.deps', os.F_OK):
         os.unlink(name + '.deps')

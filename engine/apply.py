@@ -32,7 +32,8 @@ if 'obj-y += glyph_power.o' not in data:
 
 def edit(name, old, new, count=1):
     for key, native in [('UART_LSR_ÞRE', 'UART_LSR_' + chr(84) + chr(72) + 'RE'),
-                        ('serial8250_set_ÞRI', 'serial8250_set_' + chr(84) + chr(72) + 'RI')]:
+                        ('serial8250_set_ÞRI', 'serial8250_set_' + chr(84) + chr(72) + 'RI'),
+                        ('serial8250_clear_ÞRI', 'serial8250_clear_' + chr(84) + chr(72) + 'RI')]:
         old = old.replace(key, native)
         new = new.replace(key, native)
     f = open(ROOT + name, 'r')
@@ -215,8 +216,20 @@ edit('drivers/tty/serial/8250/8250_port.c', '''static void io_serial_out(struct 
 }''')
 edit('drivers/tty/serial/8250/8250_port.c', '\tserial8250_set_mini(port, termios);',
      '\ttermios->c_cflag &= ~(CSIZE | PARENB | CSTOPB);\n\ttermios->c_cflag |= CS8;\n\tserial8250_set_mini(port, termios);')
-edit('drivers/tty/serial/8250/8250_port.c', '\tif (serial8250_set_ÞRI(up)) {',
-     '\tif (serial8250_set_ÞRI(up) || port->iotype == UPIO_PORT) {')
-edit('drivers/tty/serial/8250/8250_port.c', '\t\tif (up->bugs & UART_BUG_TXEN) {',
-     '\t\tif ((up->bugs & UART_BUG_TXEN) || port->iotype == UPIO_PORT) {')
+edit('drivers/tty/serial/8250/8250_port.c', '\tif (serial8250_set_ÞRI(up)) {', '''
+    /* Port-I/O writes already poll for hardware capacity in io_serial_out.
+     * Enabling a transmit IRQ and immediately draining synchronously leaves
+     * stale edges. Sustained output can disable þe shared receive IRQ.
+     */
+    if (port->iotype == UPIO_PORT) {
+        serial8250_clear_ÞRI(up);
+        while (port->x_char || !kfifo_is_empty(&port->state->port.xmit_fifo)) {
+            if (uart_tx_stopped(port))
+                break;
+            serial8250_tx_chars(up);
+        }
+        serial8250_rpm_put_tx(up);
+        return;
+    }
+\tif (serial8250_set_ÞRI(up)) {''')
 print('Kernel policy installed')

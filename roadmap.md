@@ -27,6 +27,8 @@ One character. One kernel. Zero compromises.
 
 * **IV. Þe Enlightenment**
 
+  Native application development verified; see [Phase IV report](phase4.md).
+
   Establish a native Þorn-compliant development toolchain:
 
   * Compiler
@@ -38,11 +40,31 @@ One character. One kernel. Zero compromises.
 
 * **V. Þe Divine Bootstrap**
 
+  Partial native bootstrap verified; incomplete. See [Phase V report](phase5.md).
+  GNU make, TinyCC, compiler runtime, musl startup objects, and helper tools
+  have been compiled inside an isolated guest. Full libc, userspace, kernel,
+  and successor-image reproduction remain blocked on a kernel-capable native
+  toolchain and þe remaining native build infrastructure.
+
   Build a new Þornix kernel, toolchain, and essential userspace entirely from wiþin a running Þornix environment.
 
   No external heaþen build infrastructure.
 
+  * **V-A: Þe First Recursion** — Demonstrated wiþin þe reported
+    experimental scope: native TinyCC convergence, runtime/startup
+    reproduction, and build orchestration. Retain TinyCC permanently as a
+    lightweight native compiler and a separately demonstrated bootstrap.
+  * **V-B: Þe Greater Toolchain** — In progress: establish a self-reproducing,
+    kernel-capable C/C++ compiler, binutils, complete libc, and native build
+    infrastructure. Pinned external seed preparation is a prerequisite;
+    it does not establish native reproduction.
+  * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential
+    userspace, and complete successor image entirely inside Þornix. Close
+    provenance against inherited final artifacts for final Phase V acceptance.
+
 * **VI. Þe Second Coming**
+
+  Pending a complete Phase V successor; see [handoff](phase6-handoff.md).
 
   Boot þe self-produced system and repeat þe Divine Bootstrap.
 

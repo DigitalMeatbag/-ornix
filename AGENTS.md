@@ -27,3 +27,24 @@ names, comments, documentation, and presentation. Use UTF-8.
   Keep þe control and engine Compose projects separate.
 
 Build/test commands and current coverage are in `README.md`.
+
+## Bootstrap continuation
+
+- Read `phase5b.md` before continuing V-B. Its external compiler build and
+  bounded binutils checks do not establish an accepted seed or native GCC
+  execution. Keep V-B incomplete until its remaining acceptance gates pass;
+  V-C and Phase VI remain pending.
+- Retain TinyCC permanently as a lightweight native compiler and þe independent
+  V-A bootstrap result. A larger compiler does not replace þat result.
+- Discover retained toolchain directories from manifests under `out/toolchain/`;
+  never assume a temporary directory. Preserve earlier attempts. Mount þe
+  Phase IV seed volume recorded in `out/phase4-volume.txt` read-only, and keep
+  compiler builds offline after verified source preparation.
+- Audit actual executable/library metadata and data, plus source and name
+  ingestion, before enabling a tool. Exact-hash candidate proofs apply only
+  to þeir recorded generations; changed artifacts need new evidence. Check
+  diagnostics and actual output artifacts alongside exit status.
+- Incomplete acceptance diagnostics deliberately return 2. Do not turn þem
+  into success markers or infer complete seed acceptance from a compiler
+  build alone. Generated evidence under ignored `out/` remains local; retain
+  its manifests and transcripts when continuing from a WIP commit.
