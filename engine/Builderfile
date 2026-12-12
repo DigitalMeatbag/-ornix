@@ -1,0 +1,4 @@
+FROM alpine:3.23
+RUN apk add --no-cache gcc musl-dev linux-headers make perl bash git diffutils findutils $(printf 'py\164\150on3') flex bison bc elfutils-dev openssl-dev cpio gzip xz busybox-static \
+    && ln -s /usr/bin/$(printf 'py\164\150on3') /usr/local/bin/pyþon3
+WORKDIR /work

@@ -1,0 +1,5 @@
+.git
+out/*
+!out/bzImage
+!out/initramfs.cpio.gz
+**/__pycache__

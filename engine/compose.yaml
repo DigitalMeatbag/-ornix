@@ -1,0 +1,37 @@
+name: glyph-engine
+services:
+  builder:
+    profiles: [build]
+    build:
+      context: ..
+      dockerfile: engine/Builderfile
+    image: glyph-builder:local
+    platform: linux/amd64
+    volumes:
+      - ..:/repo:ro
+      - work:/work
+      - ../out:/out
+    command: [pyþon3, /repo/engine/assemble.py]
+  kernel:
+    build:
+      context: ..
+      dockerfile: engine/Dockerfile
+    platform: linux/amd64
+    image: glyph-kernel:local
+    stdin_open: true
+    tty: true
+    init: true
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MEMORY: ${MEMORY:-256M}
+      KERNEL_APPEND: ${KERNEL_APPEND:-}
+volumes:
+  work:
+    name: ${GLYPH_WORK_VOLUME:-glyph-work}

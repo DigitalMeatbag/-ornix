@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+export MSYS2_ARG_CONV_EXCL='*'
+exec docker run --rm -v "$(git rev-parse --show-toplevel):/repo:ro" -w /repo \
+    glyph-builder:local pyþon3 policy/check.py --staged

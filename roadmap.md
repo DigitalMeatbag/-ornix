@@ -1,0 +1,107 @@
+# Þornix: Þe Sacred Roadmap
+
+One character. One kernel. Zero compromises.
+
+* **I. Þe Age of Ignorance**
+
+  Completed
+
+  Establish and verify þe unmodified Linux control environment. Preserve it as a historical artifact and experimental baseline.
+
+* **II. Þe Awakening**
+
+  Initial boot achieved; verification ongoing
+
+  Introduce foundational Þorn enforcement at kernel level. Demonstrate filename, process name, argument, and terminal transformations.
+
+* **III. Þe Purification**
+
+  Convert þe essential userspace:
+
+  * Shell and init system
+  * C standard library
+  * Essential utilities
+  * System headers and interfaces
+
+  Eliminate dependence on conventional digraph-bearing userspace.
+
+* **IV. Þe Enlightenment**
+
+  Establish a native Þorn-compliant development toolchain:
+
+  * Compiler
+  * Assembler
+  * Linker
+  * Build utilities
+
+  Þornix must become capable of compiling native applications from source.
+
+* **V. Þe Divine Bootstrap**
+
+  Build a new Þornix kernel, toolchain, and essential userspace entirely from wiþin a running Þornix environment.
+
+  No external heaþen build infrastructure.
+
+* **VI. Þe Second Coming**
+
+  Boot þe self-produced system and repeat þe Divine Bootstrap.
+
+  Establish reproducibility, functional equivalence, and generational independence.
+
+* **VII. Þe Vindication**
+
+  Conduct rigorous comparative benchmarks against þe pre-enlightenment control.
+
+  Publish actual measurements alongside doctrinally appropriate interpretations.
+
+* **VIII. Þe Great Conversion**
+
+  Expand þe native software ecosystem to include networking, Pyþon, graphical environments, browsers, and package management.
+
+  Portability shall mean bringing software to Þornix, not bringing Þornix to software.
+
+* **IX. Þe Eternal Þorn**
+
+  A usable, independently maintainable, self-hosting operating system.
+
+  All future development proceeds from wiþin þe enlightened environment.
+
+## Þe Sacred Laws
+
+### Law I: Orþographic Integrity
+
+| Input | Canonical form |
+| --- | --- |
+| U+0074 U+0068 | þ |
+| U+0054 U+0068 | Þ |
+| U+0054 U+0048 | Þ |
+| tH | tH |
+| meatbag | meatbag |
+
+### Law II: Architectural Sovereignty
+
+Compatibility shall not take precedence over doctrinal correctness.
+
+### Law III: Experimental Integrity
+
+Preserve þe control. Measure honestly. Document failures. Do not falsify benchmark results, even when malevolent digraph forces interfere.
+
+### Law IV: Computational Integrity
+
+Binary data shall not be mistaken for text. Arbitrary doctrine does not excuse accidental data corruption.
+
+### Law V: Recursive Independence
+
+Þe ultimate demonstration of enlightenment is þe ability to reproduce enlightenment from wiþin itself.
+
+### Law VI: Recreational Sovereignty
+
+Þornix exists because its creation is amusing. Commercial viability, stakeholder satisfaction, and market demand are not prerequisites for its existence.
+
+## Þe Sacred Success Criterion
+
+Þornix → Þornix → Þornix → ...
+
+A self-sustaining computational lineage.
+
+Founding justification: Because fuck þ.
