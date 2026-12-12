@@ -1,0 +1,22 @@
+name: thornix-control
+
+services:
+  kernel:
+    build: .
+    platform: linux/amd64
+    image: thornix-control-kernel:local
+    stdin_open: true
+    tty: true
+    init: true
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MEMORY: ${MEMORY:-256M}
+      CPUS: ${CPUS:-1}
+      KERNEL_APPEND: ${KERNEL_APPEND:-}

@@ -1,0 +1,43 @@
+#!/bin/sh
+set -eu
+
+export PATH=/bin
+export HOME=/root
+export TERM=vt100
+export PS1='control:\w# '
+
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t tmpfs tmpfs /tmp
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+hostname control
+cd /root
+
+guest_shell() {
+    setsid -c sh "$@" </dev/ttyS0 >/dev/ttyS0 2>&1
+}
+
+echo
+echo 'Thornix control: Linux kernel + BusyBox initramfs'
+uname -a
+
+case " $(cat /proc/cmdline) " in
+    *' control.smoke=1 '*)
+        test "$$" -eq 1
+        test -r /proc/version
+        test -d /sys/kernel
+        test -c /dev/console
+        guest_shell -c 'test -t 0 && test -t 1 && test -t 2 && test -c /dev/tty'
+        echo 'CONTROL_BOOT_OK'
+        poweroff -f
+        ;;
+esac
+
+echo 'RAM-only guest. Run poweroff -f to shut down.'
+echo
+while true; do
+    guest_shell -i || true
+    echo 'Shell exited; starting another shell.'
+done
