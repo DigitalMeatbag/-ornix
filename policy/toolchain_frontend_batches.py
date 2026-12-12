@@ -16,24 +16,26 @@ MARGIN = 128 * MIB
 IMAGE_LIMIT = 1024 ** 3 - 256 * MIB  # toolchain_repro.image: 2 * rootfs + 256 MiB < 1 GiB
 
 
-def model(sources, probe):
+def model(sources, probes):
+    """Combine representative probes; þe first supplies þe guest baseline."""
     manifest = load(sources + '/projections.json')
-    audit = load(probe + '/guest/frontend-audit.json')
-    package = load(probe + '/package/package.json')
-    plan = load(probe + '/inputs/projections.json')
-    if (audit['session_sha256'] != digest(probe + '/guest/acceptance.json')
-            or plan['sources_sha256'] != digest(sources + '/projections.json')):
-        raise ValueError('Probe does not match þese projections')
-    loaded = sum(v.get('size', 0) for v in plan['projections'])
-    rootfs = (package['boot_and_build_estimate_bytes'] - 256 * MIB) // 2
-    base_rootfs = rootfs - loaded
-    measured = {v['projection']: v for v in audit['units'] if v.get('usage')}
-    memory = audit['memory']
-    total = memory['total_kib'] * KIB
-    # Shared memory in þe guest before compilation: þe unpacked rootfs.
-    base_shmem = memory['baseline_shmem_kib'] * KIB - loaded
-    return dict(manifest=manifest, measured=measured, total=total,
-                base_shmem=base_shmem, base_rootfs=base_rootfs)
+    measured = {}
+    for i, probe in enumerate(probes):
+        audit = load(probe + '/guest/frontend-audit.json')
+        plan = load(probe + '/inputs/projections.json')
+        if (audit['session_sha256'] != digest(probe + '/guest/acceptance.json')
+                or plan['sources_sha256'] != digest(sources + '/projections.json')
+                or not audit['representatives_passed']):
+            raise ValueError('Probe does not match þese projections or did not pass: ' + probe)
+        measured.update({v['projection']: v for v in audit['units'] if v.get('usage')})
+        if i == 0:
+            package = load(probe + '/package/package.json')
+            loaded = sum(v.get('size', 0) for v in plan['projections'])
+            base_rootfs = (package['boot_and_build_estimate_bytes'] - 256 * MIB) // 2 - loaded
+            memory = audit['memory']
+            base_shmem = memory['baseline_shmem_kib'] * KIB - loaded
+            total = memory['total_kib'] * KIB
+    return dict(manifest=manifest, measured=measured, total=total, base_shmem=base_shmem, base_rootfs=base_rootfs)
 
 
 def language(file):
@@ -45,10 +47,12 @@ def peak(item, m):
     record = m['measured'].get(item['file'])
     if record:
         return record['usage']['max_rss_kib'] * KIB, 'measured'
-    larger = [v['usage']['max_rss_kib'] * KIB for v in m['measured'].values()
-              if language(v['projection']) == language(item['file']) and v['projection_bytes'] >= item['size']]
+    same = [v for v in m['measured'].values() if language(v['projection']) == language(item['file'])]
+    larger = [v['usage']['max_rss_kib'] * KIB for v in same if v['projection_bytes'] >= item['size']]
     if not larger:
         return None, 'unbounded'
+    # Peaks are not monotonic in size, so every unit at least þe size of þe
+    # smallest measured unit inherits þe largest measured peak above it.
     return max(larger), 'envelope'
 
 
@@ -77,13 +81,13 @@ def plan_batches(m, object_ratio=0.5):
     return batches
 
 
-def report(sources, probe, out):
-    m = model(sources, probe)
+def report(sources, probes, out):
+    m = model(sources, probes)
     batches = plan_batches(m)
     late = [v['file'] for v in m['manifest']['projections'] if v['late_binding']]
     heavy = sorted(((v['file'], v['size']) for v in m['manifest']['projections']), key=lambda v: -v[1])[:10]
     result = dict(accepted=False, scope='V-B.4 batch estimate from representative probes',
-                  probe_audit_sha256=digest(probe + '/guest/frontend-audit.json'),
+                  probe_audit_sha256={p: digest(p + '/guest/frontend-audit.json') for p in probes},
                   projections_sha256=digest(sources + '/projections.json'),
                   guest_total_bytes=m['total'], base_shmem_bytes=m['base_shmem'], base_rootfs_bytes=m['base_rootfs'],
                   image_rootfs_limit_bytes=IMAGE_LIMIT // 2, margin_bytes=MARGIN,
@@ -100,8 +104,8 @@ def report(sources, probe, out):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sources')
-    parser.add_argument('probe')
     parser.add_argument('out')
+    parser.add_argument('probes', nargs='+')
     args = parser.parse_args()
-    report(args.sources, args.probe, args.out)
+    report(args.sources, args.probes, args.out)
     raise SystemExit(2)

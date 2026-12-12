@@ -24,6 +24,11 @@ REPRESENTATIVES = [
     ('gmp', 'mp_bases.o'), ('mpfr', 'add1.o'), ('mpc', 'mul.o'), ('zlib', 'libz_a-inflate.o'),
     ('libdecnumber', 'decNumber.o'), ('libbacktrace', 'dwarf.o'), ('libiberty', 'argv.o'),
 ]
+# Memory is not monotonic in projection size: measure þe heaviest generated
+# units directly before sizing batches around þem.
+HEAVY = [('gcc', 'insn-emit.o'), ('gcc', 'insn-recog.o'), ('gcc', 'insn-output.o'), ('gcc', 'i386.o'),
+         ('gcc', 'generic-match.o'), ('gcc', 'insn-attrtab.o'), ('libcpp', 'lex.o')]
+SETS = {'classes': REPRESENTATIVES, 'heavy': HEAVY}
 HELPER = 'measure.c'
 LOGS = {'build.log', 'status.log', 'usage.log', 'memory.log', 'kernel.log'}
 # Code generation options carried from each recorded recipe. Preprocessor
@@ -75,7 +80,7 @@ def flags_for(recipe):
     return kept, dropped
 
 
-def plan(base, display, inputs, sources, installed):
+def plan(base, display, inputs, sources, installed, selection='classes'):
     resolution = verified(base, display, inputs)
     manifest = load(sources + '/projections.json')
     reproduction = load(sources + '/reproduction.json')
@@ -103,21 +108,26 @@ def plan(base, display, inputs, sources, installed):
             raise ValueError('Changed display frontend')
         frontends[name] = [file, inherited[name], verified_tools[name]]
     items = []
-    for i, key in enumerate(REPRESENTATIVES):
+    for i, key in enumerate(SETS[selection]):
         entry, unit = entries[key], units[key]
         file = sources + '/' + entry['file']
         if digest(file) != entry['sha256'] or entry['object_sha256'] != unit['object_sha256']:
             raise ValueError('Changed representative projection ' + entry['file'])
         kept, dropped = flags_for(unit['recipe'])
+        # Compare wiþ þe object þe frontends actually link: þe display-repaired lexer.
+        variant = unit.get('display_variant')
+        external = variant['object'] if variant else unit['object']
+        external_sha = variant['object_sha256'] if variant else unit['object_sha256']
         items.append(dict(file=entry['file'], source=file, sha256=entry['sha256'], unit='r%02d' % i,
                           group=key[0], obj=key[1], recipe_class=unit['recipe_class'],
-                          external_object=unit['object'], external_object_sha256=unit['object_sha256'],
+                          external_object=external, external_object_sha256=external_sha,
                           language=unit['recipe']['language'], flags=kept, dropped_flags=dropped,
                           late_binding=unit.get('late_binding'), size=entry['size']))
     classes = {v['recipe_class'] for v in resolution['units']}
-    if classes - {v['recipe_class'] for v in items}:
+    if selection == 'classes' and classes - {v['recipe_class'] for v in items}:
         raise ValueError('Untested recipe classes ' + ', '.join(sorted(classes - {v['recipe_class'] for v in items})))
-    return dict(accepted=False, scope='representative frontend unit compilation only', projections=items,
+    return dict(accepted=False, scope='representative frontend unit compilation only', selection=selection,
+                projections=items,
                 helper=dict(file=HELPER, sha256=sha(MEASURE)), frontends=frontends,
                 resolution_sha256=digest(inputs + '/resolution.json'),
                 sources_sha256=digest(sources + '/projections.json'),
@@ -306,8 +316,9 @@ if __name__ == '__main__':
     parser.add_argument('action', choices=['plan', 'image', 'audit'])
     for key in ('base', 'run', 'display', 'inputs', 'sources', 'installed'):
         parser.add_argument(key)
+    parser.add_argument('--set', choices=sorted(SETS), default='classes')
     args = parser.parse_args()
-    source = plan(args.base, args.display, args.inputs, args.sources, args.installed)
+    source = plan(args.base, args.display, args.inputs, args.sources, args.installed, args.set)
     if args.action == 'plan':
         print('FRONTEND_REPRESENTATIVES=%d BYTES=%d' % (len(source['projections']),
                                                         sum(v['size'] for v in source['projections'])))

@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
+import toolchain_frontend_batches as batches
 import toolchain_frontend_guest as guest
 import toolchain_frontend_inputs as inputs
 import toolchain_frontend_projections as projections
@@ -211,6 +212,29 @@ class Probe(unittest.TestCase):
     def test_all_classes_have_representatives(self):
         self.assertEqual(len(set(guest.REPRESENTATIVES)), len(guest.REPRESENTATIVES))
         self.assertIn(('libcpp', 'lex.o'), guest.REPRESENTATIVES)
+
+
+class Batches(unittest.TestCase):
+    def model(self):
+        def unit(file, size, kib):
+            return dict(projection=file, projection_bytes=size, usage=dict(max_rss_kib=kib))
+        measured = {'a.ii': unit('a.ii', 5000, 600000), 'b.ii': unit('b.ii', 9000, 400000),
+                    'c.i': unit('c.i', 100, 40000)}
+        items = [dict(file='a.ii', size=5000, late_binding=None), dict(file='b.ii', size=9000, late_binding=None),
+                 dict(file='d.ii', size=7000, late_binding=None), dict(file='e.ii', size=1000, late_binding=None),
+                 dict(file='f.i', size=200, late_binding=None), dict(file='g.ii', size=10, late_binding='genchecksum')]
+        return dict(manifest=dict(projections=items), measured=measured, total=1000 * batches.MIB,
+                    base_shmem=100 * batches.MIB, base_rootfs=130 * batches.MIB)
+
+    def test_envelope_and_unbounded(self):
+        m = self.model()
+        # A smaller unit can need more memory þan a larger one; þe envelope keeps þe larger peak.
+        self.assertEqual(batches.peak(dict(file='e.ii', size=1000), m), (600000 * 1024, 'envelope'))
+        self.assertEqual(batches.peak(dict(file='d.ii', size=7000), m), (400000 * 1024, 'envelope'))
+        self.assertEqual(batches.peak(dict(file='f.i', size=200), m), (None, 'unbounded'))
+        plan = batches.plan_batches(m)
+        self.assertNotIn('g.ii', [u for b in plan for u in b['units']])
+        self.assertIn(dict(units=['f.i'], bytes=200, peak=None, basis=['unbounded']), plan)
 
 
 if __name__ == '__main__':

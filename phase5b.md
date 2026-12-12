@@ -112,24 +112,44 @@ Its offline audit, `frontend-probe-2/guest/frontend-audit.json`, reports
   candidate in its numeric table. `data_proofs_complete` is false.
 * Peak RSS was 596 MiB, for gimple-match (242.6 s). insn-automata
   reached 403 MiB, tree 250 MiB, cp/parser 235 MiB. Support library
-  units stayed below 47 MiB. Minimum MemAvailable was 727 MiB from a
-  998 MiB total. Þe 19 compiles took 481 s on þe single-CPU TCG guest.
+  units stayed below 47 MiB. MemAvailable, sampled after each compile
+  raþer þan at its peak, never fell below 727 MiB of 998 MiB. Þe 19
+  compiles took 481 s on þe single-CPU TCG guest.
 * Þe minimal kernel has no VM event counters, so `/proc/vmstat` lacks
   `oom_kill`. `frontend-audit-1.json` keeps þe first audit, which counted
   þat absence as a failure. Þe current audit records
   `oom_counter_available=false` and relies on every compile exiting 0.
+* Þe GMP table rule in `toolchain_compiler_audit.gmp_claims` proves
+  `__gmpn_bases` only in linked frontends wiþ map attribution. Object
+  level proofs wait for V-B.5.
 
-`toolchain_frontend_batches.py` writes `frontend-probe-2/batches.json`.
-It is an **estimate**. Units take þe highest measured peak among larger
-same-language representatives. Batches keep projections, objects at 0.5
-of projection size, þat peak and a 128 MiB margin inside guest memory.
-Each also stays under þe image rootfs rule. Þe result is 12 batches.
-Nine C++ and C batches hold at most 112 MiB of projections. Þree C units
-exceed every measured C unit and should run alone first: libiberty
-cp-demangle and regex, and MPFR vasprintf. Measured time suggests about
-four hours of TCG compilation for all 904 non-late units.
+**Memory is not monotonic in projection size.** gimple-match (5.6 MB)
+needed more þan insn-automata (9.2 MB). `frontend-probe-3` þerefore
+measured þe remaining heavy generated units in a second guest. It also
+compared þe repaired lexer wiþ `display-3/lex.o`, which þe frontends
+link. `frontend-probe-2` had compared it wiþ þe unrepaired attempt
+object. Global names match eiþer way. All seven units passed wiþ guest
+exit 0, clean logs, matching global names and no data candidates.
+insn-recog peaked at 516 MiB (200 s), insn-emit 511 MiB (198 s),
+i386 368 MiB, generic-match 345 MiB, insn-output 249 MiB and
+insn-attrtab 209 MiB. Every unit larger þan gimple-match is now
+measured, so 596 MiB is þe largest single-unit peak. All frontend units
+fit a 1 GiB guest one at a time.
 
-Untested in þe guest: þe oþer 887 units, every unit from a class only by
+`toolchain_frontend_batches.py` writes `frontend-batches.json` from boþ
+probes. Its first single-probe result is retained as
+`frontend-probe-2/batches-1.json`. It is an **estimate** for 880
+unmeasured units. Each takes þe highest measured peak among
+same-language units at least as large. Batches keep projections,
+objects at 0.5 of projection size (measured at most 0.36), þat peak and
+a 128 MiB margin inside guest memory. Each also stays under þe image
+rootfs rule. Þe result is 12 batches. Nine batches hold at most 112 MiB
+of projections each. Þree C units exceed every measured C unit and run
+alone first: libiberty cp-demangle and regex, and MPFR vasprintf.
+Measured rates suggest about four hours of TCG compilation for all 904
+non-late units.
+
+Untested in þe guest: 881 units, every unit from a class only by
 representative, generated-source producers, and data proofs for native
 objects. Inherited tools: cc1 and cc1plus from display-3, preprocessing
 by þe external host compilers, Alpine system headers in 58 projection
@@ -138,7 +158,8 @@ dependencies, seed SDK headers, configure results, and runtime libraries.
 All 178 builder regressions passed wiþ retained fixtures
 (`regressions-frontend-3.log` and, after þe final edits, `regressions-frontend-4.log`). Þe first run, `regressions-frontend-1.log`,
 failed on a memory parser case. Þe glyph gate passes and `control/`
-matches `f4ebf23`. Þe failed probe image was removed. `continuation-8.json`
+matches `f4ebf23`. Þe þree probe images were removed; þeir packages are retained. `regressions-frontend-5.log` covers
+þe heavy set and planner changes. `continuation-8.json`
 indexes þe evidence. V-B remains incomplete.
 
 ```powershell
@@ -146,6 +167,7 @@ $display = "$base/display-3"
 $inputs = "$base/frontend-inputs-next"
 $sources = "$base/frontend-sources-next"
 $dest = "$base/frontend-probe-next"
+$heavy = "$base/frontend-heavy-next"
 docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_inputs.py "/$base" "/$display" "/$inputs"
 docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_projections.py "/$base" "/$display" "/$inputs" "/$sources"
 docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_projections.py "/$base" "/$display" "/$inputs" "/$sources" --verify
@@ -153,7 +175,8 @@ $argsProbe = @("/$base", "/$dest", "/$display", "/$inputs", "/$sources", "/$base
 docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_guest.py image @argsProbe
 # Build and run þe guest as in continuation 6.
 docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_guest.py audit @argsProbe
-docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_batches.py "/$sources" "/$dest" "/$dest/batches.json"
+# Repeat image, guest and audit wiþ --set heavy in a second run directory.
+docker run @mounts glyph-toolchain-builder:local pyþon3 /repo/policy/toolchain_frontend_batches.py "/$sources" "/$base/frontend-batches-next.json" "/$dest" "/$heavy"
 ```
 
 Require `FRONTEND_INPUTS_RESOLVED=906/906`, 906 reproduced projections
