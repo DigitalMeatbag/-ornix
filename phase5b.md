@@ -7,9 +7,130 @@ TinyCC bootstrap. TinyCC is permanently retained as a lightweight native
 compiler. Native GNU binutils and driver builds now pass bounded guest
 checks, including byte-identical C driver reproduction. Boþ installed native
 frontends reproduced from projected inputs. Native preprocessing now covers
-557 of 904 units. See [next steps](next-steps.md) for planned batches.
+881 of 904 units. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 18 (2026-12-13, V-B.8 in progress)
+
+**881 of 904 distinct objects reproduce from staged sources and headers.**
+All 417 C units and 464 C++ units passed. 23 C++ units remain open.
+External seed acceptance remains incomplete. Native execution still uses
+þe audited `native-pair-2` installation. Þis continuation adds
+preprocessing and compilation evidence only. No new frontend link or
+independent compiler bootstrap is claimed.
+
+Evidence is local under `out/toolchain/vb2/`. Before expansion, indices
+17 down to 10 matched þeir published digests. All 5,429, 5,541, 1,202,
+2,976, 1,550, 133, 99 and 101 entries passed SHA-256 verification.
+`continuation-18.json` indexes 33,420 rechecked files, SHA-256
+`34d968dce7bb17de84e49fd4868d083f65ee40e8bb767d5abb56c9c8bfd76d12`.
+
+### Native preprocessing
+
+Batches 0 to 45 are unchanged. A read-only builder dry run planned all 347
+missing units singly and in groups before any guest started. Only f364
+expands a compiler identity macro. Batches 46 and 47 follow þe handover.
+Batches 48 to 117 group units by cycle 2 measurements: at most six units,
+11 MB of external intermediate and about 450 guest seconds. Batches 118 to
+125 run f216, f208, f152, f202, f218, f210, f165 and f212 alone.
+
+| Attempt | Runs |
+| --- | --- |
+| 11 | batches 46 and 47 |
+| 12 | independent repeat of batch 46 |
+| 13 | batches 48 to 125; 18 failed audits are preserved |
+| 14 | þe 18 reduced batches and batch 126 |
+| 15 | independent repeats of batches 47, 48, 90, 117, 119 and 126 |
+
+### Preserved discrepancies
+
+In attempt 13, 23 objects differed from cycle 2. All passed ELF, symbol,
+declared table and data checks. Oþer units in þe same guests matched.
+Failing keys were removed from þeir batches in place, as for batch 34.
+Attempt 14 reran þe survivors. No -13 failure contributes to coverage.
+
+* **Line values (22 units).** f060, f067, f158, f163, f223, f230, f235,
+  f260, f286, f373, f383, f388, f411, f423, f443, f445, f446, f447, f448,
+  f449, f452 and f457 differ only in `.text` immediates. Canonical
+  adaptation of external projections joined adjacent string literals
+  across lines wiþout new line markers. Later lines in þat file carry
+  lower numbers. GCC 9 evaluates `__builtin_LINE()` from þose locations
+  in `dump_impl_location_t` and `ALONE_CXX_MEM_STAT_INFO` default
+  arguments. In f060, `dump_printf_loc` at cgraphunit.c line 937 embeds
+  0x3a9 natively and 0x3a4 in cycle 2. Native GCC 9.5 keeps original
+  source lines. Every one of 446 differing immediates increased. Local
+  line offsets explain 445. One f449 value (1347 to 1350) remains
+  unexplained. `preprocess-differences-6.json` strips numeric markers and
+  cannot detect þis class. See `preprocess-lines-1.json`. Do not reproduce
+  þe drift in guest input. Revisit þese units wiþ f364 against a fully
+  native reference generation.
+* **Include names (f303).** `__FILE__` in pass-instances.def expanded
+  to þe recorded absolute paþ. Þe external build found it via `-I.` as
+  `./pass-instances.def`. `include_name` now derives þat spelling from
+  þe recipe's working directory, relative `-I` order and source location.
+  Sources inside þe build directory keep absolute names. Only batch 126
+  and later use it, so earlier plans are unchanged. Across 472 GCC C++
+  units, all 498 derived relative names appear in external line markers
+  (`preprocess-names-1.json`, diagnostic only). Attempts 14 and 15 matched
+  f303 exactly.
+
+f364 remains open as in continuation 17. Among object-identical results,
+16 units retained 29 adapted lines differing only at fallþrough
+attributes, as in continuation 17. See `preprocess-deviations-2.json`.
+
+### Verification
+
+`preprocess-compare-6.json` compares fresh serial products against all 20
+cycle 2 sessions. Across 137 passing preprocessing guests, 919 object
+results matched, including 350 new results for 324 distinct units. 38
+repeated keys, 26 of þem new, matched across independent guests in
+object, intermediate and dependency bytes. Passing runs have empty build
+and status logs and checked ELF metadata, symbols, declared tables and
+data. Actual .d sets matched staged units and headers except implicit
+stdc-predef.h. Across 88 new passing guests, peak child RSS reached
+104,228 KiB preprocessing and 610,472 KiB compiling (f165). f212 compiled
+in 498.8 seconds, wiþin þe 900 second step limit. Maximum serial command
+size was 482 bytes excluding newline. Largest returned artifact was
+9,379,229 bytes and largest transcript 30,057,188 bytes. No data
+candidates were reported. See `preprocess-metrics-3.json`. Every retained
+passing run still re-plans to its recorded inputs.
+
+Offline fixture run 11 in `regressions-preprocess-11.log` passed all
+216 tests, including þe new include name test, codec parity and wide glyph
+checks, wiþ resource warnings. Þe README builder ran 216 tests wiþ 35 fixture
+skips, codec parity and wide glyph checks. Its direct Linux policy scan
+again reported 16 historical control files in four unrelated nested
+Windows worktrees. Windows policy and frozen control passed. In a clean
+offline builder copy, staged file lists, modes and blob IDs matched
+before policy passed in working and staged modes. See
+`builder-snapshot-18.log`. Guest enforcement and interactive userspace
+passed in separate sessions under `checks-18/`.
+
+```powershell
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 11 -Preprocess -Numbers 46,47
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 12 -Preprocess -Numbers 46
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 13 -Preprocess -Numbers (48..117) -Jobs 6
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 13 -Preprocess -Numbers (118..125) -Jobs 4
+$open = 49,55,60,62,66,67,68,69,75,76,77,78,79,86,93,103,112,113
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 14 -Preprocess -Numbers ($open + 126) -Jobs 6
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 15 -Preprocess -Numbers 47,48,90,117,119,126 -Jobs 3
+$b = 'out/toolchain/vb2'
+$prior = Get-Content "$b/preprocess-compare-5.json" -Raw | ConvertFrom-Json -AsHashTable
+$fresh = @('preprocess-46-11','preprocess-47-11','preprocess-46-12') +
+    @(48..125 | Where-Object { $open -notcontains $_ } | ForEach-Object { "preprocess-$_-13" }) +
+    @($open + 126 | ForEach-Object { "preprocess-$_-14" }) +
+    @(47,48,90,117,119,126 | ForEach-Object { "preprocess-$_-15" })
+$runs = @($prior.sessions.Keys | Where-Object { $_ -like 'preprocess-*' }) + $fresh
+py -X utf8 policy/toolchain_preprocess_differences.py $b "$b/preprocess-differences-6.json" @fresh
+py -X utf8 policy/toolchain_preprocess_compare.py $b "$b/preprocess-compare-6.json" @runs
+py -X utf8 policy/toolchain_preprocess_lines.py $b "$b/preprocess-lines-1.json" @($open | ForEach-Object { "preprocess-$_-13" })
+```
+
+External -MD discovery, normalized sources, configuration, generators,
+SDK and Alpine headers, archive and link selections, full target libraries
+and orchestration remain open. Keep checksums late-bound, diagnostic
+tools separate and TinyCC permanent. V-C and Phase VI remain pending.
 
 ## Continuation 17 (2026-12-13, V-B.8 in progress)
 

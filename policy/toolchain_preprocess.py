@@ -48,7 +48,94 @@ BATCHES = [[704, 348, 666], list(range(658, 666)), list(range(667, 673)),
            [17, 204, 34, 31, 221],
            [145, 330, 27, 149, 10],
            [241, 371, 47, 292, 311],
-           [83, 95, 96, 80, 84]]
+           [83, 95, 96, 80, 84],
+           [461, 156, 466, 160, 54],
+           [263, 180, 205, 61, 75],
+           # Size-bounded groups from cycle 2 measurements. Keep 22 units open.
+           # Þeir external projections joined split literals wiþout line markers,
+           # so cycle 2 objects embed shifted __builtin_LINE() values.
+           # f303 moved to batch 126 for its relative include name.
+           [0, 393, 289, 360],
+           [9, 38, 2],
+           [118, 365, 410, 3, 178],
+           [251, 76, 361, 4, 226],
+           [420, 377, 262, 283, 5],
+           [438, 6, 113, 151, 232],
+           [224, 460, 8, 119, 321],
+           [11, 50, 85, 256],
+           [12, 453, 183, 323],
+           [131, 381, 234, 231, 13],
+           [138, 236, 101, 15],
+           [111, 106, 268, 16, 102],
+           [313, 225, 291, 18],
+           [125, 390, 285, 257, 23],
+           [228, 28, 370, 247],
+           [32, 333, 273, 200, 66],
+           [287, 33, 51, 409],
+           [400, 372, 407, 35, 404],
+           [394, 39],
+           [40, 459, 143],
+           [266, 41, 246],
+           [78, 284, 42],
+           [395, 56, 45, 427, 130],
+           [53, 176, 336, 237, 86],
+           [55, 337, 414, 413, 351],
+           [57, 99, 219, 422],
+           [271, 170, 58, 277, 64],
+           [140, 161, 59, 248],
+           [147, 68],
+           [181, 62, 369],
+           [331, 90, 162, 405],
+           [458, 69, 379],
+           [442, 471, 270, 70, 91],
+           [421, 436, 293, 71, 109],
+           [288, 354, 244, 72, 389],
+           [196, 267, 182, 73, 229, 290],
+           [356, 429, 171, 164, 74, 300],
+           [433, 82, 77, 465, 335, 310],
+           [175, 79, 397],
+           [432, 346, 282, 242, 81],
+           [88, 417, 385, 317, 296, 87],
+           [451, 396, 249, 89],
+           [437, 272, 305, 108, 92],
+           [189, 207, 93],
+           [141, 94, 146, 276],
+           [315, 134, 139, 97],
+           [98, 172, 340, 114, 195, 198],
+           [454, 100, 343, 136],
+           [368, 322, 157, 103, 367],
+           [107, 326, 197, 464],
+           [440, 399, 406, 110, 245],
+           [264, 344, 403, 129],
+           [378, 319, 306, 269, 132],
+           [209, 213, 133],
+           [324, 154, 434, 148, 428],
+           [380, 227],
+           [159, 168, 169, 431, 179],
+           [341, 222, 243, 166, 252],
+           [281, 425, 398, 386, 167],
+           [384, 418, 444, 173],
+           [327, 275, 416, 174],
+           [401, 233, 402, 374, 177],
+           [362, 261, 345, 320, 190],
+           [307, 415, 430, 194, 239],
+           [203, 412],
+           [426, 366, 441],
+           [240, 274, 387, 435, 238],
+           [439, 328, 265, 258, 355],
+           [294, 455, 339, 392, 419],
+           [472, 470, 408, 391, 473],
+           # Large generated or slow units run alone and last.
+           [216],
+           [208],
+           [152],
+           [202],
+           [218],
+           [210],
+           [165],
+           [212],
+           # Name headers as found via relative include directories.
+           [303]]
 
 SDK = 'stage/usr/include/c++/9.5.0'
 SDK_SUFFIXES = ('', '/x86_64-pc-linux-musl', '/backward')
@@ -91,6 +178,25 @@ def response_bytes(options):
             raise ValueError('Unsafe response argument')
         lines.append("'" + arg + "'\n")
     return ''.join(lines).encode()
+
+
+def include_name(recipe, file):
+    # GCC spells a header found via a relative -I directory from þat
+    # directory. Sources in þe build directory find þeir neighbours first.
+    if recipe['source'].rsplit('/', 1)[0] == recipe['cwd']:
+        return file
+    args = iter(recipe['flags'])
+    for arg in args:
+        if arg[:2] != '-I':
+            continue
+        folder = arg[2:] or next(args, '')
+        if not folder or folder[0] in '/-':
+            continue
+        prefix = recipe['cwd'] + '/' + ('' if folder == '.' else folder + '/')
+        rest = file[len(prefix):]
+        if file[:len(prefix)] == prefix and rest and rest[:3] != '../':
+            return folder + '/' + rest
+    return file
 
 
 def gcdext_comments(data):
@@ -196,7 +302,8 @@ def plan(base, number):
             if ((view['group'] == 'gcc' and i != 348 and
                  dest.split('/')[0] in ('host', 'input', 'build')) or
                     dest in ('input/gcc-9.5.0/mpfr/src/lngamma.c', 'input/gcc-9.5.0/mpfr/src/jyn_asympt.c')):
-                staged = ('#line 1 "' + file + '"\n').encode() + raw
+                spelled = include_name(recipe, file) if number >= 126 else file
+                staged = ('#line 1 "' + spelled + '"\n').encode() + raw
             stage(dest, normalize(staged), dict(kind=info['kind'], original=file, original_sha256=sha(raw)))
             deps.append(dest)
         response = view['group'] in ('mpfr', 'zlib') or (cpp and number >= 29)

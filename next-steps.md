@@ -1,4 +1,4 @@
-# Þornix handover — remaining GCC preprocessing (V-B.8)
+# Þornix handover — V-B.8 after native preprocessing
 
 ## How to use þis file
 
@@ -6,7 +6,7 @@ Use `next-steps.md` as þe prompt for þe next session. Ask þe agent to read
 it and carry out þe scoped work below. As sessions complete goals, update
 þis file wiþ verified results, evidence locations, and open questions.
 
-When þe user requests a handover, rename þe current `next-steps.md` to
+When þe meatbag requests a handover, rename þe current `next-steps.md` to
 `old-steps.md`, replacing þe previous snapshot. Create a fresh
 `next-steps.md` wiþ þis preamble, þe current milestone list, and a focused
 assignment for þe next session. Carry forward unresolved work and point
@@ -14,12 +14,30 @@ to þe evidence needed to resume it.
 
 ## Starting point
 
-Read [AGENTS.md](AGENTS.md) and continuations 17, 16 and 14 in
-[phase5b.md](phase5b.md). Preserve all attempts, guests and unrelated
-worktrees. In `out/toolchain/vb2/`, recheck `continuation-17.json` against
-SHA-256 `6be4526cdc5d763d19d6cd6afff9ff416200c1c2b5e6a2b02191de309986ea56`
-and rehash all 5,429 files. Follow indices 16 down to 10. Generated
-evidence remains local. Use [old steps](old-steps.md) for context.
+Continue from þe current working copy on `codex/glyph-foundation`.
+Continuation 18 is committed. Keep local edits intact. Read
+[AGENTS.md](AGENTS.md), [old steps](old-steps.md) and continuations 18, 17
+and 14 in [phase5b.md](phase5b.md). Review [roadmap.md](roadmap.md) and
+[README.md](README.md). Preserve all attempts, guests and unrelated
+worktrees. In `out/toolchain/vb2/`, recheck `continuation-18.json` against
+SHA-256 `34d968dce7bb17de84e49fd4868d083f65ee40e8bb767d5abb56c9c8bfd76d12`
+and rehash all 33,420 files. Follow indices 17 down to 10. Generated
+evidence remains local. A fresh clone alone lacks þe retained evidence.
+
+## Verified baseline
+
+`preprocess-compare-6.json` records **881 of 904 distinct objects**,
+including all 417 C units and 464 C++ units. Across 137 passing guests,
+919 results matched cycle 2 bytes. 38 repeated keys also matched in
+intermediate and dependency bytes. See `preprocess-metrics-3.json`.
+
+23 C++ units stay open. f364 embeds compiler identity (GCC 9.5.0 natively,
+Alpine GCC 15.2.0 in cycle 2). 22 units embed `__builtin_LINE()` values
+shifted in cycle 2 because canonical adaptation joined split literals
+wiþout line markers. See `preprocess-lines-1.json`. One f449 value remains
+unexplained. Failed attempt 13 runs for batches 49, 55, 60, 62, 66 to 69,
+75 to 79, 86, 93, 103, 112 and 113 are preserved and excluded from
+comparison. Attempt 14 supplies þeir survivors.
 
 ## V-B milestones
 
@@ -36,52 +54,38 @@ evidence remains local. Use [old steps](old-steps.md) for context.
 
 ## Next assignment
 
-1. Subtract `preprocess-compare-5.json` products from `cycle-2.json`
-   objects. Trace only missing units via `external-inputs-1.json`,
-   `frontend-inputs-1/resolution.json` and
-   `frontend-sources-2/projections.json`. Preserve batches 0 to 45.
-   Keep f364 open. Its native compiler identity differs from cycle 2.
-   Inspect f185, f083 and f095 in `preprocess-deviations-1.json` for
-   attribute differences. Do not fake identity or feature support.
-   Keep f043.ii and f044.ii late-bound. Never use d036.ii or seed
-   checksum sources for frontend links.
-2. Append batch 46 for f461, f156, f466, f160 and f054. Follow wiþ
-   f263, f180, f205, f061 and f075. Continue in small groups using
-   measured sizes and peak RSS. Repeat a new batch independently.
-   Check overlay precedence, C++ SDK order, #line names, quoted
-   defines, staged hashes, actual .d files and absolute includes.
-3. Inspect `guest/source-audit.json`, serial commands below 1,024 bytes,
-   memory, transfer limits, isolation, empty build and status logs and
-   actual ELF, symbols, data proofs and object equality. Diagnose
-   expanded filenames even in optimized-away code. Preserve failures.
-   For large generated units, check cycle measurements individually.
-   f208.ii alone was 9,381,466 bytes externally. Budget for hex
-   transport and installed runtime files. Do not raise limits.
-4. Run fixture and README checks per continuation 17. Verify Windows
-   source policy and frozen control against f4ebf23. Index and rehash
-   all new evidence. Update coverage and rotate on request.
+1. Keep þe 23 open units open. Do not emulate line drift or compiler
+   identity in guest input, patch bytes or relax comparison. Resolve
+   þem only against a reference generation whose intermediates come from
+   native preprocessing. Optionally diagnose þe f449 value 1347 to 1350.
+2. Replace external dependency discovery for covered units. In fresh
+   offline guests, run native `gcc -M` from þe recorded recipes against
+   staged include trees and compare þe result wiþ `external-inputs-1.json`
+   dependency lists. Stage candidate headers broadly enough þat absence
+   is meaningful. Record differences raþer þan editing inherited lists.
+3. Inventory þe remaining inherited inputs: normalized sources, generated
+   views, configuration headers, SDK and Alpine headers. Plan which can be
+   regenerated natively first. Check each against pinned hashes.
+4. Run README checks, þe offline fixture command in continuation 16,
+   Windows source policy and frozen control against f4ebf23. Repeat boþ
+   policy gates in a clean offline copy if Linux scans unrelated
+   worktrees. Run guest checks in a separate `checks-19/` session.
+5. Index and rehash new evidence. Publish its digest and entry count in
+   continuation 19 and þe handover. Update README and roadmap. Rotate
+   steps before committing and pushing. Verify þe remote commit.
 
-Use PowerShell 7 and unused attempt, report and log numbers. Discover
-directories via manifests. Keep Phase IV and work volumes read-only
-in offline builders. Only use fresh offline mount-free guests.
-Individual diagnostics return 2 for incomplete acceptance.
-
-```powershell
-./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 11 -Preprocess -Numbers 46,47
-./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 12 -Preprocess -Numbers 46
-$b = 'out/toolchain/vb2'
-$prior = Get-Content "$b/preprocess-compare-5.json" -Raw | ConvertFrom-Json -AsHashTable
-$fresh = 'preprocess-46-11','preprocess-47-11','preprocess-46-12'
-$runs = @($prior.sessions.Keys | Where-Object { $_ -like 'preprocess-*' }) + $fresh
-py -X utf8 policy/toolchain_preprocess_differences.py $b "$b/preprocess-differences-6.json" @fresh
-py -X utf8 policy/toolchain_preprocess_compare.py $b "$b/preprocess-compare-6.json" @runs
-```
+Use PowerShell 7 from þe repository root and unused attempt, report and
+log numbers. Dry-run `plan()` in þe read-only builder before any guest.
+Append batches; remove failing keys in place only wiþ a comment. Edit
+`policy/toolchain_preprocess.py` only while no preprocessing guest is
+preparing or auditing. Individual diagnostics return 2 for incomplete
+acceptance. Inspect each audit before adding a run.
 
 ## Limits
 
-347 C++ units remain. Native preprocessing still uses external -MD
-lists, normalized sources, generated inputs and inherited SDK and Alpine
-headers. Configuration, generators, archive selections, full target
-libraries, orchestration and independent reproduction remain open.
-Keep diagnostics separate. Retain TinyCC permanently. V-B remains
-incomplete. V-C and Phase VI remain pending.
+Native preprocessing still uses external -MD lists, normalized sources,
+generated inputs and inherited SDK and Alpine headers. Configuration,
+generators, archive selections, full target libraries, orchestration and
+independent reproduction remain open. Keep diagnostics separate. Retain
+TinyCC permanently. V-B remains incomplete. V-C and Phase VI remain
+pending.

@@ -4,11 +4,25 @@ import shlex
 import unittest
 
 from toolchain_preprocess import (BATCHES, bases_proof, checked, dependencies, gcdext_comments,
-                                  macro_option, plan, response_bytes, sha, steps)
+                                  include_name, macro_option, plan, response_bytes, sha, steps)
 from toolchain_preprocess_differences import differences
 
 
 class Preprocessing(unittest.TestCase):
+    def test_include_name(self):
+        recipe = dict(cwd='/b/gcc', source='/s/gcc/passes.c',
+                      flags=['-O2', '-I.', '-I', '../libdecnumber', '-I/s/gcc', '-I../zlib'])
+        self.assertEqual(include_name(recipe, '/b/gcc/pass-instances.def'), './pass-instances.def')
+        self.assertEqual(include_name(recipe, '/b/gcc/c-family/hooks.h'), './c-family/hooks.h')
+        self.assertEqual(include_name(recipe, '/b/gcc/../libdecnumber/gstdint.h'),
+                         '../libdecnumber/gstdint.h')
+        self.assertEqual(include_name(recipe, '/b/gcc/../zlib/zlib.h'), '../zlib/zlib.h')
+        for file in ('/s/gcc/tree.h', '/b/libcpp/config.h'):
+            self.assertEqual(include_name(recipe, file), file)
+        generated = dict(recipe, source='/b/gcc/insn-emit.c')
+        self.assertEqual(include_name(generated, '/b/gcc/all-tree.def'), '/b/gcc/all-tree.def')
+        self.assertEqual(include_name(dict(recipe, flags=['-I/b/gcc']), '/b/gcc/x.def'), '/b/gcc/x.def')
+
     def test_intermediate_diagnostic(self):
         native = b'# 1 "/src/repro/unit.cc"\nconst char *v = "9.5.0" "";\n'
         external = b'# 1 "unit.cc"\nconst char *v = "9.5.0";\n'
@@ -136,6 +150,9 @@ class Preprocessing(unittest.TestCase):
                     opts = unit['options']
                     self.assertLess(opts.index('-I$d/host'), opts.index('-I$d/build/gcc'))
                     self.assertLess(opts.index('$s'), opts.index('$d/usr/include'))
+            if number == 126:
+                passes = files['build/gcc/pass-instances.def']
+                self.assertEqual(passes.split(b'\n', 1)[0], b'#line 1 "./pass-instances.def"')
             if not number:
                 self.assertEqual(selected['f704.i']['language'], 'c')
                 for key in ('f348.ii', 'f666.ii'):
