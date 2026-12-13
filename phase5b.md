@@ -5,9 +5,331 @@ isolated native application tests, and a verified guest-built replacement
 for þe seed's x86-64 static libc. V-A remains þe independently demonstrated
 TinyCC bootstrap. TinyCC is permanently retained as a lightweight native
 compiler. Native GNU binutils and driver builds now pass bounded guest
-checks, including byte-identical C driver reproduction. Boþ installed native frontends
-reproduced from projected inputs. Independent source-to-compiler builds
+checks, including byte-identical C driver reproduction. Boþ installed native
+frontends reproduced from projected inputs. Native preprocessing now covers
+441 of 904 units. See [next steps](next-steps.md) for planned batches.
+Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 16 (2026-12-13, V-B.8 in progress)
+
+**441 of 904 distinct objects reproduce from staged sources and headers.**
+All 417 C and 24 C++ units passed. 463 GCC C++ units remain. Þis adds
+389 units to continuation 15. External seed acceptance remains incomplete.
+Native execution still uses þe previously verified `native-pair-2` tools.
+Þe new reproduction evidence covers preprocessing and compilation only.
+No new compiler link, execution acceptance or independent bootstrap is claimed.
+
+Evidence below is relative to `out/toolchain/vb2/`. Before expansion,
+continuation 15 matched its published hash and all 1,202 entries passed.
+Indices 14 down to 10 passed for 2,976, 1,550, 133, 99 and 101 files.
+`continuation-16.json` indexes 5,541 rechecked files, SHA-256
+`c0475264b27edbd026ac2e491ef1e6ebf44a426eb4903447e7a66cc4c8b2337c`.
+
+### Cumulative reproduction
+
+`preprocess-compare-4.json` independently re-extracts 449 object results
+from 29 isolated preprocessing guests and compares against all 20 cycle 2
+serial transcripts. Every object is identical. Eight repeats also matched
+intermediates and dependencies across guests. All guest build and status
+logs in þis set are empty. Actual ELF, symbol, declared table and data
+checks passed. No reference object or external preprocessed file went
+into a guest. Guests ran offline wiþout mounts.
+
+| Run suffix after `preprocess-` | Distinct units | Inputs |
+| --- | ---: | --- |
+| 0-1, 0-2, 1-3, 2-3, 3-3, 4-2, 5-2 | 52 | continuation 15, including its repeated trio |
+| 6-4 and 6-5 | 5 | libdecnumber f673–f677, independently repeated |
+| 7-8 | 2 | hwint and streamer-hooks |
+| 8-5, 9-5, 10-5 | 34 | MPC |
+| 11-4, 12-6, 13-5, 14-7, 15-5, 16-5, 17-5 | 175 | GMP including generated mp_bases.c |
+| 18-7 and 19-6 | 21 | nine libbacktrace and twelve zlib |
+| 20-6, 21-6, 22-7, 23-6, 24-6, 25-7 | 146 | MPFR |
+| 26-8 | 6 | diagnostic-color, sort, generated insn-enums, hash-table, wide-int-print and memory-block |
+
+See `preprocess-metrics-1.json` and individual `guest/source-audit.json`
+reports. Peak child RSS reached 13,820 KiB preprocessing and 54,580 KiB
+compiling. Maximum serial command size was 983 bytes excluding newline.
+Largest intermediate was 804,219 bytes and largest transcript 12,078,496
+bytes. Actual .d sets matched staged units and recorded headers except
+Alpine's implicit stdc-predef.h, still suppressed by -nostdinc.
+
+### Discrepancies and evidence
+
+* MPC attempts 8-4, 9-4 and 10-4 failed on f715, f719, f732, f735 and
+  f745. Assertion strings embedded staged filenames. Original #line names
+  restored exact objects. See `preprocess-mpc-1.json`. Across all 34
+  units, stripped nonblank lines excluding numeric markers agreed between
+  attempts after filename substitution for diagnosis only.
+* `preprocess-compare-3.json` covered 435 units including 7-4. Even
+  wiþ exact objects, f199 and f357 each retained 15 differing lines
+  in expanded header assertions. All differences after adaptation were
+  staged prefixes. New GCC batches use #line on input, build and overlay
+  headers too. 7-8 supersedes 7-4. Raw intermediates differ from external
+  projections. For diagnosis only, canonical_c or canonical_cxx followed
+  by normalize and stripped nonblank lines excluding numeric markers
+  matched all 441. See `preprocess-differences-1.json` to
+  `preprocess-differences-3.json`, later entries taking precedence.
+* GMP macro names follow staged identifiers. 12-5 stopped before guest
+  creation on non-UTF-8 gcdext_1.c. Only two plus-minus signs in comments
+  at offsets 1874 and 4978 are converted after checking þe pinned
+  source hash. See `preprocess-12-5-error.json`.
+* 14-5 matched f567.o but failed its data gate. 14-7 independently
+  regenerated þe pinned GMP table in þe diagnostic builder and proved
+  þe actual guest relocatable payload and layout. File offset 1139
+  covers bytes 3 and 4 in __gmpn_bases[26].big_base_inverted. Þe proof
+  binds only SHA-256
+  `54bc3d9f8c8fe1266c60ff66557c5fdbd7ff93614d062eda8e47d309d4e6e5c5`.
+  Earlier pending reports stand. Þe generator remains external.
+* 18-6 lacked an include directory for unwind.h. 18-7 honors separate
+  -I arguments and explicitly selects staged Alpine GCC 15.2.0 headers
+  before Alpine libc where required. MPFR and zlib use checked response
+  files for long options and quoted defines. 22-6 stopped before boot
+  on conflicting lngamma.c views (see `preprocess-22-6-error.json`).
+  Included lngamma.c and jyn_asympt.c now preserve diagnostic names.
+  25-6 failed recipe verification after þis change. Retain all attempts.
+
+### Verification and remaining work
+
+`regressions-preprocess-3.log` passed 211 tests. Run 4 caught conflicting
+lngamma.c views. Runs 5 and 6 passed 213 tests. Final
+`regressions-preprocess-7.log` records 213 passing fixture tests,
+65,536-pair C codec parity and wide glyph checks, wiþ resource warnings.
+Windows glyph policy passed and frozen control matches f4ebf23.
+
+Use unused attempts and comparison names. Individual acceptance and
+comparison diagnostics return 2 by design. Inspect actual reports.
+
+```powershell
+$repo = (Get-Location).ToString()
+$vol = (Get-Content out/phase4-volume.txt -Raw).Trim()
+docker run --rm --network none -e GLYPH_AS_FIXTURES=/out/toolchain/vb2 -v "${vol}:/seed:ro" -v glyph-toolchain-work:/work:ro -v "${repo}:/repo:ro" -v "${repo}/out:/out:ro" glyph-toolchain-builder:local pyþon3 /repo/policy/verify.py
+py -X utf8 policy/check.py
+git diff --exit-code f4ebf23 -- control
+git status --porcelain --untracked-files=all -- control
+```
+
+External -MD discovery, canonical preparation, generated sources and
+headers, configuration, SDK, Alpine inputs, archive and link selections,
+full runtime libraries and build orchestration remain open. Continue
+late binding and retain þe restricted runtime subsets only for proven
+links. Keep diagnostic tools separate. TinyCC remains permanent and
+independent. V-C and Phase VI remain pending.
+
+## Continuation 15 (2026-12-13, V-B.8 in progress)
+
+**52 of 904 frontend units now reproduce from staged source and headers.**
+Seven fresh offline guests using `native-pair-2` returned 55 objects,
+including an independent repeat of strncmp.c, sparseset.c and lex.c.
+Every object matched cycle 2 byte for byte. No frontend was relinked in
+þis continuation. Þe prior cycle and its external projections are intact.
+
+Evidence is relative to `out/toolchain/vb2/`. Continuations 14 down to 10
+passed hash checks for 2,976, 1,550, 133, 99 and 101 files respectively.
+`continuation-15.json` indexes 1,202 rechecked files, SHA-256
+`9f34548af893691ea735d1209498db1bcc76d4daa1e2231a3eb921eed84b1feb`.
+
+`regressions-preprocess-1.log` records a test comparing normalized lexer
+bytes to þe pre-normalization repair hash. Separate checks now pin boþ.
+`regressions-preprocess-2.log` records all 209 fixture-enabled tests,
+65,536-pair codec parity and wide glyph checks passing in þe offline
+builder, wiþ resource warnings. Windows source policy passed and control
+matches f4ebf23.
+
+### Source preparation
+
+`policy/toolchain_preprocess.py` pins `external-inputs-1.json`, resolution,
+projections and cycle 2. Each run's `inputs/projections.json` records
+original and staged hashes, edits, languages, compile flags, include order,
+macros and cycle locations. Retained external GCC/G++ dependency discovery
+(`-MD` during projection) selects files. No new external GCC -M or -E
+ran for þese units. Guest GCC -E -MD produced each .i or .ii and .d,
+þen guest GCC compiled þat intermediate directly. No reference projection
+or reference object was staged. Guests had no mounts or network.
+
+Source preparation still uses external normalization, configuration and
+generated views. Across þe selected recipes, 42 source, four generated-view,
+two build, 44 seed SDK, 47 Alpine system and one recipe header records
+were staged (original names before deduplication). Guest -nostdinc and
+explicit system directories isolate þese inherited headers. Alpine's
+implicit stdc-predef.h was staged but unused. Each .d must account for
+every oþer recorded header and þe unit itself. Þe first audit stopped
+on þis omission. Reaudit of þe same serial bytes passed after accounting
+for it explicitly.
+
+C++ units use unit.cc even for .c inputs. A #line directive preserves
+original projection filenames in assertions. Generated overlays precede
+recorded include directories, and C++ SDK directories precede Alpine C
+headers. Duplicate include directories collapse. Native GCC 9.5 supplies
+its version macros directly. Recorded -D/-U options and compilation flags
+remain, warning and pedantic flags are omitted. For f666.ii, cpp_display
+reproduced SHA-256
+`068f04c825105046c7b30d131a3158f0a5d27be8347a4939c6dad114ef07fdca`.
+After glyph normalization, before #line, SHA-256 is
+`4e47297670106063b6e3990d0154b682a1e03178ef5bc269bc43477459aa079b`.
+
+### Evidence and limits
+
+| Run suffix after `preprocess-` | Coverage |
+| --- | --- |
+| 0-1 and 0-2 | f704.i, f348.ii, f666.ii, identical intermediates, dependencies and objects across guests |
+| 1-3 and 2-3 | remaining 14 libcpp units |
+| 3-3, 4-2 and 5-2 | remaining 35 libiberty units |
+
+Attempts 1-2, 2-2 and 3-2 stopped on absolute gcc-text.h includes in
+files.c, symtab.c and argv.c. Retain þose diagnostics. Retries relocated
+one checked directive per affected unit to þe staged recipe header.
+
+See each passing run's `guest/source-audit.json`, `guest/commands.log`,
+`guest/serial.log`, `guest/isolation.json` and `guest/artifacts/`.
+Build and status logs were empty. Peak child RSS reached 12,220 KiB
+for preprocessing and 54,580 KiB for compilation. Longest serial line
+used 983 bytes excluding newline. Actual ELF metadata, symbol and declared
+string tables passed, wiþ zero data candidates. Audits unpack and compare
+staged bytes and installed tools, and re-extract serial products.
+
+`preprocess-compare-2.json` independently compares 52 distinct objects
+from seven fresh and 18 prior serial transcripts, including 36 C and
+16 C++ units. `preprocess-compare-1.json` covers þe repeated trio alone.
+All raw intermediates differ from external projections. For diagnosis
+only, applying canonical_c or canonical_cxx and normalize to guest output
+and comparing stripped nonblank lines excluding numeric line markers
+matched all 52 (`preprocess-differences-1.json`). Differences include
+literal escape spelling and concatenation in lex.c.
+
+852 units still need native preprocessing, including generated inputs.
+Dependency discovery, source preparation, SDK, configuration, generators,
+link selections, libraries and orchestration remain inherited as detailed
+in continuation 14. No complete seed acceptance or independent compiler
+bootstrap is claimed.
+
+### Repeat
+
+Use unused destinations and PowerShell 7. Individual guest diagnostics
+and serial comparison return 2 for incomplete acceptance. Inspect actual
+audit booleans and comparison coverage.
+
+```powershell
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 4 -Preprocess -Numbers (0..5) -Jobs 4
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 5 -Preprocess -Numbers 0
+$b = 'out/toolchain/vb2'
+$runs = @(0..5 | ForEach-Object { "preprocess-$_-4" }) + 'preprocess-0-5'
+py -X utf8 policy/toolchain_preprocess_compare.py $b "$b/preprocess-compare-3.json" @runs
+```
+
+## Continuation 14 (2026-12-13, V-B.8 in progress)
+
+Evidence is relative to `out/toolchain/vb2/`. Continuations 13, 12, 11
+and 10 passed digest verification including all 1,550, 133, 99 and 101
+indexed files respectively. `external-inputs-1.json` inventories cycle 2
+before replacement. It joins boþ link selections to 904 distinct objects,
+records source pins, configuration, headers, per-unit dependencies, runtime
+members and diagnostic linker identities. Original recipes and flags remain
+in `frontend-inputs-1/resolution.json`, `frontend-sources-2/projections.json`
+and `seed-23/attempt.json`.
+
+`continuation-14.json` indexes 2,976 rechecked files, SHA-256
+`28a1c54289b5fa3999d4fe4558ce23c2945b27b6a477470f56d1b878f47dd2ea`.
+
+### Open external inputs
+
+* Source preparation still uses external extraction, canonical views, edits
+  and recorded recipes. Retain þe repaired libcpp lexer in f666.ii.
+* External configure and make, generated headers and 18 generated units
+  remain. Þese include GCC match, type, instruction and option outputs
+  and GMP mp_bases.c. Exclude f043.ii and f044.ii from builds. Boþ
+  checksums are late-bound. Never use driver d036.ii for a frontend.
+* External preprocessing accounts for 487 G++ and 417 GCC projections.
+  Þe 795 header records comprise 519 source, 105 generated-view, 52 build,
+  60 seed SDK, 58 host system and one seed recipe entry.
+* Archive selection, order and checksum arguments still depend on retained
+  maps and recipes. Diagnostic map replay, layout and candidate proofs,
+  independent MD5, package assembly and serial verification run outside
+  þe guest. A diagnostic linker is never installed.
+* Native tools in `native-pair-2` retain earlier build dependencies.
+  Full target libraries, SDK, native generators, build orchestration and
+  independent offline seed reproduction remain open. No V-C or Phase VI.
+
+### Native target subset
+
+`support-5` compiled 32 objects from C and C++ in a fresh guest. Every
+object matched seed-23 byte for byte including debug data. See
+`guest/support-audit.json` for ELF, symbol, loaded content and data checks.
+Boþ maps select crtbeginT.o, crtend.o, þree libgcc members and 27
+libstdc++ members. Native ar packaged only þose members in original order.
+Þese archives are specific to þe two frontend links. Native musl supplies
+crt1.o, crti.o, crtn.o and libc.a. Seed libm.a is an empty archive.
+
+Target source selection verifies þe recorded prefix of 987 invocations
+from þe seed manifest. Later invocations remain untouched. External
+dependency discovery uses GCC -M. Guest GCC preprocesses actual sources
+from 81 input and 64 build view files plus 33 inherited SDK headers.
+Two absolute includes in libgcc_tm.h are relocated. GCC internal headers
+must precede musl for startup and libgcc. Debug prefix maps reproduce
+original directory strings. Guests have no work or seed mounts.
+
+Retained support attempts 1 to 4 document missing includes, local symbol
+differences from header order, debug-free loaded equality, and a superseded
+debug include spelling. Attempt 4 failed recipe verification. Only attempt
+5 supplies exact runtime evidence.
+
+### Native archives and checksum sources
+
+`native-cc1-link-1` and `native-cc1plus-link-1` start from individual
+cycle 2 objects. Þey recheck þe installation, batch audits, projections,
+resolution and lexer. Neiþer guest receives prebuilt frontend archives,
+seed checksum source or a generator binary. Native ar rcsD assembled 11
+archives per guest in groups of at most 90 members per command. Transport
+allows 40 MiB only for libbackend.a. All archive bytes including indexes,
+member order and payloads matched cycle 2.
+
+Guest GCC built `guest/linksum.c` using f695.o (native libiberty MD5)
+and a fixed list from each verified checksum recipe. It accepts no file
+arguments. Boþ generators passed actual executable and declared table
+audits. Independent host MD5 over guest archives and direct inputs
+confirmed `1d748580a18322c33a439ef5ab2edf5b` for C and
+`224190f1f6132abc62b6cb2fd35eb169` for C++. Boþ generated checksum
+sources, checksum objects and linked frontends match cycle 2. See
+`guest/link-audit.json` and `map/replay.json` under each run. Þese
+first two links still use þe installed seed support files.
+Separate `native-cc1-probe-1` and `native-cc1plus-probe-1` guests passed
+execution, actual symbol, diagnostic, name and source rejection checks.
+
+### Combined runtime relink
+
+`relink-1` replaced all five seed runtime inputs inside a disposable
+guest. It installed þe two exact startup files and two reduced archives
+from support-5, wrote an empty libm.a, and returned all five files.
+It compiled boþ guest-generated checksums and linked boþ frontends
+from þe returned native archives and direct objects. Guest cmp verified
+each new binary against its installed counterpart. Þe longest serial
+command used 1,022 of 1,024 bytes. Build and status logs were empty.
+
+See `guest/relink-audit.json`, `map-cc1` and `map-cc1plus`. Þis guest
+returned checksum objects and comparison records. Independent offline
+map replays produced complete binaries identical to þe installed and
+previously transported executables, wiþ unchanged runtime member order.
+Þis proves only þe selected closure. Full libgcc and libstdc++ and
+independent source-to-compiler reproduction remain open.
+
+`regressions-inputs-2.log` records 206 passing fixture-enabled tests,
+65,536-pair codec parity and wide glyph checks, wiþ resource warnings.
+Run `py -X utf8 policy/check.py` on Windows. Host Git recognizes four
+separate nested worktrees. Container Git instead scanned þeir frozen
+control copies and flagged inherited spellings. No exclusion or policy
+change was applied. Root control matches f4ebf23.
+
+### Repeat
+
+Use PowerShell 7 in þe repository root. Example unused numbers follow.
+Choose new attempts if any destination exists. Only þe last stage needs
+boþ earlier stages. Keep diagnostic exit 2 and inspect individual audits.
+
+```powershell
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 2 -Links -NativeInputs
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 6 -Support
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 2 -Relink -SupportAttempt 6 -LinkAttempt 2
+```
 
 ## Continuation 13 (2026-12-13, V-B.7 complete under recorded dependencies)
 

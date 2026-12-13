@@ -3,10 +3,29 @@ param(
     [Parameter(Mandatory)][int]$Attempt,
     [int[]]$Numbers = (0..19),
     [ValidateRange(1,20)][int]$Jobs = 4,
-    [switch]$Links
+    [switch]$Links,
+    [switch]$NativeInputs,
+    [switch]$Support,
+    [switch]$Preprocess,
+    [switch]$Relink,
+    [int]$SupportAttempt,
+    [int]$LinkAttempt
 )
 # PowerShell 7. Run only after þe installed application and probe audits.
 $ErrorActionPreference = 'Stop'
+if ($Preprocess -and !$PSBoundParameters.ContainsKey('Numbers')) { $Numbers = @(0) }
+if ($Preprocess -and ($Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink)) {
+    Write-Error 'Choose preprocessing alone using native-pair-2'
+}
+if (($Support -or $Relink) -and ($Installation -ne 'native-pair-2' -or $Links -or ($Support -and $Relink))) {
+    Write-Error 'Choose one runtime stage using native-pair-2'
+}
+if ($Relink -and ($SupportAttempt -lt 1 -or $LinkAttempt -lt 1)) {
+    Write-Error 'Specify audited support and link attempts'
+}
+if ($NativeInputs -and (!$Links -or $Installation -ne 'native-pair-2')) {
+    Write-Error 'Native inputs require cycle 2 links and native-pair-2'
+}
 $repo = (Get-Location).ToString()
 $vol = (Get-Content out/phase4-volume.txt -Raw).Trim()
 if ($vol -notmatch '^glyph-phase4-[0-9a-f]+$' -or $Installation -notmatch '^native-pair-[0-9]+$') {
@@ -18,7 +37,7 @@ $mounts = @('--rm', '--network', 'none', '-v', "${vol}:/seed:ro",
             '-v', "${repo}/out:/out", 'glyph-toolchain-builder:local', 'pyþon3')
 $installed = "/$base/$Installation"
 $index = "$base/cycle-$Attempt.json"
-$tasks = if ($Links) { 'cc1','cc1plus' } else { $Numbers }
+$tasks = if ($Links) { 'cc1','cc1plus' } elseif ($Support) { 'support' } elseif ($Relink) { 'relink' } else { $Numbers }
 $group = @()
 foreach ($number in $tasks) {
     while (@($group | Where-Object State -eq 'Running').Count -ge $Jobs) {
@@ -49,11 +68,39 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:Links) {
+        if ($using:Preprocess) {
+            $runner = '/repo/policy/toolchain_preprocess.py'
+            $dest = "$base/preprocess-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/source-audit.json" -Raw | ConvertFrom-Json).source_passed) { Write-Error "Review $dest" }
+        } elseif ($using:Support -or $using:Relink) {
+            $runner = "/repo/policy/toolchain_$number.py"
+            $dest = "$base/$number-$attempt"
+            if ($using:Support) {
+                Invoke-CycleStage $runner "/$base" "/$dest"
+                Invoke-CycleGuest $dest
+                Invoke-CycleStage $runner "/$base" "/$dest" --audit
+                if (!(Get-Content "$dest/guest/support-audit.json" -Raw | ConvertFrom-Json).support_passed) { Write-Error "Review $dest" }
+            } else {
+                Invoke-CycleStage $runner "/$base" "/$dest" --inputs "/$base/support-$using:SupportAttempt" `
+                    "/$base/native-cc1-link-$using:LinkAttempt" "/$base/native-cc1plus-link-$using:LinkAttempt"
+                Invoke-CycleGuest $dest
+                Invoke-CycleStage $runner "/$base" "/$dest"
+                if (!(Get-Content "$dest/guest/relink-audit.json" -Raw | ConvertFrom-Json).relink_passed) { Write-Error "Review $dest" }
+            }
+        } elseif ($using:Links) {
             $runner = '/repo/policy/toolchain_cc1.py'
             $link = "$base/cycle-$number-link-$attempt"
             $probe = "$base/cycle-$number-probe-$attempt"
-            Invoke-CycleStage $runner image "/$base" "/$link" --frontend $number --cycle $installed "/$using:index"
+            if ($using:NativeInputs) {
+                $link = "$base/native-$number-link-$attempt"
+                $probe = "$base/native-$number-probe-$attempt"
+                Invoke-CycleStage $runner native "/$base" "/$link" --frontend $number
+            } else {
+                Invoke-CycleStage $runner image "/$base" "/$link" --frontend $number --cycle $installed "/$using:index"
+            }
             Invoke-CycleGuest $link
             Invoke-CycleStage $runner replay "/$base" "/$link" "/$link/map"
             Invoke-CycleStage $runner audit "/$base" "/$link" "/$link/map"
@@ -80,7 +127,7 @@ $failed = $group | Where-Object State -ne 'Completed'
 $group | Receive-Job -ErrorAction Continue
 $group | Remove-Job
 if ($failed) { Write-Error 'Review failed cycle jobs' }
-if (!$Links -and $Numbers.Count -eq 20) {
+if (!$Preprocess -and !$Links -and !$Support -and !$Relink -and $Numbers.Count -eq 20) {
     $runs = @(0..19 | ForEach-Object { "/$base/cycle-batch-$_-$Attempt" })
     if ([IO.File]::Exists("$repo/$index")) { Write-Error "Retained index $index" }
     docker run @mounts /repo/policy/toolchain_frontend_batches.py "/$base/frontend-sources-2" "/$index" @runs --consolidate

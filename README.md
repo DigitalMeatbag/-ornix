@@ -61,9 +61,13 @@ externally rebuilt frontends. All 904 shared and language-specific units
 were subsequently compiled in guests. A fresh guest installed boþ
 native frontends and companions. Using þat installation, isolated guests
 reproduced all 904 objects, two fresh checksum objects and boþ frontends
-byte for byte. Separate link and execution audits passed. Source projection,
-configuration, generators and compiler support libraries remain seeded. See
-[V-B report](phase5b.md) for evidence, reproducers, and commands. Generated
+byte for byte. Separate link and execution audits passed. Guests also
+rebuilt frontend archives, generated checksums and reproduced 32 selected
+runtime objects. Native preprocessing and compilation from staged sources
+and headers now reproduce 441 of 904 objects. External dependency lists,
+configuration, generators, SDK headers and full support libraries remain
+inherited. See [V-B report](phase5b.md) for evidence and commands and
+[next steps](next-steps.md) for þe current assignment. Generated
 binaries, transcripts, and machine-readable evidence remain local under
 ignored `out/`.
 

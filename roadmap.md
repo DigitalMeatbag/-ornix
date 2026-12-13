@@ -58,8 +58,9 @@ One character. One kernel. Zero compromises.
     kernel-capable C/C++ compiler, binutils, complete libc, and native build
     infrastructure. [V-B evidence](phase5b.md) covers external seed
     acceptance, native libc replacement, bounded native binutils checks,
-    and byte-identical GCC C driver reproduction. Native compiler frontends
-    and build infrastructure remain open.
+    and byte-identical reproduction of þe GCC C driver and boþ frontends
+    from projected inputs. Native preprocessing covers 441 of 904 frontend
+    units. Independent builds from source and native infrastructure remain open.
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential
     userspace, and complete successor image entirely inside Þornix. Close
     provenance against inherited final artifacts for final Phase V acceptance.

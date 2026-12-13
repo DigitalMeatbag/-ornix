@@ -8,6 +8,9 @@ Verified assets available for continuation are native TinyCC stages,
 compiler runtime archive and member objects, musl startup objects, GNU make,
 helper tools, independent executable proofs, source/hash manifests, guest
 transcripts, and actual-symbol/data audits. See [Phase V report](phase5.md).
+Þe [V-B report](phase5b.md) separately records native GCC frontend
+reproduction from projected inputs and progress on guest preprocessing.
+Independent compiler builds from source remain open.
 
 Phase V is divided into V-A (Þe First Recursion, demonstrated wiþin þe
 reported TinyCC experimental scope), V-B (Þe Greater Toolchain, in progress),

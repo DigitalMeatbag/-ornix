@@ -66,14 +66,15 @@ def inventory(base):
 
 
 
-def checksum(folder, names):
+def checksum(folder, names, archives=None):
     md = hashlib.md5()
     pending = b''
     for name in names:
         if not re.fullmatch(r'[\w][\w.-]*', name) or normalize(name.encode()) != name.encode():
             raise ValueError('Invalid generator input')
         # dosum feeds full blocks directly, ahead of any pending libiberty bytes.
-        data = read_bytes(folder + '/' + name)[16:]
+        root = archives if archives and name[-2:] == '.a' else folder
+        data = read_bytes(root + '/' + name)[16:]
         end = len(data) // 4096 * 4096
         md.update(data[:end])
         tail = data[end:]
@@ -226,7 +227,14 @@ def package(base, run, source):
     image(run + '/inputs', installed + '/package', installed + '/guest/acceptance.json',
           run + '/package', source['frontends'])
     file = run + '/package/package.json'
-    save(file, dict(load(file), driver=True, frontend=frontend(source), cc1_stage='probe' if 'binary' in source else 'link',
+    stage = 'probe' if 'binary' in source else 'link'
+    if 'preprocess' in source:
+        stage = 'source compilation'
+    if 'support' in source:
+        stage = 'runtime'
+    if 'relink' in source:
+        stage = 'runtime relink'
+    save(file, dict(load(file), driver=True, frontend=frontend(source), cc1_stage=stage,
                     resolved=check_runtime(base)['resolved'], steps=commands(source)))
 
 
@@ -235,7 +243,18 @@ def commands(source):
     late = tool + '-checksum.o'
     if 'binary' in source:
         return probes(tool)
-    return [['CHECKSUM', '/usr/bin/gcc ' + ' '.join(source['compile_flags']) +
+    if 'preprocess' in source:
+        from toolchain_preprocess import steps
+        return steps(source)
+    if 'support' in source:
+        from toolchain_support import steps
+        return steps(source)
+    if 'relink' in source:
+        from toolchain_relink import steps
+        return steps(source)
+    from toolchain_link_inputs import steps
+    prefix = steps(source) if 'native_inputs' in source else []
+    return prefix + [['CHECKSUM', '/usr/bin/gcc ' + ' '.join(source['compile_flags']) +
              ' -c /src/repro/checksum.ii -o ' + late, late],
             ['LINK', 'd=/src/repro && /usr/bin/gcc ' + source['flags'] + ' ' +
              ' '.join(k if k == late else '$d/' + k for k in source['link']) +
@@ -251,6 +270,9 @@ async def rebuild(pkg, check):
     files = {'build.log', 'status.log'} | set(pkg['resolved'])
     for key, cmd, products in pkg['steps']:
         # Keep þe full link order on one serial line. check requires exit zero.
+        if key == 'RELINK':
+            await check(key, 'test ! -s status.log && ( ' + cmd + ' ) >> build.log 2>&1', 900)
+            continue
         if key == 'LINK' and frontend(pkg) == 'cc1plus':
             if 'cc1plus-checksum.o' in files:
                 await check(key, '( ' + cmd + ' ) >> build.log 2>&1', 900)
@@ -287,6 +309,19 @@ def session(base, run):
     return source, files
 
 
+def replay_args(ld, source, prefix='src/repro/'):
+    tool = frontend(source)
+    late = tool + '-checksum.o'
+    lib = 'usr/lib/'
+    support = lib + 'gcc/x86_64-pc-linux-musl/9.5.0/'
+    args = [ld, '-Map=' + tool + '.map', '-m', 'elf_x86_64', '-static', '-o', tool,
+            lib + 'crt1.o', lib + 'crti.o', support + 'crtbeginT.o', '-L' + support, '-L' + lib]
+    args.extend(k if k == late else prefix + k for k in source['link'])
+    args.extend(['-lstdc++', '-lm', '--start-group', '-lgcc', '-lc', '--end-group',
+                 support + 'crtend.o', lib + 'crtn.o'])
+    return args
+
+
 def replay(base, run, out):
     """Recreate a diagnostic map offline. Only byte equality can bind it to a guest."""
     root = tempfile.TemporaryDirectory()
@@ -307,17 +342,17 @@ def replay(base, run, out):
             raise ValueError('Unbound input ' + k)
     tool = frontend(source)
     late = tool + '-checksum.o'
+    if 'native_inputs' in source:
+        from toolchain_link_inputs import verify_products
+        _, files = session(base, run)
+        verify_products(base, run, source, files)
+        for name in list(source['archives']) + ['checksum.ii']:
+            write(w + '/src/repro/' + name, files[name])
     ld, record = diagnostic_ld(base, w, out, installed, tool)
     gcc = w + '/usr/bin/gcc'
     cc = [gcc, '-B' + w + '/usr/bin/'] + source['compile_flags'] + [
         '-c', w + '/src/repro/checksum.ii', '-o', late]
-    lib = 'usr/lib/'
-    support = lib + 'gcc/x86_64-pc-linux-musl/9.5.0/'
-    args = [ld, '-Map=' + tool + '.map', '-m', 'elf_x86_64', '-static', '-o', tool,
-            lib + 'crt1.o', lib + 'crti.o', support + 'crtbeginT.o', '-L' + support, '-L' + lib]
-    args.extend(k if k == late else 'src/repro/' + k for k in source['link'])
-    args.extend(['-lstdc++', '-lm', '--start-group', '-lgcc', '-lc', '--end-group',
-                 support + 'crtend.o', lib + 'crtn.o'])
+    args = replay_args(ld, source)
     for cmd in (cc, args):
         checked(cmd, w)
     for name in [late, tool, tool + '.map']:
@@ -517,10 +552,17 @@ def linked(base, run, folder, files, source):
     if {v['input'][10:] for v in rows if v['input'][:10] == 'src/repro/'} != set(source['members']):
         raise ValueError('Unexpected linked input sections')
     inputs = run + '/inputs'
-    expected = checksum(inputs, source['checksum_args'])
+    products = None
+    if 'native_inputs' in source:
+        from toolchain_link_inputs import verify_products
+        products = verify_products(base, run, source, files)
+        archives = run + '/guest/artifacts'
+    else:
+        archives = inputs
+    expected = checksum(inputs, source['checksum_args'], archives)
     payload = bytes.fromhex(''.join(re.findall('0x([a-f0-9]{2})', expected)))
-    if (read_bytes(inputs + '/checksum.ii') != ('extern const ' + expected).encode()
-            or digest(run + '/' + tool + '-checksum.c') != source['generated_sha256']
+    if (read_bytes(archives + '/checksum.ii') != ('extern const ' + expected).encode()
+            or (not products and digest(run + '/' + tool + '-checksum.c') != source['generated_sha256'])
             or any(proof.object_payloads(d, ['executable_checksum'])['executable_checksum'] != payload
                    for d in (data, late))):
         raise ValueError('Changed checksum')
@@ -528,14 +570,14 @@ def linked(base, run, folder, files, source):
     if digest(base + '/frontend-inputs-1/resolution.json') != source['resolution_sha256']:
         raise ValueError('Changed resolution')
     pinned, archive, iconv = iconv_input(base)
-    gmp = proof.archive_member(read_bytes(inputs + '/libgmp.a'), 'f567.o')
+    gmp = proof.archive_member(read_bytes(archives + '/libgmp.a'), 'f567.o')
     if sha(gmp) != source['members']['libgmp.a(f567.o)']['sha256']:
         raise ValueError('Changed GMP input')
     scratch = tempfile.TemporaryDirectory()
     try:
         backend, layouts = {}, {}
         if tool == 'cc1plus':
-            backend, layouts = backend_claims(base, inputs, source, resolution['root'], scratch.name, rows, data)
+            backend, layouts = backend_claims(base, archives, source, resolution['root'], scratch.name, rows, data)
         tables, _ = gmp_claims(resolution['root'], scratch.name)
         locale, _ = musl_claims(pinned, scratch.name)
     finally:
@@ -559,7 +601,7 @@ def linked(base, run, folder, files, source):
         item['declared_table_errors'] = declared_tables(Image(d), d)
     passed = (all(v['passed'] and not v['declared_table_errors'] for v in artifacts)
               and any(v.get('input', {}).get('sha256') == sha(gmp) for v in results))
-    return dict(accepted=False, link_passed=passed, artifacts=artifacts, checksum=payload.hex(),
+    return dict(accepted=False, link_passed=passed, artifacts=artifacts, checksum=payload.hex(), native_inputs=products,
                 replay_sha256=digest(folder + '/replay.json'), map_sha256=record['map_sha256'],
                 runtime=record['runtime'], runtime_members=runtime, native_libc_sha256=archive, layouts=layouts)
 
@@ -715,14 +757,17 @@ def audit_probe(base, run, link):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['image', 'replay', 'audit', 'probe', 'verify'])
+    parser.add_argument('action', choices=['image', 'native', 'replay', 'audit', 'probe', 'verify'])
     parser.add_argument('--frontend', choices=['cc1', 'cc1plus'], default='cc1')
     parser.add_argument('--cycle', nargs=2, metavar=('INSTALLATION', 'OBJECTS'))
     parser.add_argument('base')
     parser.add_argument('run')
     parser.add_argument('evidence', nargs='?')
     args = parser.parse_args()
-    if args.action == 'image':
+    if args.action == 'native':
+        from toolchain_link_inputs import prepare_native
+        prepare_native(args.base, args.run, args.frontend)
+    elif args.action == 'image':
         prepare(args.base, args.run, args.frontend, *(args.cycle or []))
     else:
         if not args.evidence:

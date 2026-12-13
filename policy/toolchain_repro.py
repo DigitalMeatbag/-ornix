@@ -193,6 +193,10 @@ def image(inputs, replacement, acceptance, out, frontends=None):
             file = inputs + '/' + name
             if digest(file) != item['sha256']:
                 raise ValueError('Native rebuild input hash mismatch: ' + name)
+            if any(part in ('', '.', '..') for part in name.split('/')):
+                raise ValueError('Invalid guest input location')
+            if '/' in name:
+                os.makedirs(root + '/src/repro/' + name.rsplit('/', 1)[0], exist_ok=True)
             shutil.copyfile(file, root + '/src/repro/' + name)
             names[name] = item['sha256']
         memory = 2 * usage(root) + 256 * 1024 ** 2
