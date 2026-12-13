@@ -7,7 +7,8 @@ records þe basis of its figures.
 """
 import argparse
 
-from toolchain_as import digest, load, save
+from toolchain_as import digest, load, read_bytes, save
+from toolchain_audit import data_candidates
 
 
 MIB = 1024 ** 2
@@ -20,13 +21,20 @@ def model(sources, probes):
     """Combine representative probes; þe first supplies þe guest baseline."""
     manifest = load(sources + '/projections.json')
     measured = {}
+    completed = set()
     for i, probe in enumerate(probes):
         audit = load(probe + '/guest/frontend-audit.json')
         plan = load(probe + '/inputs/projections.json')
         if (audit['session_sha256'] != digest(probe + '/guest/acceptance.json')
                 or plan['sources_sha256'] != digest(sources + '/projections.json')
-                or not audit['representatives_passed']):
+                or not audit.get('batch_passed', audit.get('representatives_passed'))):
             raise ValueError('Probe does not match þese projections or did not pass: ' + probe)
+        if audit.get('batch_passed'):
+            for unit in audit['units']:
+                if (unit['projection'] in completed or unit['late_binding'] or
+                        digest(probe + '/guest/artifacts/' + unit['unit'] + '.o') != unit['sha256']):
+                    raise ValueError('Invalid completed unit')
+                completed.add(unit['projection'])
         measured.update({v['projection']: v for v in audit['units'] if v.get('usage')})
         if i == 0:
             package = load(probe + '/package/package.json')
@@ -35,7 +43,8 @@ def model(sources, probes):
             memory = audit['memory']
             base_shmem = memory['baseline_shmem_kib'] * KIB - loaded
             total = memory['total_kib'] * KIB
-    return dict(manifest=manifest, measured=measured, total=total, base_shmem=base_shmem, base_rootfs=base_rootfs)
+    return dict(manifest=manifest, measured=measured, total=total, base_shmem=base_shmem,
+                base_rootfs=base_rootfs, completed=completed)
 
 
 def language(file):
@@ -57,7 +66,8 @@ def peak(item, m):
 
 
 def plan_batches(m, object_ratio=0.5):
-    items = sorted((v for v in m['manifest']['projections'] if not v['late_binding']),
+    items = sorted((v for v in m['manifest']['projections'] if not v['late_binding']
+                    and v['file'] not in m.get('completed', set())),
                    key=lambda v: -v['size'])
     batches = []
     for item in items:
@@ -94,10 +104,56 @@ def report(sources, probes, out):
                   measured_units=sorted(m['measured']), object_ratio=0.5,
                   batches=[dict(b, count=len(b['units'])) for b in batches], batch_count=len(batches),
                   late_binding=late, largest_projections=heavy,
-                  note='Only representative peaks are measured. Envelope peaks assume memory does not '
+                  note='Probe and completed batch peaks are measured. Envelope peaks assume memory does not '
                        'exceed þat of a larger measured unit and must be confirmed in V-B.4.')
+    result['completed'] = sorted(m['completed'])
     save(out, result)
     print('FRONTEND_BATCHES=%d' % len(batches))
+    return result
+
+
+def consolidate(sources, runs, out):
+    """Index only audited batch objects. Keep pending data locations for linked proofs."""
+    file = sources + '/projections.json'
+    manifest = load(file)
+    expected = {v['file']: v for v in manifest['projections'] if not v['late_binding']}
+    if len(expected) != 904:
+        raise ValueError('Incomplete non-late inventory')
+    objects, pending, audits = {}, [], {}
+    for run in runs:
+        guest = run + '/guest'
+        audit = load(guest + '/frontend-audit.json')
+        session = load(guest + '/acceptance.json')
+        pkg = load(run + '/package/package.json')
+        plan = load(run + '/inputs/projections.json')
+        if (not audit['batch_passed'] or not all(audit['checks'].values())
+                or session['guest_exit'] != 0 or audit['session_sha256'] != digest(guest + '/acceptance.json')
+                or session['transcript_sha256'] != digest(guest + '/serial.log')
+                or session['package_sha256'] != digest(run + '/package/package.json')
+                or pkg['projections_sha256'] != digest(run + '/inputs/projections.json')
+                or plan['sources_sha256'] != digest(file) or plan['batch'] != audit['batch']):
+            raise ValueError('Unverified batch ' + run)
+        audits[run] = digest(guest + '/frontend-audit.json')
+        for item, unit in zip(plan['projections'][:-1], audit['units'], strict=True):
+            key = unit['projection']
+            name = unit['unit'] + '.o'
+            obj = guest + '/artifacts/' + name
+            if (key in objects or key not in expected or item['file'] != key or item['unit'] != unit['unit']
+                    or item['sha256'] != expected[key]['sha256'] or unit['usage']['wait_status'] != 0
+                    or digest(obj) != unit['sha256'] or session['artifacts'][name] != unit['sha256']):
+                raise ValueError('Duplicate or altered batch object ' + key)
+            candidates = data_candidates(read_bytes(obj))
+            if len(candidates) != unit['unproven_candidates'] or len(candidates) != unit['candidates']:
+                raise ValueError('Review object proof rules for ' + key)
+            pending.extend(dict(projection=key, sha256=unit['sha256'], candidate=c) for c in candidates)
+            objects[key] = dict(run=run, audit_sha256=audits[run], file=obj, sha256=unit['sha256'],
+                                group=item['group'], obj=item['obj'], usage=unit['usage'],
+                                peak_bytes=unit['peak_bytes'], basis=unit['basis'])
+    result = dict(accepted=False, scope='V-B.4 native objects only', projections_sha256=digest(file),
+                  audits=audits, objects=objects, missing=sorted(set(expected) - set(objects)),
+                  pending=pending, object_count=len(objects), candidate_count=len(pending))
+    save(out, result)
+    print('FRONTEND_OBJECTS=%d PENDING_CANDIDATES=%d' % (len(objects), len(pending)))
     return result
 
 
@@ -106,6 +162,8 @@ if __name__ == '__main__':
     parser.add_argument('sources')
     parser.add_argument('out')
     parser.add_argument('probes', nargs='+')
+    parser.add_argument('--consolidate', action='store_true')
     args = parser.parse_args()
-    report(args.sources, args.probes, args.out)
+    action = consolidate if args.consolidate else report
+    action(args.sources, args.probes, args.out)
     raise SystemExit(2)

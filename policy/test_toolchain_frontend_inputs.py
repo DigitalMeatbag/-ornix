@@ -1,4 +1,5 @@
 """Frontend input resolution, projection and representative probe regressions."""
+import asyncio
 import hashlib
 import json
 import os
@@ -167,6 +168,24 @@ class Projection(unittest.TestCase):
 
 
 class RetainedEvidence(unittest.TestCase):
+    @unittest.skipUnless(os.access(BASE + '/frontend-batch-11-1/objects.json', os.F_OK), 'no completed C batches')
+    def test_isolated_batches(self):
+        runs = [BASE + '/frontend-batch-%02d-1' % n for n in (9, 10, 11)]
+        sources = BASE + '/frontend-sources-2'
+        probes = [BASE + '/frontend-probe-%d' % i for i in (2, 3)]
+        work = tempfile.mkdtemp()
+        try:
+            result = batches.consolidate(sources, runs, work + '/objects.json')
+            self.assertEqual(result['object_count'], 3)
+            self.assertEqual(len(result['missing']), 901)
+            self.assertFalse(result['accepted'])
+            self.assertRaises(ValueError, batches.consolidate, sources, runs * 2, work + '/duplicate.json')
+            m = batches.model(sources, probes + runs)
+            self.assertEqual(m['completed'], set(result['objects']))
+            self.assertEqual(sum(len(b['units']) for b in batches.plan_batches(m)), 901)
+        finally:
+            shutil.rmtree(work)
+
     @unittest.skipUnless(os.access(BASE + '/frontend-sources-2/projections.json', os.F_OK), 'no retained projections')
     def test_frontend_lexer_differs_from_driver(self):
         manifest = json.load(open(BASE + '/frontend-sources-2/projections.json', encoding='utf8'))
@@ -215,6 +234,35 @@ class Probe(unittest.TestCase):
 
 
 class Batches(unittest.TestCase):
+    def test_large_batch_transport(self):
+        units = [['r%02d' % i, 'f%03d.i' % i, ['-O2']] for i in range(430)]
+        products = {v[0] + '.o' for v in units}
+
+        async def check(key, command, seconds=180):
+            self.assertLess(len(command.encode()), 900)
+            if key == 'LIST':
+                return ''.join('FOUND ' + f + '\n' for f in products).encode()
+            if key == 'TRANSPORT':
+                self.assertIn('r*.o', command)
+            if key == 'r429':
+                self.assertEqual(seconds, 800)
+
+        pkg = dict(units=units, resolved=[], compile_seconds=800)
+        self.assertEqual(asyncio.run(guest.rebuild(pkg, check)), products | guest.LOGS)
+
+    def test_batch_membership(self):
+        m = self.model()
+        m['completed'] = {'b.ii'}
+        rows = [dict(b, count=len(b['units'])) for b in batches.plan_batches(m)]
+        report = dict(batches=rows, batch_count=len(rows), margin_bytes=batches.MARGIN,
+                      object_ratio=0.5, completed=['b.ii'])
+        files = [v['file'] for i in range(len(rows)) for v in guest.batch_items(m, report, i)]
+        self.assertCountEqual(files, ['a.ii', 'd.ii', 'e.ii', 'f.i'])
+        for index in (-1, len(rows)):
+            self.assertRaises(ValueError, guest.batch_items, m, report, index)
+        rows[0]['units'][0] = 'g.ii'
+        self.assertRaises(ValueError, guest.batch_items, m, report, 0)
+
     def model(self):
         def unit(file, size, kib):
             return dict(projection=file, projection_bytes=size, usage=dict(max_rss_kib=kib))

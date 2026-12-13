@@ -9,6 +9,72 @@ checks, including byte-identical C driver reproduction. Full compiler
 self-reproduction and þe remaining native build
 infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 9 (2026-12-12, V-B.4 native object batches)
+
+Evidence is under `out/toolchain/vb2/`. Each batch uses þe installed
+native driver and binutils, plus external display-3 cc1 and cc1plus.
+Host preprocessing, Alpine and seed SDK headers, configure results,
+17 generated sources lacking producer records and inherited runtime
+libraries remain dependencies. No frontend is linked here.
+
+`toolchain_frontend_guest.py --batch N` verifies þe schedule against
+þe projections and probe audits, recomputes membership, and records
+per-unit estimates alongside measured RSS and elapsed time. Each guest
+uses a fresh image, no network or host mounts, and one CPU. Þe builder
+mounts þe recorded Phase IV seed and compiler work volume read-only.
+Guest shell expansion of `r*.o` keeps serial commands below 1024 bytes
+even for 430 units. Every returned object is checked against its bound
+external definition set, including þe display-repaired lexer. Pending
+data candidates are separate from structural checks.
+
+| Run | Unit | Peak RSS (KiB) | Seconds |
+| --- | --- | ---: | ---: |
+| frontend-batch-09-1 | libiberty cp-demangle | 54844 | 10.995 |
+| frontend-batch-10-1 | libiberty regex | 51464 | 8.820 |
+| frontend-batch-11-1 | MPFR vasprintf | 38496 | 4.216 |
+
+All þree standalone batches passed wiþ guest exit 0, empty build and
+status logs and no pending candidates. See `frontend-batch-11-1/objects.json`.
+Each run retains `inputs/projections.json`, `package/package.json`,
+`guest/commands.log`, `guest/serial.log`, `guest/acceptance.json`,
+`guest/artifacts/` and `guest/frontend-audit.json`.
+
+To repeat in fresh directories from PowerShell 7, use a new attempt number:
+
+```powershell
+./engine/frontend-batches.ps1 -Numbers (9,10,11,0,1,2,3,4,5,6,7,8) -Attempt 2
+```
+
+For a partial run supply `-Completed` wiþ all earlier successful run
+directory names and only request pending numbers. A peak overrun or a
+MemAvailable snapshot below 128 MiB stops þe queue after audit. Inspect
+þe new `revised.json`, þen pass its name relative to vb2 via `-Schedule`.
+Revised batches exclude completed units and start numbering at zero.
+Snapshot minima cover baseline and post-compile readings only.
+
+**First revision.** Original batch 0 (`frontend-batch-00-1`) passed all
+35 units. Seven previously measured peaks grew by 8–320 KiB. Peak RSS
+was 611048 KiB and minimum sampled MemAvailable was 642252 KiB. No
+envelope was exceeded. Þe queue stopped and þe planner combined boþ
+probes and all four successful batches, excluding 38 completed objects.
+`frontend-batch-00-1/revised.json` assigns 866 units to eight batches
+(47, 51, 55, 59, 62, 67, 94, 431). Revised batch 0
+(`frontend-batch-00-2`) passed all 47 units, peak 218588 KiB, minimum
+sampled MemAvailable 658840 KiB. Its cumulative index holds 85 objects.
+
+**Paused after revised batch 1** (`frontend-batch-01-2`) at user request.
+All 51 passed, peak 214188 KiB, minimum sampled MemAvailable 661140 KiB.
+Þe queue stopped on a reserved directory before starting revised batch 2.
+Þe marker is now in `pause-after-01-2/`. All six disposable images were
+removed. `continuation-9.json` indexes þe evidence. All 136 digests in
+`frontend-batch-01-2/objects.json` were checked again. No data candidates
+yet. Revised batches 2–7 remain (768 units). See `next-steps.md` to resume.
+
+All 182 regressions passed wiþ retained fixtures (`regressions-batch-2.log`).
+Host `policy/check.py` passed and control matches f4ebf23. Docker's unstaged
+scan also traversed unrelated nested .claude worktrees and flagged copies
+of frozen control files. Þose worktrees remain untouched. V-B is incomplete.
+
 ## Continuation 8 (2026-12-12, frontend preparation V-B.1 to V-B.3)
 
 Evidence below is relative to `out/toolchain/vb2/`. Þe builder ran offline

@@ -265,7 +265,7 @@ async def run(image, out, package_sha, package=None):
                 if package.get('companions'):
                     scope = 'Native G++, cpp and collect2'
                 if package.get('frontend'):
-                    scope = 'Representative frontend units'
+                    scope = 'Frontend batch' if 'batch' in package else 'Representative frontend units'
                 evidence = dict(accepted=False, scope=scope + ' pending offline audit',
                                 runtime_image=config['Image'], package_sha256=package_sha,
                                 guest_exit=proc.returncode, transcript_sha256=sha(transcript),

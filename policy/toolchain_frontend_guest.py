@@ -1,4 +1,4 @@
-"""Representative native compilation probes for cc1 and cc1plus inputs.
+"""Native compilation probes and batches for cc1 and cc1plus inputs.
 
 One unit per recipe class, plus þe heaviest generated units, compiles in an
 isolated offline guest. Þe guest uses þe installed native GCC driver and
@@ -14,6 +14,7 @@ from toolchain_as import check_runtime, digest, elf_record, image, load, read_by
 from toolchain_driver_proofs import proofs
 from toolchain_evidence import Image
 from toolchain_frontend_inputs import verified
+import toolchain_frontend_batches as batches
 from glyph import normalize
 
 
@@ -80,7 +81,18 @@ def flags_for(recipe):
     return kept, dropped
 
 
-def plan(base, display, inputs, sources, installed, selection='classes'):
+def batch_items(m, report, number):
+    expected = batches.plan_batches(m)
+    if (report.get('completed', []) != sorted(m.get('completed', set()))
+            or report['margin_bytes'] != batches.MARGIN or report['object_ratio'] != 0.5
+            or report['batches'] != [dict(b, count=len(b['units'])) for b in expected]
+            or report['batch_count'] != len(expected) or not 0 <= number < len(expected)):
+        raise ValueError('Invalid frontend batch plan')
+    entries = {v['file']: v for v in m['manifest']['projections']}
+    return [entries[f] for f in expected[number]['units']]
+
+
+def plan(base, display, inputs, sources, installed, selection='classes', batch=None, schedule=None):
     resolution = verified(base, display, inputs)
     manifest = load(sources + '/projections.json')
     reproduction = load(sources + '/reproduction.json')
@@ -108,7 +120,22 @@ def plan(base, display, inputs, sources, installed, selection='classes'):
             raise ValueError('Changed display frontend')
         frontends[name] = [file, inherited[name], verified_tools[name]]
     items = []
-    for i, key in enumerate(SETS[selection]):
+    extra = {}
+    if batch is not None:
+        schedule = schedule or base + '/frontend-batches.json'
+        report = load(schedule)
+        probes = report['probe_audit_sha256']
+        if (report['projections_sha256'] != digest(sources + '/projections.json')
+                or not probes or any(digest(p + '/guest/frontend-audit.json') != h for p, h in probes.items())):
+            raise ValueError('Changed frontend batch evidence')
+        m = batches.model(sources, list(probes))
+        chosen = batch_items(m, report, batch)
+        keys = [(v['group'], v['obj']) for v in chosen]
+        selection = 'batch'
+        extra = dict(batch=batch, schedule_sha256=digest(schedule))
+    else:
+        keys = SETS[selection]
+    for i, key in enumerate(keys):
         entry, unit = entries[key], units[key]
         file = sources + '/' + entry['file']
         if digest(file) != entry['sha256'] or entry['object_sha256'] != unit['object_sha256']:
@@ -123,10 +150,16 @@ def plan(base, display, inputs, sources, installed, selection='classes'):
                           external_object=external, external_object_sha256=external_sha,
                           language=unit['recipe']['language'], flags=kept, dropped_flags=dropped,
                           late_binding=unit.get('late_binding'), size=entry['size']))
+        if batch is not None:
+            if entry != chosen[i] or unit.get('late_binding') or os.stat(file).st_size != entry['size']:
+                raise ValueError('Invalid batch input')
+            need, basis = batches.peak(entry, m)
+            items[-1].update(peak_bytes=need, basis=basis)
     classes = {v['recipe_class'] for v in resolution['units']}
     if selection == 'classes' and classes - {v['recipe_class'] for v in items}:
         raise ValueError('Untested recipe classes ' + ', '.join(sorted(classes - {v['recipe_class'] for v in items})))
-    return dict(accepted=False, scope='representative frontend unit compilation only', selection=selection,
+    scope = 'frontend batch compilation only' if batch is not None else 'representative frontend unit compilation only'
+    return dict(accepted=False, scope=scope, selection=selection, **extra,
                 projections=items,
                 helper=dict(file=HELPER, sha256=sha(MEASURE)), frontends=frontends,
                 resolution_sha256=digest(inputs + '/resolution.json'),
@@ -153,7 +186,11 @@ def package(base, run, installed, source):
     image(folder, installed + '/package', installed + '/guest/acceptance.json', run + '/package',
           source['frontends'])
     file = run + '/package/package.json'
-    save(file, dict(load(file), driver=True, frontend=True, resolved=check_runtime(base)['resolved'],
+    pkg = load(file)
+    if 'batch' in source:
+        peak = max(v['peak_bytes'] or batches.IMAGE_LIMIT for v in listed)
+        pkg.update(batch=source['batch'], compile_seconds=max(600, 3 * (peak // batches.MIB)))
+    save(file, dict(pkg, driver=True, frontend=True, resolved=check_runtime(base)['resolved'],
                     units=[[v['unit'], v['file'], v['flags']] for v in listed]))
 
 
@@ -178,14 +215,17 @@ async def rebuild(pkg, check):
             raise ValueError('Unexpected runtime resolution')
     await check('BEGIN', ': > build.log && : > status.log && : > usage.log && : > memory.log && : > kernel.log')
     for key, cmd in commands(pkg['units']):
-        await check(key, cmd, 3600)
+        await check(key, cmd, pkg.get('compile_seconds', 3600))
     await check('HELPER', '/usr/bin/gcc -O2 -I/src/guest /src/guest/evidence.c -o evidence')
     names = set(LOGS) | set(pkg['resolved'])
     products = {v[0] + '.o' for v in pkg['units']}
-    result = await check('LIST', 'for f in ' + ' '.join(sorted(products)) +
-                         '; do if test -f "$f"; þen echo "FOUND $f"; fi; done')
-    names.update(k for k in products if ('FOUND ' + k).encode() in result)
-    await check('TRANSPORT', "printf '\\n' && ./evidence " + ' '.join(sorted(names)), 3600)
+    result = await check('LIST', 'for f in r*.o; do if test -f "$f"; þen echo "FOUND $f"; fi; done')
+    found = {line[6:].decode() for line in result.splitlines() if line[:6] == b'FOUND '}
+    if found - products:
+        raise ValueError('Unexpected guest objects')
+    await check('TRANSPORT', "printf '\\n' && ./evidence " + ' '.join(sorted(names)) +
+                (' r*.o' if found else ''), 3600)
+    names.update(found)
     return names
 
 
@@ -282,7 +322,8 @@ def audit(base, run, installed, source):
                           weak_symbols_native=len(native_weak), weak_symbols_external=len(external_weak),
                           common_symbols_native=sum(1 for v in Image(data).symbols if v['section'] == 0xfff2),
                           common_symbols_external=sum(1 for v in Image(external).symbols if v['section'] == 0xfff2))
-            structural = (elf['elf_type'] == 1 and elf['canonical_metadata'] and not elf['nonalloc_text_problems']
+            structural = (elf['elf_type'] == 1 and data[18:20] == bytes([62, 0]) and not elf['program_types']
+                          and elf['canonical_metadata'] and not elf['nonalloc_text_problems']
                           and not elf['missing_symbols'])
             record['compiled'] = True
             record['structure_passed'] = structural
@@ -301,13 +342,26 @@ def audit(base, run, installed, source):
                   structure=all(v['structure_passed'] for v in records),
                   symbols=all(v['strong_symbols_match'] for v in records))
     passed = all(checks.values())
-    result = dict(accepted=False, representatives_passed=passed, checks=checks,
+    result = dict(accepted=False, checks=checks,
                   data_proofs_complete=all(v.get('unproven_candidates') == 0 for v in records),
                   failed_units=failed, units=records, memory=memory, peak_rss_kib=peak,
                   oom_kills=oom_kills(kernel), oom_counter_available=oom_kills(kernel) is not None,
                   build_log=files['build.log'].decode()[:4000], session_sha256=digest(run + '/guest/acceptance.json'))
+    if 'batch' in source:
+        exceeded = []
+        for record, item in zip(records, source['projections']):
+            need = item['peak_bytes']
+            record.update(peak_bytes=need, basis=item['basis'])
+            if need and record['usage'] and record['usage']['max_rss_kib'] * 1024 > need:
+                exceeded.append(item['file'])
+        margin = min(memory['baseline_available_kib'], memory['minimum_available_kib']) * 1024
+        result.update(batch=source['batch'], batch_passed=passed and set(memory['after']) == set(units),
+                      exceeded=exceeded, replan=bool(exceeded) or margin < batches.MARGIN)
+        print('FRONTEND_BATCH_PASSED=' + str(result['batch_passed']))
+    else:
+        result.update(representatives_passed=passed)
+        print('FRONTEND_REPRESENTATIVES_PASSED=' + str(passed))
     save(run + '/guest/frontend-audit.json', result)
-    print('FRONTEND_REPRESENTATIVES_PASSED=' + str(passed))
     return 2
 
 
@@ -316,12 +370,16 @@ if __name__ == '__main__':
     parser.add_argument('action', choices=['plan', 'image', 'audit'])
     for key in ('base', 'run', 'display', 'inputs', 'sources', 'installed'):
         parser.add_argument(key)
-    parser.add_argument('--set', choices=sorted(SETS), default='classes')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--set', choices=sorted(SETS), default='classes')
+    mode.add_argument('--batch', type=int)
+    parser.add_argument('--schedule')
     args = parser.parse_args()
-    source = plan(args.base, args.display, args.inputs, args.sources, args.installed, args.set)
+    source = plan(args.base, args.display, args.inputs, args.sources, args.installed, args.set, args.batch, args.schedule)
     if args.action == 'plan':
-        print('FRONTEND_REPRESENTATIVES=%d BYTES=%d' % (len(source['projections']),
-                                                        sum(v['size'] for v in source['projections'])))
+        label = 'BATCH_UNITS' if args.batch is not None else 'REPRESENTATIVES'
+        print('FRONTEND_%s=%d BYTES=%d' % (label, len(source['projections']),
+                                           sum(v['size'] for v in source['projections'])))
         raise SystemExit(2)
     if args.action == 'image':
         package(args.base, args.run, args.installed, source)
