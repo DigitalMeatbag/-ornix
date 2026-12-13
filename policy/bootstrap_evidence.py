@@ -25,7 +25,8 @@ def extract_files(transcript, expected):
         if name not in expected or name in result:
             raise ValueError('Unexpected or duplicate artifact')
         size = int(size)
-        limit = 33554432 if name in ('cc1', 'cc1plus') else 16777216
+        prefix = '/usr/libexec/gcc/x86_64-pc-linux-musl/9.5.0/'
+        limit = 33554432 if name in ('cc1', 'cc1plus', prefix + 'cc1', prefix + 'cc1plus') else 16777216
         if not 0 <= size <= limit or not re.fullmatch(b'[0-9a-f]{64}', digest):
             raise ValueError('Invalid artifact size or hash')
         raw = bytearray()

@@ -1,4 +1,4 @@
-"""V-B.5 and V-B.6 isolated native C and C++ frontend link and probe."""
+"""V-B.5 to V-B.7 isolated native C and C++ frontend link and probe."""
 import argparse
 import hashlib
 import os
@@ -10,7 +10,7 @@ import tempfile
 from glyph import normalize
 from toolchain_as import check_runtime, digest, elf_record, image, load, read_bytes, save, sha, verify_session
 from toolchain_frontend_batches import consolidate
-from toolchain_frontend_guest import flags_for, plan
+from toolchain_frontend_guest import FIRST_INDEX, check_commands, flags_for, native_tools, plan
 from toolchain_frontend_inputs import joined
 from toolchain_proof import archive_members
 
@@ -100,7 +100,44 @@ def write(file, data):
         stream.close()
 
 
-def prepare(base, run, tool='cc1'):
+def reproduced(base, installed, index_file, entries):
+    """Require exact coverage from fresh, audited batches of þe same installation."""
+    index = load(index_file)
+    pair = native_tools(installed)
+    prior = base + '/frontend-batch-07-2/objects.json'
+    if digest(prior) != FIRST_INDEX:
+        raise ValueError('Changed prior index')
+    scratch = tempfile.TemporaryDirectory()
+    try:
+        result = consolidate(base + '/frontend-sources-2', list(index['audits']), scratch.name + '/index.json')
+        if result != index or index['missing']:
+            raise ValueError('Incomplete second generation')
+    finally:
+        scratch.cleanup()
+    for run in index['audits']:
+        source = load(run + '/inputs/projections.json')
+        pkg = load(run + '/package/package.json')
+        audit = load(run + '/guest/frontend-audit.json')
+        check_commands(run, source['projections'][:-1], pkg)
+        if (source['selection'] != 'reproduction' or source['generation_sha256'] != FIRST_INDEX
+                or source['installed_audit_sha256'] != digest(installed + '/guest/installed-audit.json')
+                or pkg['replacement_acceptance_sha256'] != digest(installed + '/guest/acceptance.json')
+                or source['frontends'] != pair or not audit['checks']['identical'] or audit['replan']
+                or digest(run + '/package/seed-initramfs.gz') != pkg['initramfs_sha256']):
+            raise ValueError('Unverified reproduction batch')
+    fresh = {}
+    for key, original in entries.items():
+        name = original['projection']
+        obj = index['objects'][name]
+        if (obj['run'] == original['run'] or obj['sha256'] != original['sha256']
+                or (obj['group'], obj['obj']) != key
+                or read_bytes(obj['file']) != read_bytes(original['file'])):
+            raise ValueError('Changed object ' + name)
+        fresh[key] = dict(obj, projection=name)
+    return fresh
+
+
+def prepare(base, run, tool='cc1', installed=None, index=None):
     if tool == 'cc1plus':
         prior = base + '/continuation-11.json'
         if digest(prior) != 'f27fd38fbd867d5997da98e0cd163217f1dbf9cf1415670c5071b3f7fd43646b':
@@ -110,6 +147,10 @@ def prepare(base, run, tool='cc1'):
                 raise ValueError('Changed evidence ' + name)
     late = tool + '-checksum.o'
     result, units, entries, meta = inventory(base)
+    if installed:
+        entries = reproduced(base, installed, index, entries)
+        meta.update(frontends=native_tools(installed),
+                    installed_audit_sha256=digest(installed + '/guest/installed-audit.json'))
     os.mkdir(run)
     folder = run + '/inputs'
     os.mkdir(folder)
@@ -174,12 +215,14 @@ def prepare(base, run, tool='cc1'):
                   members=members, loads=loads, link=link, flags=flags, compile_flags=compile_flags,
                   projections=items, frontends=meta['frontends'], resolution_sha256=meta['resolution_sha256'],
                   installed_audit_sha256=meta['installed_audit_sha256'])
+    if installed:
+        source.update(installation=installed, objects_sha256=digest(index))
     save(folder + '/projections.json', source)
     package(base, run, source)
 
 
 def package(base, run, source):
-    installed = base + '/native-installed-1'
+    installed = source.get('installation', base + '/native-installed-1')
     image(run + '/inputs', installed + '/package', installed + '/guest/acceptance.json',
           run + '/package', source['frontends'])
     file = run + '/package/package.json'
@@ -231,7 +274,9 @@ def session(base, run):
     for _, _, products in steps:
         outputs.update(products.split())
     markers = [v[0] for v in steps] + ['HELPER', 'TRANSPORT']
-    pkg, files = verify_session(base, run, markers, outputs, base + '/native-installed-1')
+    pkg, files = verify_session(base, run, markers, outputs, source.get('installation', base + '/native-installed-1'))
+    if 'installation' in source and source['frontends'] != native_tools(source['installation']):
+        raise ValueError('Changed native frontend selection')
     logged = read_bytes(run + '/guest/commands.log')
     if (frontend(pkg) != frontend(source) or pkg['steps'] != steps or any(cmd.encode() not in logged for _, cmd, _ in steps)
             or files['build.log'] or files['status.log']):
@@ -254,7 +299,7 @@ def replay(base, run, out):
         raise ValueError('Changed image')
     subprocess.run(['sh', '-ec', 'set -o pipefail; gzip -dc "$1" | cpio -id --quiet --no-absolute-filenames',
                     'sh', archive], cwd=w, check=True)
-    installed = load(base + '/native-installed-1/package/package.json')['installed']
+    installed = load(source.get('installation', base + '/native-installed-1') + '/package/package.json')['installed']
     if any(digest(w + k) != v for k, v in installed.items()):
         raise ValueError('Wrong native tools')
     for k, v in pkg['sources'].items():
@@ -419,7 +464,8 @@ def backend_claims(base, inputs, source, root, scratch, rows, data):
                  f'sizeof(struct {kind}) == {stride} && __builtin_offsetof(struct {kind}, name) == {offset} '
                  f'&& sizeof({array}[0].name) == 8) ? 1 : -1];\n')
         write(scratch + '/' + unit + '.ii', projection + probe.encode())
-        checked([compiler, '-quiet', '-std=gnu++98', '-fno-exceptions', '-fno-rtti',
+        # Do not expose a random temporary directory as a compiler argument.
+        checked(['./cc1plus', '-quiet', '-std=gnu++98', '-fno-exceptions', '-fno-rtti',
                  '-fsyntax-only', unit + '.ii'], scratch)
         probes[symbol] = dict(compiler=expected, projection=fingerprint, assertion=probe, placement=row)
         if array == 'bdesc_args':
@@ -521,6 +567,12 @@ def linked(base, run, folder, files, source):
 def audit_link(base, run, folder):
     source, files = session(base, run)
     result = linked(base, run, folder, files, source)
+    if 'installation' in source:
+        original = base + ('/cc1-link-3' if frontend(source) == 'cc1' else '/cc1plus-link-1')
+        same = {k: data == read_bytes(original + '/guest/artifacts/' + k)
+                for k, data in files.items() if k in (frontend(source), frontend(source) + '-checksum.o')}
+        result.update(identical=same, objects_sha256=source['objects_sha256'],
+                      link_passed=result['link_passed'] and len(same) == 2 and all(same.values()))
     result.update(session_sha256=digest(run + '/guest/acceptance.json'),
                   commands_sha256=digest(run + '/guest/commands.log'))
     save(run + '/guest/link-audit.json', result)
@@ -599,6 +651,9 @@ def probe_image(base, run, link):
                   binary=digest(binary), link_audit_sha256=audit,
                   projections=[dict(file='native', sha256=digest(binary))],
                   frontends=load(link + '/inputs/projections.json')['frontends'])
+    parent = load(link + '/inputs/projections.json')
+    if 'installation' in parent:
+        source['installation'] = parent['installation']
     save(run + '/inputs/projections.json', source)
     package(base, run, source)
 
@@ -662,12 +717,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['image', 'replay', 'audit', 'probe', 'verify'])
     parser.add_argument('--frontend', choices=['cc1', 'cc1plus'], default='cc1')
+    parser.add_argument('--cycle', nargs=2, metavar=('INSTALLATION', 'OBJECTS'))
     parser.add_argument('base')
     parser.add_argument('run')
     parser.add_argument('evidence', nargs='?')
     args = parser.parse_args()
     if args.action == 'image':
-        prepare(args.base, args.run, args.frontend)
+        prepare(args.base, args.run, args.frontend, *(args.cycle or []))
     else:
         if not args.evidence:
             parser.error('Specify map directory or audited link directory')

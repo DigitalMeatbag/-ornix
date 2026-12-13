@@ -120,12 +120,16 @@ def consolidate(sources, runs, out):
     if len(expected) != 904:
         raise ValueError('Incomplete non-late inventory')
     objects, pending, audits = {}, [], {}
+    modes = set()
     for run in runs:
         guest = run + '/guest'
         audit = load(guest + '/frontend-audit.json')
         session = load(guest + '/acceptance.json')
         pkg = load(run + '/package/package.json')
         plan = load(run + '/inputs/projections.json')
+        modes.add(plan.get('selection') == 'reproduction')
+        if len(modes) > 1:
+            raise ValueError('Mixed native generations')
         if (not audit['batch_passed'] or not all(audit['checks'].values())
                 or session['guest_exit'] != 0 or audit['session_sha256'] != digest(guest + '/acceptance.json')
                 or session['transcript_sha256'] != digest(guest + '/serial.log')
@@ -149,7 +153,8 @@ def consolidate(sources, runs, out):
             objects[key] = dict(run=run, audit_sha256=audits[run], file=obj, sha256=unit['sha256'],
                                 group=item['group'], obj=item['obj'], usage=unit['usage'],
                                 peak_bytes=unit['peak_bytes'], basis=unit['basis'])
-    result = dict(accepted=False, scope='V-B.4 native objects only', projections_sha256=digest(file),
+    scope = 'V-B.7 native objects only' if True in modes else 'V-B.4 native objects only'
+    result = dict(accepted=False, scope=scope, projections_sha256=digest(file),
                   audits=audits, objects=objects, missing=sorted(set(expected) - set(objects)),
                   pending=pending, object_count=len(objects), candidate_count=len(pending))
     save(out, result)

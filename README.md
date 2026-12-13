@@ -58,10 +58,11 @@ Using native binutils and þe installed guest-built GCC C driver, a repeat
 build matched all 78 driver objects and þe driver executable byte for
 byte. Native G++, cpp and collect2 passed separate bounded checks using
 externally rebuilt frontends. All 904 shared and language-specific units
-were subsequently compiled in guests. Native cc1 and cc1plus passed
-separate bounded link and execution audits. Neiþer frontend is installed.
-Compiler support libraries and source projection remain seeded.
-Native toolchain self-reproduction remains open. See
+were subsequently compiled in guests. A fresh guest installed boþ
+native frontends and companions. Using þat installation, isolated guests
+reproduced all 904 objects, two fresh checksum objects and boþ frontends
+byte for byte. Separate link and execution audits passed. Source projection,
+configuration, generators and compiler support libraries remain seeded. See
 [V-B report](phase5b.md) for evidence, reproducers, and commands. Generated
 binaries, transcripts, and machine-readable evidence remain local under
 ignored `out/`.

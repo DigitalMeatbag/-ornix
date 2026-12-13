@@ -2,7 +2,7 @@
 
 One unit per recipe class, plus þe heaviest generated units, compiles in an
 isolated offline guest. Þe guest uses þe installed native GCC driver and
-binutils wiþ þe display-repaired external cc1 and cc1plus. Peak child memory
+binutils wiþ display or verified native frontends. Peak child memory
 and elapsed time are measured. No frontend is linked or accepted here.
 """
 import argparse
@@ -92,6 +92,42 @@ def batch_items(m, report, number):
     return [entries[f] for f in expected[number]['units']]
 
 
+FIRST_INDEX = 'e3d285a84f0adaace36a4399a27cb7cfba7b530fd9a1b6e723943cdc28332ac6'
+
+
+def balanced(objects, count=20):
+    """Distribute measured compile time. Allow 32 MiB above each observed peak."""
+    groups = [[] for _ in range(count)]
+    loads = [0.] * count
+    for name in sorted(objects, key=lambda k: (-objects[k]['usage']['seconds'], k)):
+        i = loads.index(min(loads))
+        groups[i].append(name)
+        loads[i] += objects[name]['usage']['seconds']
+    return groups
+
+
+def native_tools(installed):
+    from toolchain_install import companions
+    pkg = load(installed + '/package/package.json')
+    if pkg.get('native_companions') != companions(installed.rsplit('/', 1)[0]):
+        raise ValueError('Unverified companions')
+    audit = load(installed + '/guest/installed-audit.json')
+    session = load(installed + '/guest/acceptance.json')
+    if (not audit['installed_passed'] or set(pkg['native_frontends']) != {'cc1', 'cc1plus'}
+            or pkg['installed'] != audit['installed'] or session['installed_sha256'] != audit['installed']
+            or session['package_sha256'] != digest(installed + '/package/package.json')
+            or audit['session_sha256'] != digest(installed + '/guest/acceptance.json')):
+        raise ValueError('Missing native installation')
+    result = {}
+    for tool, dest in pkg['native_frontends'].items():
+        item = pkg['pair'][tool]
+        value = pkg['installed'][dest]
+        if item['sha256'] != value or digest(item['file']) != value:
+            raise ValueError('Changed native tool')
+        result[tool] = [item['file'], value, value]
+    return result
+
+
 def plan(base, display, inputs, sources, installed, selection='classes', batch=None, schedule=None):
     resolution = verified(base, display, inputs)
     manifest = load(sources + '/projections.json')
@@ -121,7 +157,24 @@ def plan(base, display, inputs, sources, installed, selection='classes', batch=N
         frontends[name] = [file, inherited[name], verified_tools[name]]
     items = []
     extra = {}
-    if batch is not None:
+    native = load(installed + '/package/package.json').get('native_frontends')
+    if native:
+        frontends = native_tools(installed)
+    if native and batch is not None:
+        index = base + '/frontend-batch-07-2/objects.json'
+        if digest(index) != FIRST_INDEX:
+            raise ValueError('Changed first generation')
+        objects = load(index)['objects']
+        groups = balanced(objects)
+        if not 0 <= batch < len(groups):
+            raise ValueError('Unknown reproduction batch')
+        names = groups[batch]
+        lookup = {v['file']: v for v in entries.values()}
+        chosen = [lookup[k] for k in names]
+        keys = [(v['group'], v['obj']) for v in chosen]
+        selection = 'reproduction'
+        extra = dict(batch=batch, generation_sha256=FIRST_INDEX)
+    elif batch is not None:
         schedule = schedule or base + '/frontend-batches.json'
         report = load(schedule)
         probes = report['probe_audit_sha256']
@@ -153,7 +206,13 @@ def plan(base, display, inputs, sources, installed, selection='classes', batch=N
         if batch is not None:
             if entry != chosen[i] or unit.get('late_binding') or os.stat(file).st_size != entry['size']:
                 raise ValueError('Invalid batch input')
-            need, basis = batches.peak(entry, m)
+            if native:
+                prior = objects[entry['file']]
+                need = prior['usage']['max_rss_kib'] * 1024 + 32 * batches.MIB
+                basis = 'prior peak plus 32 MiB'
+                items[-1]['prior_sha256'] = prior['sha256']
+            else:
+                need, basis = batches.peak(entry, m)
             items[-1].update(peak_bytes=need, basis=basis)
     classes = {v['recipe_class'] for v in resolution['units']}
     if selection == 'classes' and classes - {v['recipe_class'] for v in items}:
@@ -189,7 +248,17 @@ def package(base, run, installed, source):
     pkg = load(file)
     if 'batch' in source:
         peak = max(v['peak_bytes'] or batches.IMAGE_LIMIT for v in listed)
-        pkg.update(batch=source['batch'], compile_seconds=max(600, 3 * (peak // batches.MIB)))
+        if source.get('selection') == 'reproduction':
+            root = (pkg['boot_and_build_estimate_bytes'] - 256 * batches.MIB) // 2
+            reserve = batches.MARGIN + sum(v['size'] for v in listed) // 2
+            if root + peak + reserve >= 950 * batches.MIB:
+                raise ValueError('Insufficient guest memory for reproduction')
+            pkg['peak_and_reserve_bytes'] = peak + reserve
+        seconds = max(600, 3 * (peak // batches.MIB))
+        if source.get('selection') == 'reproduction':
+            # Parallel QEMU guests can take longer per unit at þe same measured RSS.
+            seconds = max(seconds, 2400)
+        pkg.update(batch=source['batch'], compile_seconds=seconds)
     save(file, dict(pkg, driver=True, frontend=True, resolved=check_runtime(base)['resolved'],
                     units=[[v['unit'], v['file'], v['flags']] for v in listed]))
 
@@ -280,6 +349,16 @@ def oom_kills(text):
     return None
 
 
+def check_commands(run, items, pkg):
+    units = [[v['unit'], v['file'], v['flags']] for v in items]
+    lines = read_bytes(run + '/guest/commands.log').splitlines()
+    expected = [cmd.encode() + b" && printf " for _, cmd in commands(units)]
+    if (pkg['units'] != units or len(lines) != len(expected) + 11
+            or any(len(line) > 1024 for line in lines)
+            or any(line[:len(cmd)] != cmd for line, cmd in zip(lines[7:-4], expected, strict=True))):
+        raise ValueError('Unexpected batch commands')
+
+
 def audit(base, run, installed, source):
     if load(run + '/inputs/projections.json') != dict(source, projections=source['projections'] + [
             dict(file=HELPER, sha256=sha(MEASURE))]):
@@ -293,6 +372,8 @@ def audit(base, run, installed, source):
     if not LOGS <= names <= expected:
         raise ValueError('Unexpected representative outputs')
     pkg, files = verify_session(base, run, labels, names, installed)
+    if source.get('selection') == 'reproduction':
+        check_commands(run, source['projections'], pkg)
     usage = usage_records(files['usage.log'])
     memory = memory_records(files['memory.log'])
     kernel = files['kernel.log']
@@ -341,6 +422,9 @@ def audit(base, run, installed, source):
                   compiled=all(v['compiled'] for v in records),
                   structure=all(v['structure_passed'] for v in records),
                   symbols=all(v['strong_symbols_match'] for v in records))
+    if source.get('selection') == 'reproduction':
+        checks['identical'] = all(r.get('sha256') == item['prior_sha256']
+                                  for r, item in zip(records, source['projections'], strict=True))
     passed = all(checks.values())
     result = dict(accepted=False, checks=checks,
                   data_proofs_complete=all(v.get('unproven_candidates') == 0 for v in records),

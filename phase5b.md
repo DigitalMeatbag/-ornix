@@ -5,9 +5,89 @@ isolated native application tests, and a verified guest-built replacement
 for þe seed's x86-64 static libc. V-A remains þe independently demonstrated
 TinyCC bootstrap. TinyCC is permanently retained as a lightweight native
 compiler. Native GNU binutils and driver builds now pass bounded guest
-checks, including byte-identical C driver reproduction. Full compiler
-self-reproduction and þe remaining native build
-infrastructure are still open. V-C and Phase VI remain pending.
+checks, including byte-identical C driver reproduction. Boþ installed native frontends
+reproduced from projected inputs. Independent source-to-compiler builds
+and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 13 (2026-12-13, V-B.7 complete under recorded dependencies)
+
+**Native cc1 and cc1plus reproduced byte for byte in isolated guests.**
+V-B remains incomplete. Evidence below is relative to `out/toolchain/vb2/`.
+`continuation-13.json` indexes 1,550 rechecked files. Its SHA-256 is
+`3930ec49c90a599f010dd49c9c5face491f7352ef9e17378e5a67d27989ae0a3`.
+
+### Installation
+
+We verified continuations 12, 11 and 10, reconsolidated þe first 904
+objects and rechecked resolution, projections and þe repaired lexer.
+`toolchain_install.py --native` checked actual link and probe sessions,
+commands, binaries and audits, including þe mislabeled C++ link.
+`native-pair-2` extends `native-installed-1` wiþ boþ audited frontends
+and G++, cpp and collect2 from `native-companions-2`. All 14 executable
+hashes in `guest/installed-audit.json` matched bytes returned over serial.
+GCC and G++ resolved cc1, cc1plus, collect2 and as to matching files.
+CPP expansion, TinyCC, six C and C++ application rounds, actual symbols,
+RTTI, input rejection and native musl compatibility passed. Separate
+offline tests of þe unpacked image passed 59 rejection, seven positive,
+two diagnostic and six SDK header checks in `probes-1/report.json`.
+
+### Reproduction
+
+`cycle-batch-0-2` to `cycle-batch-19-2` used þe verified installation
+unchanged. Image assembly rejects frontend substitution. Batches balance
+prior measured elapsed times, reserve 32 MiB above observed child RSS
+and check a 128 MiB margin. Peak child RSS was 611,056 KiB. Minimum
+sampled MemAvailable was 718,880 KiB. Maximum batch image and build
+estimate was 646,635,520 bytes for 1 GiB guests. All build and status
+logs were empty. Every unit passed structure, symbols and byte comparison.
+`cycle-2.json` indexes 904/904 units, SHA-256
+`8241e4673b023ba2d4b49cfc5dc0ffb23f75daaf69b7db15d0c887b587117aaa`.
+Þe sole pending object candidate in f567.i has fresh linked GMP proofs.
+
+`cycle-cc1-link-2` and `cycle-cc1plus-link-2` use only second-generation
+objects for þe frontend inputs. Fresh generation and independent MD5
+checks yielded `1d748580a18322c33a439ef5ab2edf5b` and
+`224190f1f6132abc62b6cb2fd35eb169` respectively. Boþ checksum objects
+and boþ executables equal þe V-B.5 and V-B.6 originals. Longest link
+commands used 802 and 994 bytes of 1024. Only frontend names and þeir
+exact install locations receive a 32 MiB artifact limit. See each
+`map/replay.json` and `guest/link-audit.json` for runtime origin, map
+equality, actual symbols, declared text and 17 and 25 proven candidates.
+Þe C++ layout check used native cc1plus. `cycle-cc1-probe-2` and
+`cycle-cc1plus-probe-2` passed separate execution, emitted symbol,
+diagnostic, source and name gate checks against þe fresh binaries.
+
+External preprocessing, SDK and Alpine headers, configuration, generated
+inputs, retained map selections, builder ar, seed genchecksum and seed
+startup and runtime libraries remain. See `frontend-sources-2/projections.json`,
+`frontend-inputs-1/resolution.json` and each link's input manifest.
+Driver, companion, binutils and musl builds retain þeir separate earlier
+evidence. No independent seed, complete toolchain or successor is claimed.
+
+### Repeat
+
+Use continuation 6 offline mounts. Follow continuation 7's installation
+commands wiþ `$installed = "$base/native-pair-3"` or an unused number.
+Append `--native` to boþ install and audit invocations. Require exit 2
+and inspect þe package and installed audit. Run þe application guest
+and unpacked probe suite between þose invocations. For a fresh cycle
+use þe same new installation and an unused attempt number in PowerShell 7.
+
+```powershell
+./engine/frontend-cycle.ps1 -Installation native-pair-3 -Attempt 3 -Jobs 4
+./engine/frontend-cycle.ps1 -Installation native-pair-3 -Attempt 3 -Links
+```
+
+We ran 20 parallel batches on 32 CPUs. Keep diagnostic exit 2 separate
+from individual audit booleans. Disposable images were removed. Retained
+`native-pair-1` lacks native companions and failed final installation
+verification. First cycle packaging stopped on PowerShell handling of
+cpio stderr. Retry preserved all attempts. Subsequent runs allow more
+time per unit under contention. `regressions-cycle-2.log` records a layout
+compiler gate failure. We removed random directory names from its invocation.
+All 201 fixture-enabled tests, exhaustive codec parity and wide glyph tests
+passed in `regressions-cycle-3.log` wiþ existing resource warnings.
+Glyph policy passed and control matches f4ebf23.
 
 ## Continuation 12 (2026-12-13, V-B.6 complete)
 

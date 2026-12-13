@@ -1,0 +1,88 @@
+param(
+    [Parameter(Mandatory)][string]$Installation,
+    [Parameter(Mandatory)][int]$Attempt,
+    [int[]]$Numbers = (0..19),
+    [ValidateRange(1,20)][int]$Jobs = 4,
+    [switch]$Links
+)
+# PowerShell 7. Run only after þe installed application and probe audits.
+$ErrorActionPreference = 'Stop'
+$repo = (Get-Location).ToString()
+$vol = (Get-Content out/phase4-volume.txt -Raw).Trim()
+if ($vol -notmatch '^glyph-phase4-[0-9a-f]+$' -or $Installation -notmatch '^native-pair-[0-9]+$') {
+    Write-Error 'Unexpected volume or installation'
+}
+$base = 'out/toolchain/vb2'
+$mounts = @('--rm', '--network', 'none', '-v', "${vol}:/seed:ro",
+            '-v', 'glyph-toolchain-work:/work:ro', '-v', "${repo}:/repo:ro",
+            '-v', "${repo}/out:/out", 'glyph-toolchain-builder:local', 'pyþon3')
+$installed = "/$base/$Installation"
+$index = "$base/cycle-$Attempt.json"
+$tasks = if ($Links) { 'cc1','cc1plus' } else { $Numbers }
+$group = @()
+foreach ($number in $tasks) {
+    while (@($group | Where-Object State -eq 'Running').Count -ge $Jobs) {
+        $group | Where-Object State -eq 'Running' | Wait-Job -Any | Out-Null
+    }
+    $group += Start-Job -ArgumentList $number -ScriptBlock {
+        Set-Location $using:repo
+        $number = $args[0]
+        $ErrorActionPreference = 'Stop'
+        $base = $using:base
+        $attempt = $using:Attempt
+        $installed = $using:installed
+        $mounts = $using:mounts
+        function Invoke-CycleGuest($dest) {
+            $package = "$dest/package/package.json"
+            $sha = (Get-FileHash $package).Hash.ToLowerInvariant()
+            $image = 'glyph-vb-' + ($dest.Split('/')[-1]) + ':local'
+            docker build --network none -f engine/Bootstrapfile --label "org.glyph.package-sha256=$sha" -t $image "$dest/package" *> "$dest/image.log"
+            if ($LASTEXITCODE) { Write-Error "Image failed $dest" }
+            try {
+                py -X utf8 engine/toolchain_guest_accept.py $image "$dest/guest" $package *> "$dest/run.log"
+                if ($LASTEXITCODE -ne 2 -or !([IO.File]::Exists("$using:repo/$dest/guest/acceptance.json"))) { Write-Error "Guest failed $dest" }
+            } finally {
+                docker image rm $image 2>&1 | ForEach-Object { $_.ToString() }
+            }
+        }
+        function Invoke-CycleStage {
+            docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
+            if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
+        }
+        if ($using:Links) {
+            $runner = '/repo/policy/toolchain_cc1.py'
+            $link = "$base/cycle-$number-link-$attempt"
+            $probe = "$base/cycle-$number-probe-$attempt"
+            Invoke-CycleStage $runner image "/$base" "/$link" --frontend $number --cycle $installed "/$using:index"
+            Invoke-CycleGuest $link
+            Invoke-CycleStage $runner replay "/$base" "/$link" "/$link/map"
+            Invoke-CycleStage $runner audit "/$base" "/$link" "/$link/map"
+            if (!(Get-Content "$link/guest/link-audit.json" -Raw | ConvertFrom-Json).link_passed) { Write-Error "Review $link" }
+            Invoke-CycleStage $runner probe "/$base" "/$probe" "/$link"
+            Invoke-CycleGuest $probe
+            Invoke-CycleStage $runner verify "/$base" "/$probe" "/$link"
+            if (!(Get-Content "$probe/guest/probe-audit.json" -Raw | ConvertFrom-Json).execution_passed) { Write-Error "Review $probe" }
+        } else {
+            $runner = '/repo/policy/toolchain_frontend_guest.py'
+            $dest = "$base/cycle-batch-$number-$attempt"
+            $parameters = @("/$base", "/$dest", "/$base/display-3", "/$base/frontend-inputs-1",
+                            "/$base/frontend-sources-2", $installed, '--batch', "$number")
+            Invoke-CycleStage $runner image @parameters
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner audit @parameters
+            $audit = Get-Content "$dest/guest/frontend-audit.json" -Raw | ConvertFrom-Json
+            if (!$audit.batch_passed -or $audit.replan) { Write-Error "Review $dest" }
+        }
+    }
+}
+$group | Wait-Job | Out-Null
+$failed = $group | Where-Object State -ne 'Completed'
+$group | Receive-Job -ErrorAction Continue
+$group | Remove-Job
+if ($failed) { Write-Error 'Review failed cycle jobs' }
+if (!$Links -and $Numbers.Count -eq 20) {
+    $runs = @(0..19 | ForEach-Object { "/$base/cycle-batch-$_-$Attempt" })
+    if ([IO.File]::Exists("$repo/$index")) { Write-Error "Retained index $index" }
+    docker run @mounts /repo/policy/toolchain_frontend_batches.py "/$base/frontend-sources-2" "/$index" @runs --consolidate
+    if ($LASTEXITCODE -ne 2 -or (Get-Content $index -Raw | ConvertFrom-Json).object_count -ne 904) { Write-Error 'Incomplete index' }
+}

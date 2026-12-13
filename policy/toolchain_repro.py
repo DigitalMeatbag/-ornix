@@ -148,6 +148,17 @@ def prepare(out, seed, binutils):
     save(out + '/projections.json', evidence)
 
 
+def check_native(root, pkg, passed, frontends):
+    if set(pkg['native_frontends']) != {'cc1', 'cc1plus'} or passed['installed_sha256'] != pkg['installed']:
+        raise ValueError('Incomplete installation')
+    for file, value in pkg['installed'].items():
+        if digest(root + file) != value or not os.access(root + file, os.X_OK):
+            raise ValueError('Changed native installation')
+    for tool, file in pkg['native_frontends'].items():
+        if not frontends or frontends[tool][1:] != [pkg['installed'][file]] * 2:
+            raise ValueError('Cannot replace native frontend')
+
+
 def image(inputs, replacement, acceptance, out, frontends=None):
     passed = load(acceptance)
     pkg = load(replacement + '/package.json')
@@ -164,7 +175,9 @@ def image(inputs, replacement, acceptance, out, frontends=None):
         root = scratch.name
         subprocess.run(['sh', '-ec', 'set -o pipefail; gzip -dc "$1" | cpio -id --quiet --no-absolute-filenames',
                         'sh', archive], cwd=root, check=True)
-        if frontends:
+        if pkg.get('native_frontends'):
+            check_native(root, pkg, passed, frontends)
+        elif frontends:
             for name in ('cc1', 'cc1plus'):
                 target = root + '/usr/libexec/gcc/x86_64-pc-linux-musl/9.5.0/' + name
                 source_file, original, expected = frontends[name]

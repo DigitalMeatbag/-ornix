@@ -284,8 +284,14 @@ async def run(image, out, package_sha, package=None):
             print('NATIVE_REBUILD_UNITS=' + str(sum(v['passed'] for v in records)) + '/' + str(len(records)), flush=True)
             return 2
         if installed:
-            for tool, expected in [('cc1', package['inherited_cc1']), ('as', '/usr/bin/as')]:
-                await check('RESOLVE', 'actual=$(/usr/bin/gcc -print-prog-name=' + tool +
+            targets = package.get('native_frontends') or {'cc1': package.get('inherited_cc1')}
+            if package.get('native_companions'):
+                targets = dict(targets, collect2=targets['cc1'][:-3] + 'collect2')
+                await check('CPP', "printf '#define VALUE 42\\nint paþ = VALUE;\\n' > expand.c && "
+                            'test "$(/usr/bin/cpp -P expand.c)" = "int paþ = 42;"')
+            for tool, expected in [*targets.items(), ('as', '/usr/bin/as')]:
+                driver = '/usr/bin/g++' if tool == 'cc1plus' else '/usr/bin/gcc'
+                await check('RESOLVE', 'actual=$(' + driver + ' -print-prog-name=' + tool +
                             ') && echo "$actual" && cmp "$actual" ' + expected)
         for file, source in SOURCES.items():
             await send('cat > ' + file + " <<'END_SOURCE'")
@@ -356,7 +362,7 @@ async def run(image, out, package_sha, package=None):
             evidence['runtime_sha256'] = observed
             evidence['native_libc_audit_sha256'] = package['native_libc_audit_sha256']
         if installed:
-            evidence.update(installed_sha256=actual_tools, scope='installed native driver and binutils application test',
+            evidence.update(installed_sha256=actual_tools, scope='Installed native tools application test',
                             driver_audit_sha256=package['driver_audit_sha256'],
                             binutils_audit_sha256=package['binutils_audit_sha256'])
         write(out + '/acceptance.json', (json.dumps(evidence, ensure_ascii=False, indent=2) + '\n').encode())
