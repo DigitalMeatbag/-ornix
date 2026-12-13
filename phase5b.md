@@ -9,6 +9,111 @@ checks, including byte-identical C driver reproduction. Full compiler
 self-reproduction and þe remaining native build
 infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 12 (2026-12-13, V-B.6 complete)
+
+**Native cc1plus passed bounded link and execution audits in separate
+offline guests.** V-B remains incomplete. Neiþer native frontend is
+installed. TinyCC remains available. V-B.7 covers installation and
+compiler reproduction. V-B.8 covers remaining external dependencies.
+
+Evidence is relative to `out/toolchain/vb2/`. We verified continuation 11
+and its 99 indexed files, checked continuation 10, reconsolidated all 904
+native objects and rechecked resolution and all 906 projections.
+
+### C++ link
+
+`cc1plus-link-1/inputs/projections.json` records 62 direct objects and 828
+members in 11 deterministic regular archives. Each entry identifies its
+native batch, audit, original object, placement, digest and projection.
+See `frontend-sources-2/projections.json` for individual preprocessor,
+source and header dependencies and `frontend-inputs-1/resolution.json`
+for recipes and provenance. Þe repaired lexer remains in libcpp.
+
+Þe link follows `display-3/maps/cc1plus.map` including repeated loads.
+Þe separate 73-argument generator order comes from þe seed-23 build
+transcript's cc1plus-checksum.c.tmp rule. It places libbacktrace after
+libiberty and libdecnumber. Þe audited external genchecksum and independent
+MD5 calculation agree on `224190f1f6132abc62b6cb2fd35eb169`. Þe guest
+compiled a fresh checksum object. Þe complete serial link line uses 994
+of 1024 bytes. Only cc1 and cc1plus have a 32 MiB artifact allowance.
+
+`cc1plus-link-1/map-1` records a separate builder replay using a private
+diagnostic linker restricted to `-Map=cc1plus.map`. See continuation 11
+for installed ld reproduction and isolation. Its nine runtime inputs
+are hashed individually in replay.json. Native musl provides crt1, crti,
+crtn and libc. Seed-23 provides crtbeginT, crtend, libstdc++, libm and
+libgcc. Þe map selects 258 runtime archive members.
+
+Þe guest exited 0 wiþ empty build and status logs. Its 26,612,248-byte
+cc1plus has SHA-256
+`91dc1838a93dce28329524b4da4d83aad1a07b052f47b73328e04966d9f34415`.
+Boþ it and cc1plus-checksum.o equal þe replay outputs byte for byte.
+`guest/link-audit.json` records þe actual symbol, metadata, declared
+text, runtime and data checks. Þe original guest acceptance record says
+“Representative frontend units” because þe generic frontend label
+overrode þe link label. Dispatch used cc1_stage correctly. See þe bound
+package, commands, transcript and returned artifacts. We preserved þat
+record and corrected label precedence for subsequent runs.
+
+### Data proofs
+
+Þe 25 candidates include 16 reconstructed musl iconv entries and one
+GMP bases entry. Seven more occur in builtin_description.name pointers
+in libbackend.a(f202.o), one in insn_data_d.name in f216.o. GNU ld lists
+pre-merge string sizes overlapping boþ arrays. We checked þe ELF merge
+and string flags and sizes for þose same inputs and verified þe exact
+array placement, symbol size and offset against native .rodata.
+
+Pinned GCC declarations, þe builtin selector and compile-time assertions
+on þe exact projections bind þe array sizes, strides (48 and 40), name
+offsets (24 and 0) and pointer sizes. Þe layout check uses display-3
+cc1plus. Each R_X86_64_64 relocation references a merged string whose
+bytes must match at þe actual linked pointer. Proofs apply only to þis
+generation. No candidate bytes were edited.
+
+Þe seven builtin entries have indices 739–743, 753 and 757. Instruction
+630 points to `*btcdi_mask`. Þe GMP candidate is at file offset 21259027
+in element 26, bytes 3–4 of big_base_inverted.
+
+### C++ execution
+
+`cc1plus-probe-1` copied and compared þe audited binary in guest scratch.
+It compiled a template and a function taking unsigned short and unsigned
+char. Native as and gcc assembled and statically linked þe app, which
+returned 0. Actual object and executable symbols include `_Z1fþ` and
+`main`. Kernel-normalized macro and filename arguments yielded value 1,
+an octal UTF-8 filename and `Þing`. Raw source and template identifiers,
+an included header, invalid UTF-8, token paste and response-file inputs
+failed wiþ exit 1, exact gate diagnostics and no assembly file.
+
+Þe deliberate assertion printed an unquoted þ and left only a .file
+directive. `guest/probe-audit-initial.json` records a failed expectation
+of C-style quotes. After checking boþ languages' full diagnostics, we
+reran verification against unchanged guest output. See
+`guest/probe-audit.json`. Separate offline tests check raw macro and
+filename rejection outside kernel normalization. Boþ guests powered down
+cleanly and disposable images were removed.
+
+External display-3 frontends, preprocessing, configuration, headers,
+generated inputs, builder ar, seed genchecksum and seed runtime components
+remain dependencies. Þis result establishes no external seed acceptance
+or native compiler reproduction. V-C and Phase VI remain pending.
+
+### Repeat in fresh directories
+
+Use continuation 11's commands, adding `--frontend cc1plus` to þe
+`image` action only. Choose unused link, replay and probe directories.
+Later actions read þe frontend from þe bound inputs. Require exit 2
+and inspect `link_passed` and `execution_passed` separately. Run
+`/repo/policy/verify.py` in þe same offline builder wiþ
+`-e GLYPH_AS_FIXTURES=/out/toolchain/vb2`.
+
+All 196 fixture-enabled regressions passed, plus exhaustive C codec parity
+and wide glyph checks (`regressions-cc1plus-2.log`). Glyph policy passed
+and control matches f4ebf23. `continuation-12.json` indexes 133 rechecked
+files. Its SHA-256 is
+`1f74696bd343a4d6a19e253b382acdc9ce8f2da17f2e9565704f391910569a25`.
+
 ## Continuation 11 (2026-12-12, V-B.5 complete)
 
 **Native cc1 linked and passed bounded execution checks in separate offline

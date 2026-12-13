@@ -1,4 +1,4 @@
-"""V-B.5 link and input boundary checks."""
+"""V-B.5 and V-B.6 link and input boundary checks."""
 import hashlib
 import os
 import shutil
@@ -47,29 +47,98 @@ class FrontendLink(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('GLYPH_AS_FIXTURES'), 'retained evidence')
     def test_raw_arguments_offline(self):
-        from toolchain_compiler_probes import GATE
         link = os.environ['GLYPH_AS_FIXTURES'] + '/cc1-link-3'
+        self.raw_arguments(link, 'cc1', '.c')
+
+    @unittest.skipUnless(os.environ.get('GLYPH_AS_FIXTURES'), 'retained evidence')
+    def test_cpp_raw_arguments_offline(self):
+        link = os.environ['GLYPH_AS_FIXTURES'] + '/cc1plus-link-1'
+        self.raw_arguments(link, 'cc1plus', '.cc')
+
+    def raw_arguments(self, link, tool, ext):
+        from toolchain_compiler_probes import GATE
         if not os.access(link + '/guest/link-audit.json', os.F_OK):
-            self.skipTest('No audited native cc1')
+            self.skipTest('No audited native ' + tool)
         binary, _ = cc.audited_binary(link)
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         folder = scratch.name
-        shutil.copyfile(binary, folder + '/cc1')
-        os.chmod(folder + '/cc1', 0o755)
-        name = bytes([116, 104]).decode() + '.c'
-        for file in ['ok.c', name]:
+        shutil.copyfile(binary, folder + '/' + tool)
+        os.chmod(folder + '/' + tool, 0o755)
+        name = bytes([116, 104]).decode() + ext
+        for file in ['ok' + ext, name]:
             cc.write(folder + '/' + file, b'int x;\n')
-        for args in [[name], ['-D' + bytes([84, 104]).decode() + '=1', 'ok.c']]:
-            result = subprocess.run(['./cc1', '-quiet'] + args + ['-o', 'bad.s'],
+        for args in [[name], ['-D' + bytes([84, 104]).decode() + '=1', 'ok' + ext]]:
+            result = subprocess.run(['./' + tool, '-quiet'] + args + ['-o', 'bad.s'],
                                     cwd=folder, capture_output=True)
             self.assertEqual((result.returncode, result.stdout, result.stderr), (1, b'', GATE))
             self.assertFalse(os.access(folder + '/bad.s', os.F_OK))
 
+    def test_cpp_commands(self):
+        self.assertRaises(ValueError, cc.frontend, dict(frontend='../cc1'))
+        steps = {label: cmd for label, cmd, _ in cc.probes('cc1plus')}
+        self.assertIn('./cc1plus -quiet -O2 ok.cc', steps['CXX'])
+        for key in ['TEMPLATE', 'HEADER', 'SOURCE', 'UTF8', 'PASTE', 'RESPONSE']:
+            self.assertIn('./cc1plus -quiet', steps[key])
+            self.assertIn('test $? -eq 1 && test ! -e rejected.s', steps[key])
+        for cmd in steps.values():
+            self.assertEqual(normalize(cmd.encode()), cmd.encode())
+            self.assertLess(len(cmd.encode()), 800)
+
+    @unittest.skipUnless(os.environ.get('GLYPH_AS_FIXTURES'), 'retained evidence')
+    def test_assertion_diagnostics(self):
+        base = os.environ['GLYPH_AS_FIXTURES']
+        for tool, run in [('cc1', 'cc1-probe-2'), ('cc1plus', 'cc1plus-probe-1')]:
+            file = base + '/' + run + '/guest/artifacts/message.log'
+            if not os.access(file, os.F_OK):
+                self.skipTest('No retained diagnostic for ' + tool)
+            data = cc.read_bytes(file)
+            self.assertEqual(normalize(data), data)
+            self.assertEqual(cc.assertion_diagnostic(tool), data)
+            self.assertIn('þ'.encode(), data.splitlines()[0])
+
+    @unittest.skipUnless(os.environ.get('GLYPH_AS_FIXTURES'), 'retained evidence')
+    def test_cpp_link(self):
+        base = os.environ['GLYPH_AS_FIXTURES']
+        run = base + '/cc1plus-link-1'
+        folder = run + '/map-1'
+        if not os.access(run + '/guest/link-audit.json', os.F_OK):
+            self.skipTest('No audited native cc1plus')
+        source = cc.load(run + '/inputs/projections.json')
+        self.assertEqual(len(source['members']), 890)
+        self.assertNotEqual(source['checksum_args'][:-1],
+                            [v for v in source['link'] if v in source['checksum_args']])
+        self.assertNotIn('cc1plus-checksum.o', source['checksum_args'])
+        self.assertEqual(source['link'].count('cc1plus-checksum.o'), 1)
+        lines = cc.read_bytes(run + '/guest/commands.log').splitlines()
+        self.assertLessEqual(max(map(len, lines)), 1024)
+        files = {name: cc.read_bytes(run + '/guest/artifacts/' + name)
+                 for name in ['cc1plus', 'cc1plus-checksum.o']}
+        report = cc.linked(base, run, folder, files, source)
+        self.assertTrue(report['link_passed'])
+        self.assertEqual(len(report['runtime_members']), 258)
+        proofs = report['artifacts'][1]['proofs']
+        self.assertEqual(len(proofs), 25)
+        pointers = [v for v in proofs if v['classification'] == 'relocated pointer']
+        self.assertEqual(len(pointers), 8)
+        for v in pointers:
+            self.assertEqual(v['fields'][0]['field'], 'name')
+            self.assertEqual(v['relocations'][0]['type'], 'R_X86_64_64')
+            self.assertTrue(v['relocations'][0]['target']['payload'])
+        files['cc1plus'] += bytes(1)
+        self.assertRaises(ValueError, cc.linked, base, run, folder, files, source)
+
     @unittest.skipUnless(os.environ.get('GLYPH_AS_FIXTURES'), 'retained evidence')
     def test_generator(self):
+        self.generator('cc1', '/cc1-link-3')
+
+    @unittest.skipUnless(os.environ.get('GLYPH_AS_FIXTURES'), 'retained evidence')
+    def test_cpp_generator(self):
+        self.generator('cc1plus', '/cc1plus-link-1')
+
+    def generator(self, tool, suffix):
         base = os.environ['GLYPH_AS_FIXTURES']
-        run = base + '/cc1-link-3'
+        run = base + suffix
         if not os.access(run + '/inputs/projections.json', os.F_OK):
             self.skipTest('No retained generator inputs')
         source = cc.load(run + '/inputs/projections.json')
@@ -86,7 +155,7 @@ class FrontendLink(unittest.TestCase):
             self.assertEqual(result.stderr, b'')
             self.assertEqual(result.stdout, ('#include "config.h"\n#include "system.h"\nEXPORTED_CONST '
                                              + expected).encode())
-            self.assertEqual(result.stdout == cc.read_bytes(run + '/cc1-checksum.c'), names == args)
+            self.assertEqual(result.stdout == cc.read_bytes(run + '/' + tool + '-checksum.c'), names == args)
         missing = subprocess.run([gen, 'absent.o'], cwd=folder, capture_output=True)
         self.assertEqual(missing.returncode, 1)
         self.assertFalse(missing.stdout)
@@ -111,21 +180,29 @@ class FrontendLink(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('GLYPH_AS_FIXTURES'), 'retained evidence')
     def test_fixed_map_only(self):
-        folder = os.environ['GLYPH_AS_FIXTURES'] + '/cc1-link-3/map-2'
+        self.fixed_map('/cc1-link-3/map-2', 'cc1')
+
+    @unittest.skipUnless(os.environ.get('GLYPH_AS_FIXTURES'), 'retained evidence')
+    def test_cpp_fixed_map_only(self):
+        self.fixed_map('/cc1plus-link-1/map-1', 'cc1plus')
+
+    def fixed_map(self, suffix, tool):
+        folder = os.environ['GLYPH_AS_FIXTURES'] + suffix
         if not os.access(folder + '/replay.json', os.F_OK):
             self.skipTest('No retained cc1 replay')
         report = cc.load(folder + '/replay.json')['diagnostic_linker']
         self.assertTrue(report['passed'])
         self.assertEqual(cc.digest(folder + '/ld'), report['sha256'])
-        for name in ['else.map', 'cc1.mapX', bytes([116, 104]).decode(), 'cc1.map']:
+        for name in ['else.map', tool + '.mapX', bytes([116, 104]).decode(), 'cc1.map', 'cc1plus.map']:
             scratch = tempfile.TemporaryDirectory()
             self.addCleanup(scratch.cleanup)
             target = scratch.name + '/ld'
             shutil.copyfile(folder + '/ld', target)
             os.chmod(target, 0o755)
-            result = subprocess.run([target, '-Map=' + name, '-r', folder + '/' + cc.LATE, '-o', 'test.o'],
+            result = subprocess.run([target, '-Map=' + name, '-r', folder + '/' + tool + '-checksum.o',
+                                     '-o', 'test.o'],
                                     cwd=scratch.name, capture_output=True)
-            ok = name == 'cc1.map'
+            ok = name == tool + '.map'
             self.assertEqual(result.returncode, 0 if ok else 1)
             self.assertEqual(result.stdout, b'')
             self.assertEqual(result.stderr, b'' if ok else b'binutils: noncanonical text, malformed input, or unsupported scope\n')

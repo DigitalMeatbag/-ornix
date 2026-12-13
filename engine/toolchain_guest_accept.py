@@ -265,10 +265,10 @@ async def run(image, out, package_sha, package=None):
                 if package.get('driver'):
                     scope = 'Native GCC driver'
                 if package.get('cc1_stage'):
-                    scope = 'Native cc1 ' + package['cc1_stage']
-                if package.get('companions'):
+                    scope = 'Native ' + package.get('frontend', 'cc1') + ' ' + package['cc1_stage']
+                elif package.get('companions'):
                     scope = 'Native G++, cpp and collect2'
-                if package.get('frontend'):
+                elif package.get('frontend'):
                     scope = 'Frontend batch' if 'batch' in package else 'Representative frontend units'
                 evidence = dict(accepted=False, scope=scope + ' pending offline audit',
                                 runtime_image=config['Image'], package_sha256=package_sha,

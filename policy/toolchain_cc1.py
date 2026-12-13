@@ -1,4 +1,4 @@
-"""V-B.5 isolated native C frontend link and probe."""
+"""V-B.5 and V-B.6 isolated native C and C++ frontend link and probe."""
 import argparse
 import hashlib
 import os
@@ -17,6 +17,13 @@ from toolchain_proof import archive_members
 PRIOR = '7d54e1c91fa12c6155fa75adc46d780463336ed97b1646676dd3fc1d952c2f8a'
 GEN = '25f0dbc234425b2cae8429d182d57bbc849a77ff7e85a505dec31236ae151a4c'
 LATE = 'cc1-checksum.o'
+
+
+def frontend(source):
+    tool = source.get('frontend', 'cc1')
+    if tool not in ('cc1', 'cc1plus'):
+        raise ValueError('Unknown frontend')
+    return tool
 
 
 def inventory(base):
@@ -93,7 +100,15 @@ def write(file, data):
         stream.close()
 
 
-def prepare(base, run):
+def prepare(base, run, tool='cc1'):
+    if tool == 'cc1plus':
+        prior = base + '/continuation-11.json'
+        if digest(prior) != 'f27fd38fbd867d5997da98e0cd163217f1dbf9cf1415670c5071b3f7fd43646b':
+            raise ValueError('Unexpected V-B.5 generation')
+        for name, expected in load(prior)['sha256'].items():
+            if digest(base + '/' + name) != expected:
+                raise ValueError('Changed evidence ' + name)
+    late = tool + '-checksum.o'
     result, units, entries, meta = inventory(base)
     os.mkdir(run)
     folder = run + '/inputs'
@@ -102,15 +117,15 @@ def prepare(base, run):
     record = elf_record('genchecksum', read_bytes(gen), 2, ['main', 'md5_init_ctx'], [])
     if not record['passed'] or record['sha256'] != GEN:
         raise ValueError('Unverified external generator')
-    names = {LATE: LATE}
+    names = {late: late}
     archives, members = {}, {}
     scratch = tempfile.TemporaryDirectory()
-    for group, name in result['tools']['cc1']:
-        if name == LATE:
+    for group, name in result['tools'][tool]:
+        if name == late:
             continue
         key = group, name
         entry = entries[key]
-        token = units[key]['origins']['cc1']
+        token = units[key]['origins'][tool]
         local = entry['projection'].split('.')[0] + '.o'
         if token == 'direct':
             target = folder
@@ -135,25 +150,26 @@ def prepare(base, run):
     for k, v in members.items():
         if v['origin'] == 'direct' and digest(folder + '/' + k) != v['sha256']:
             raise ValueError('Direct input differs')
-    text = read_bytes(base + '/display-3/maps/cc1.map').decode()
+    text = read_bytes(base + '/display-3/maps/' + tool + '.map').decode()
     loads = re.findall(r'^LOAD (.+)$', text, re.M)
     link = [names[k] for k in loads if k not in result['runtime']]
     lines = joined(read_bytes(base + '/seed-23/build.log').decode())
-    recipe, = [s.strip().split(' > ')[0] for s in lines if s.strip()[:20] == 'build/genchecksum c/']
+    recipe, = [s.strip().split(' > ')[0] for s in lines
+               if s.strip().split()[:1] == ['build/genchecksum'] and ' > ' + tool + '-checksum.c.tmp ' in s]
     args = [names[k] for k in recipe.split()[1:-1]] + ['checksum-options']
     if recipe.split()[-1] != args[-1] or set(args[:-1]) - set(link):
         raise ValueError('Unexpected checksum recipe')
-    flags = '-static -o cc1'
+    flags = '-static -o ' + tool
     write(folder + '/checksum-options', ('/usr/bin/gcc ' + flags + ' -lstdc++ -lm\n').encode())
     expected = checksum(folder, args)
     out = subprocess.run([gen] + args, cwd=folder, capture_output=True, check=True)
     if out.stderr or out.stdout != ('#include "config.h"\n#include "system.h"\nEXPORTED_CONST ' + expected).encode():
         raise ValueError('Unexpected generator output')
-    write(run + '/cc1-checksum.c', out.stdout)
+    write(run + '/' + tool + '-checksum.c', out.stdout)
     write(folder + '/checksum.ii', ('extern const ' + expected).encode())
     items = [dict(file=k, sha256=digest(folder + '/' + k)) for k in sorted(os.listdir(folder))]
-    compile_flags, _ = flags_for(units['gcc', LATE]['recipe'])
-    source = dict(accepted=False, prior=PRIOR, generator=record, recipe=recipe, checksum_args=args,
+    compile_flags, _ = flags_for(units['gcc', late]['recipe'])
+    source = dict(accepted=False, frontend=tool, prior=PRIOR, generator=record, recipe=recipe, checksum_args=args,
                   generated_sha256=sha(out.stdout), ar_sha256=digest('/usr/bin/ar'), archives=archives,
                   members=members, loads=loads, link=link, flags=flags, compile_flags=compile_flags,
                   projections=items, frontends=meta['frontends'], resolution_sha256=meta['resolution_sha256'],
@@ -167,18 +183,20 @@ def package(base, run, source):
     image(run + '/inputs', installed + '/package', installed + '/guest/acceptance.json',
           run + '/package', source['frontends'])
     file = run + '/package/package.json'
-    save(file, dict(load(file), driver=True, cc1_stage='probe' if 'binary' in source else 'link',
+    save(file, dict(load(file), driver=True, frontend=frontend(source), cc1_stage='probe' if 'binary' in source else 'link',
                     resolved=check_runtime(base)['resolved'], steps=commands(source)))
 
 
 def commands(source):
+    tool = frontend(source)
+    late = tool + '-checksum.o'
     if 'binary' in source:
-        return probes()
+        return probes(tool)
     return [['CHECKSUM', '/usr/bin/gcc ' + ' '.join(source['compile_flags']) +
-             ' -c /src/repro/checksum.ii -o ' + LATE, LATE],
+             ' -c /src/repro/checksum.ii -o ' + late, late],
             ['LINK', 'd=/src/repro && /usr/bin/gcc ' + source['flags'] + ' ' +
-             ' '.join(k if k == LATE else '$d/' + k for k in source['link']) +
-             ' -lstdc++ -lm', 'cc1']]
+             ' '.join(k if k == late else '$d/' + k for k in source['link']) +
+             ' -lstdc++ -lm', tool]]
 
 
 async def rebuild(pkg, check):
@@ -189,6 +207,12 @@ async def rebuild(pkg, check):
     await check('BEGIN', ': > build.log && : > status.log')
     files = {'build.log', 'status.log'} | set(pkg['resolved'])
     for key, cmd, products in pkg['steps']:
+        # Keep þe full link order on one serial line. check requires exit zero.
+        if key == 'LINK' and frontend(pkg) == 'cc1plus':
+            if 'cc1plus-checksum.o' in files:
+                await check(key, '( ' + cmd + ' ) >> build.log 2>&1', 900)
+                files.add(products)
+            continue
         output = await check(key, 'if test ! -s status.log && ( ' + cmd +
                              " ) >> build.log 2>&1; þen printf 'STEP_OK\\n'; else echo " +
                              key + ' >> status.log; fi', 900)
@@ -209,7 +233,7 @@ def session(base, run):
     markers = [v[0] for v in steps] + ['HELPER', 'TRANSPORT']
     pkg, files = verify_session(base, run, markers, outputs, base + '/native-installed-1')
     logged = read_bytes(run + '/guest/commands.log')
-    if (pkg['steps'] != steps or any(cmd.encode() not in logged for _, cmd, _ in steps)
+    if (frontend(pkg) != frontend(source) or pkg['steps'] != steps or any(cmd.encode() not in logged for _, cmd, _ in steps)
             or files['build.log'] or files['status.log']):
         raise ValueError('Unexpected guest commands or diagnostics')
     for name, expected in pkg['sources'].items():
@@ -236,22 +260,24 @@ def replay(base, run, out):
     for k, v in pkg['sources'].items():
         if digest(w + '/src/repro/' + k) != v:
             raise ValueError('Unbound input ' + k)
-    ld, record = diagnostic_ld(base, w, out, installed)
+    tool = frontend(source)
+    late = tool + '-checksum.o'
+    ld, record = diagnostic_ld(base, w, out, installed, tool)
     gcc = w + '/usr/bin/gcc'
     cc = [gcc, '-B' + w + '/usr/bin/'] + source['compile_flags'] + [
-        '-c', w + '/src/repro/checksum.ii', '-o', LATE]
+        '-c', w + '/src/repro/checksum.ii', '-o', late]
     lib = 'usr/lib/'
     support = lib + 'gcc/x86_64-pc-linux-musl/9.5.0/'
-    args = [ld, '-Map=cc1.map', '-m', 'elf_x86_64', '-static', '-o', 'cc1',
+    args = [ld, '-Map=' + tool + '.map', '-m', 'elf_x86_64', '-static', '-o', tool,
             lib + 'crt1.o', lib + 'crti.o', support + 'crtbeginT.o', '-L' + support, '-L' + lib]
-    args.extend(k if k == LATE else 'src/repro/' + k for k in source['link'])
+    args.extend(k if k == late else 'src/repro/' + k for k in source['link'])
     args.extend(['-lstdc++', '-lm', '--start-group', '-lgcc', '-lc', '--end-group',
                  support + 'crtend.o', lib + 'crtn.o'])
     for cmd in (cc, args):
         checked(cmd, w)
-    for name in [LATE, 'cc1', 'cc1.map']:
+    for name in [late, tool, tool + '.map']:
         shutil.copyfile(w + '/' + name, out + '/' + name)
-    text = read_bytes(out + '/cc1.map').decode()
+    text = read_bytes(out + '/' + tool + '.map').decode()
     loads = re.findall(r'^LOAD (.+)$', text, re.M)
     runtime = {}
     inherited = load(base + '/seed-23/runtime/report.json')['seed_file_hashes']
@@ -265,7 +291,7 @@ def replay(base, run, out):
             runtime[file] = dict(sha256=value, origin='native-musl' if name in native else 'seed-23')
     save(out + '/replay.json', dict(accepted=False, diagnostic_linker=record, command=args,
          compile=cc, runtime=runtime, loads=loads, map_sha256=sha(text.encode()),
-         sha256=digest(out + '/cc1'), checksum_sha256=digest(out + '/' + LATE)))
+         sha256=digest(out + '/' + tool), checksum_sha256=digest(out + '/' + late)))
     root.cleanup()
 
 
@@ -277,7 +303,7 @@ def checked(cmd, w):
         raise ValueError(result.stdout + result.stderr)
 
 
-def diagnostic_ld(base, w, out, installed):
+def diagnostic_ld(base, w, out, installed, tool):
     """Offline only. Bind every input by reproducing installed ld before adding one fixed map."""
     folder = base + '/native-links-1/inputs'
     file = folder + '/projections.json'
@@ -305,7 +331,7 @@ def diagnostic_ld(base, w, out, installed):
     if digest(w + '/v044.o') != original or digest(w + '/ld') != installed['/usr/bin/ld']:
         raise ValueError('Unreproduced native linker')
     anchor = b'--eh-frame-hdr --build-id=none";'
-    edited = src.replace(anchor, b'--eh-frame-hdr --build-id=none -Map=cc1.map";')
+    edited = src.replace(anchor, b'--eh-frame-hdr --build-id=none -Map=' + tool.encode() + b'.map";')
     if src.count(anchor) != 1 or normalize(edited) != edited:
         raise ValueError('Invalid diagnostic projection')
     write(out + '/v044.i', edited)
@@ -330,7 +356,8 @@ def map_inputs(text, source):
     if normalize(text.encode()) != text.encode():
         raise ValueError('Noncanonical map')
     loads = re.findall(r'^LOAD (.+)$', text, re.M)
-    expected = [k if k == LATE else 'src/repro/' + k for k in source['link']]
+    late = frontend(source) + '-checksum.o'
+    expected = [k if k == late else 'src/repro/' + k for k in source['link']]
     if [k for k in loads if k[:4] != 'usr/'] != expected:
         raise ValueError('Changed frontend order')
     selected = [line.split()[0] for line in text.split('\n\n')[1].splitlines() if not line[0].isspace()]
@@ -340,6 +367,75 @@ def map_inputs(text, source):
     return [k for k in selected if k[:4] == 'usr/']
 
 
+def backend_claims(base, inputs, source, root, scratch, rows, data):
+    """Bind two GCC name arrays to pinned declarations and native placements."""
+    import toolchain_proof as proof
+    from toolchain_compiler_audit import GCC_ROOT, declaration, pinned_input
+    from toolchain_evidence import Image
+    binary, _, expected = source['frontends']['cc1plus']
+    compiler = scratch + '/cc1plus'
+    shutil.copyfile(binary, compiler)
+    if digest(compiler) != expected:
+        raise ValueError('Changed layout compiler')
+    os.chmod(compiler, 0o700)
+    archive = read_bytes(inputs + '/libbackend.a')
+    image = Image(data)
+    claims, probes = {}, {}
+    for unit, symbol, array, kind, stride, offset, file, decl, token, fingerprint in [
+        ('f202', '_ZL10bdesc_args', 'bdesc_args', 'builtin_description', 48, 24,
+         'config/i386/i386.c', 'static const struct builtin_description bdesc_##kind[] =', 'bdesc_',
+         '8074b7e7bb357a1849693200b9262ee398c93d8d5b6b67ffb1db8d3493989d67'),
+        ('f216', 'insn_data', 'insn_data', 'insn_data_d', 40, 0,
+         'recog.h', 'extern const struct insn_data_d insn_data[];', 'insn_data',
+         '2d8155610680105059d6798c094374fd2f7b01f06a5719733f0caa255b3aff4b')]:
+        name = GCC_ROOT + 'gcc/' + file
+        info, raw = pinned_input(root, name)
+        member = 'libbackend.a(' + unit + '.o)'
+        key = 'src/repro/' + member
+        obj = proof.archive_member(archive, unit + '.o')
+        entry = source['members'][member]
+        projection = read_bytes(base + '/frontend-sources-2/' + unit + '.ii')
+        if (sha(obj) != entry['sha256'] or entry['projection'] != unit + '.ii'
+                or sha(projection) != fingerprint):
+            raise ValueError('Unbound backend projection')
+        native = Image(obj)
+        index = proof.section_index(native, '.rodata')
+        row = proof.placement(rows, key, '.rodata')
+        original, = [v for v in native.symbols if v['name'] == symbol and v['section'] == index]
+        final, = [v for v in image.symbols if v['name'] == symbol and v['section']]
+        if (original['size'] != final['size'] or row['address'] + original['value'] != final['value']
+                or native.sections[index][5] != row['size']):
+            raise ValueError('Backend array placement mismatch')
+        # GNU ld reports pre-merge string sizes overlapping þe placed array.
+        # Exclude only verified mergeable strings belonging to þis same input.
+        for item in list(rows):
+            if item['input'] == key and item['section'] in ('.rodata.str1.1', '.rodata.str1.8'):
+                section = native.sections[proof.section_index(native, item['section'])]
+                flags = proof.SHF_MERGE | proof.SHF_STRINGS
+                if section[2] & flags != flags or section[5] != item['size']:
+                    raise ValueError('Unexpected merged section')
+                rows.remove(item)
+        probe = (f'\ntypedef char glyph_layout[(sizeof({array}) == {final["size"]} && '
+                 f'sizeof(struct {kind}) == {stride} && __builtin_offsetof(struct {kind}, name) == {offset} '
+                 f'&& sizeof({array}[0].name) == 8) ? 1 : -1];\n')
+        write(scratch + '/' + unit + '.ii', projection + probe.encode())
+        checked([compiler, '-quiet', '-std=gnu++98', '-fno-exceptions', '-fno-rtti',
+                 '-fsyntax-only', unit + '.ii'], scratch)
+        probes[symbol] = dict(compiler=expected, projection=fingerprint, assertion=probe, placement=row)
+        if array == 'bdesc_args':
+            suffix = GCC_ROOT + 'gcc/config/i386/i386-builtin.def'
+            _, definitions = pinned_input(root, suffix)
+            if definitions.count(b'BDESC_FIRST (args, ARGS,') != 1:
+                raise ValueError('Unexpected builtin array selector')
+            probes[symbol].update(selector=suffix, selector_sha256=sha(definitions))
+        claim = dict(kind='relocated', symbol=symbol, relocation_types=[1],
+                     declaration=declaration(info, name, raw, decl, token),
+                     layout=dict(element_size=stride, count=0, fields=[
+                         dict(name='name', offset=offset, size=8, kind='pointer')]))
+        claims[key] = obj, {symbol: claim}
+    return claims, probes
+
+
 def linked(base, run, folder, files, source):
     import toolchain_proof as proof
     from toolchain_audit import data_candidates
@@ -347,16 +443,30 @@ def linked(base, run, folder, files, source):
     from toolchain_driver_proofs import iconv_input
     from toolchain_evidence import Image
     record = load(folder + '/replay.json')
-    data = files['cc1']
-    late = files[LATE]
-    text = read_bytes(folder + '/cc1.map').decode()
+    tool = frontend(source)
+    obj_name = tool + '-checksum.o'
+    data = files[tool]
+    late = files[obj_name]
+    text = read_bytes(folder + '/' + tool + '.map').decode()
     if (sha(data) != record['sha256'] or sha(late) != record['checksum_sha256']
-            or data != read_bytes(folder + '/cc1') or late != read_bytes(folder + '/' + LATE)
+            or data != read_bytes(folder + '/' + tool) or late != read_bytes(folder + '/' + obj_name)
             or sha(text.encode()) != record['map_sha256']
             or digest(folder + '/ld') != record['diagnostic_linker']['sha256']
             or not record['diagnostic_linker']['passed']):
         raise ValueError('Map does not reproduce guest bytes')
     runtime = map_inputs(text, source)
+    loads = re.findall(r'^LOAD (.+)$', text, re.M)
+    inherited = load(base + '/seed-23/runtime/report.json')['seed_file_hashes']
+    native = {k.rsplit('/', 1)[-1]: v for k, v in check_runtime(base)['resolved'].items()}
+    expected_runtime = {}
+    for file in loads:
+        if file[:4] == 'usr/':
+            name = file.rsplit('/', 1)[-1]
+            expected_runtime[file] = (dict(sha256=native[name], origin='native-musl') if name in native
+                                      else dict(sha256=inherited[name], origin='seed-23'))
+    if (loads != record['loads'] or record['runtime'] != expected_runtime or len(expected_runtime) != 9
+            or any(proof.split_input(k)[0] not in expected_runtime for k in runtime)):
+        raise ValueError('Changed runtime selection')
     rows = proof.parse_map(text)
     if {v['input'][10:] for v in rows if v['input'][:10] == 'src/repro/'} != set(source['members']):
         raise ValueError('Unexpected linked input sections')
@@ -364,7 +474,7 @@ def linked(base, run, folder, files, source):
     expected = checksum(inputs, source['checksum_args'])
     payload = bytes.fromhex(''.join(re.findall('0x([a-f0-9]{2})', expected)))
     if (read_bytes(inputs + '/checksum.ii') != ('extern const ' + expected).encode()
-            or digest(run + '/cc1-checksum.c') != source['generated_sha256']
+            or digest(run + '/' + tool + '-checksum.c') != source['generated_sha256']
             or any(proof.object_payloads(d, ['executable_checksum'])['executable_checksum'] != payload
                    for d in (data, late))):
         raise ValueError('Changed checksum')
@@ -377,11 +487,15 @@ def linked(base, run, folder, files, source):
         raise ValueError('Changed GMP input')
     scratch = tempfile.TemporaryDirectory()
     try:
+        backend, layouts = {}, {}
+        if tool == 'cc1plus':
+            backend, layouts = backend_claims(base, inputs, source, resolution['root'], scratch.name, rows, data)
         tables, _ = gmp_claims(resolution['root'], scratch.name)
         locale, _ = musl_claims(pinned, scratch.name)
     finally:
         scratch.cleanup()
     claims = {'src/repro/libgmp.a(f567.o)': (gmp, tables), 'usr/lib//libc.a(iconv.o)': (iconv, locale)}
+    claims.update(backend)
     results = []
     for candidate in data_candidates(data):
         row = proof.owner_row(rows, candidate['virtual_address'], 2)
@@ -392,8 +506,8 @@ def linked(base, run, folder, files, source):
         if claim:
             claim = dict(claim, artifact_sha256=sha(data), input=dict(name=key, data=obj, sha256=sha(obj)))
         results.append(strip_record(proof.prove(data, dict(candidate, defining_input=row), claim, rows)))
-    artifacts = [elf_record(LATE, late, 1, ['executable_checksum'], []),
-                 elf_record('cc1', data, 2, ['main', '_Z12c_parse_filev', 'executable_checksum'], results)]
+    artifacts = [elf_record(obj_name, late, 1, ['executable_checksum'], []),
+                 elf_record(tool, data, 2, ['main', '_Z12c_parse_filev', 'executable_checksum'], results)]
     for item in artifacts:
         d = files[item['name']]
         item['declared_table_errors'] = declared_tables(Image(d), d)
@@ -401,7 +515,7 @@ def linked(base, run, folder, files, source):
               and any(v.get('input', {}).get('sha256') == sha(gmp) for v in results))
     return dict(accepted=False, link_passed=passed, artifacts=artifacts, checksum=payload.hex(),
                 replay_sha256=digest(folder + '/replay.json'), map_sha256=record['map_sha256'],
-                runtime=record['runtime'], runtime_members=runtime, native_libc_sha256=archive)
+                runtime=record['runtime'], runtime_members=runtime, native_libc_sha256=archive, layouts=layouts)
 
 
 def audit_link(base, run, folder):
@@ -410,37 +524,54 @@ def audit_link(base, run, folder):
     result.update(session_sha256=digest(run + '/guest/acceptance.json'),
                   commands_sha256=digest(run + '/guest/commands.log'))
     save(run + '/guest/link-audit.json', result)
-    print('CC1_LINK_PASSED=' + str(result['link_passed']))
+    print(frontend(source).upper() + '_LINK_PASSED=' + str(result['link_passed']))
 
 
 
-def probes():
+def program(tool):
+    if tool == 'cc1plus':
+        return ('template<class T> T plus2(T x){return x+2;} '
+                'int f(unsigned short x,unsigned char y){return plus2(x)+y;} '
+                'int main(){return f(37,3)!=42;}')
+    return 'int þe(int x){return x+2;} int main(void){return þe(40)!=42;}'
+
+
+def probes(tool='cc1'):
+    cpp = tool == 'cc1plus'
+    ext = '.cc' if cpp else '.c'
+    ok = 'ok' + ext
+    bad = 'bad' + ext
+    assertion_name = 'static_assert' if cpp else '_Static_assert'
+    linkage = 'extern "C" ' if cpp else ''
     steps = [
-        ['COPY', 'cp /usr/bin/gcc cc1 && cat /src/repro/native > cc1 && cmp cc1 /src/repro/native', ''],
-        ['C', r"printf 'int þe(int x){return x+2;} int main(void){return þe(40)!=42;}\n' > ok.c"
-         ' && ./cc1 -quiet -O2 ok.c -o ok.s', 'ok.c ok.s'],
+        ['COPY', f'cp /usr/bin/gcc {tool} && cat /src/repro/native > {tool} && cmp {tool} /src/repro/native', ''],
+        ['CXX' if cpp else 'C', f"printf '{program(tool)}\\n' > {ok} && ./{tool} -quiet -O2 {ok} -o ok.s",
+         ok + ' ok.s'],
         ['ASM', '/usr/bin/as ok.s -o ok.o', 'ok.o'],
         ['APP', '/usr/bin/gcc -static ok.o -o app', 'app'],
         ['EXEC', './app', ''],
         # Þornix normalizes exec arguments and VFS names. Require þe converted
         # macro and filename in real compiler output. File payloads stay opaque.
         ['ARGV', r"""x=$(printf '\124\150') && y=$(printf '\164\150.c') && """
-         r"""printf '#if Þ != 1\n#error invalid\n#endif\nint Þing(void){return Þ;}\n' > "$y" """
-         r"""&& test -f þ.c && ./cc1 -quiet "-D$x=1" "$y" -o names.s""", 'names.s'],
+         r"""printf '#if Þ != 1\n#error invalid\n#endif\n""" + linkage + r"""int Þing(void){return Þ;}\n' > "$y" """
+         r"""&& test -f þ.c && ./""" + tool + r""" -quiet "-D$x=1" "$y" -o names.s""", 'names.s'],
     ]
     cases = [
-        ('SOURCE', r"printf 'int \164\150ing;\n' > bad.c", 'bad.c'),
-        ('HEADER', r"""printf '#include "bad.h"\n' > a.c && printf 'int \124\110;\n' > bad.h""", 'a.c'),
-        ('UTF8', r"printf '/*\300\257*/ int a;\n' > bad.c", 'bad.c'),
-        ('PASTE', r"printf '#define CAT(a,b) a##b\nint CAT(t, hing);\n' > bad.c", 'bad.c'),
-        ('RESPONSE', r"printf '%s' '-D' > args && printf '\164\150=1\n' >> args", '@args ok.c'),
-        ('MESSAGE', r"""printf '_Static_assert(0, "\\x74\\x68");\n' > message.c""", 'message.c'),
+        ('SOURCE', r"printf 'int \164\150ing;\n' > " + bad, bad),
+        ('HEADER', r"""printf '#include "bad.h"\n' > a""" + ext + r""" && printf 'int \124\110;\n' > bad.h""", 'a' + ext),
+        ('UTF8', r"printf '/*\300\257*/ int a;\n' > " + bad, bad),
+        ('PASTE', r"printf '#define CAT(a,b) a##b\nint CAT(t, hing);\n' > " + bad, bad),
+        ('RESPONSE', r"printf '%s' '-D' > args && printf '\164\150=1\n' >> args", '@args ' + ok),
+        ('MESSAGE', "printf '" + assertion_name + r"""(0, "\\x74\\x68");\n' > message""" + ext, 'message' + ext),
     ]
+    if cpp:
+        cases.insert(0, ('TEMPLATE', r"printf 'template<class T> T \164\150ing(T x){return x;}\n' > bad.cc",
+                         'bad.cc'))
     for label, setup, args in cases:
         log = label.lower() + '.log'
         assertion = label == 'MESSAGE'
         check = 'test -f rejected.s' if assertion else 'test ! -e rejected.s'
-        cmd = (setup + ' && { ./cc1 -quiet ' + args + ' -o rejected.s > ' + log +
+        cmd = (setup + ' && { ./' + tool + ' -quiet ' + args + ' -o rejected.s > ' + log +
                ' 2>&1; test $? -eq 1 && ' + check + '; }')
         steps.append([label, cmd, log + (' rejected.s' if assertion else '')])
     return steps
@@ -449,8 +580,9 @@ def probes():
 def audited_binary(link):
     file = link + '/guest/link-audit.json'
     result = load(file)
-    binary = link + '/guest/artifacts/cc1'
-    cc1, = [v for v in result['artifacts'] if v['name'] == 'cc1']
+    tool = frontend(load(link + '/inputs/projections.json'))
+    binary = link + '/guest/artifacts/' + tool
+    cc1, = [v for v in result['artifacts'] if v['name'] == tool]
     if (not result['link_passed'] or not cc1['passed'] or digest(binary) != cc1['sha256']
             or result['session_sha256'] != digest(link + '/guest/acceptance.json')
             or result['commands_sha256'] != digest(link + '/guest/commands.log')):
@@ -463,7 +595,8 @@ def probe_image(base, run, link):
     os.mkdir(run)
     os.mkdir(run + '/inputs')
     shutil.copyfile(binary, run + '/inputs/native')
-    source = dict(accepted=False, binary=digest(binary), link_audit_sha256=audit,
+    source = dict(accepted=False, frontend=frontend(load(link + '/inputs/projections.json')),
+                  binary=digest(binary), link_audit_sha256=audit,
                   projections=[dict(file='native', sha256=digest(binary))],
                   frontends=load(link + '/inputs/projections.json')['frontends'])
     save(run + '/inputs/projections.json', source)
@@ -478,6 +611,17 @@ def names_assembly(data):
             and '\t.globl\tÞing' in lines and 'Þing:' in lines and '\tmovl\t$1, %eax' in lines)
 
 
+def assertion_diagnostic(tool):
+    # C quotes þe message. C++ prints þe decoded literal directly.
+    if tool == 'cc1plus':
+        return ('message.cc:1:15: error: static assertion failed: þ\n'
+                '    1 | static_assert(0, "\\x74\\x68");\n'
+                '      |               ^\n').encode()
+    return ('message.c:1:1: error: static assertion failed: "þ"\n'
+            '    1 | _Static_assert(0, "\\x74\\x68");\n'
+            '      | ^~~~~~~~~~~~~~\n').encode()
+
+
 def audit_probe(base, run, link):
     from toolchain_compiler_probes import GATE
     source, files = session(base, run)
@@ -485,6 +629,8 @@ def audit_probe(base, run, link):
     if (source['link_audit_sha256'] != audit or source['binary'] != digest(binary)
             or digest(run + '/inputs/native') != digest(binary)):
         raise ValueError('Changed probe generation')
+    tool = frontend(source)
+    symbol = '_Z1fþ' if tool == 'cc1plus' else 'þe'
     checks = {}
     for name, data in files.items():
         if name in ('app', 'ok.o'):
@@ -492,35 +638,36 @@ def audit_probe(base, run, link):
         data.decode()
         checks[name] = normalize(data) == data
         if name == 'message.log':
-            checks[name] &= b'error:' in data and '"þ"'.encode() in data
+            checks[name] &= data == assertion_diagnostic(tool)
         elif name == 'rejected.s':
-            checks[name] &= data == b'\t.file\t"message.c"\n'
+            checks[name] &= data == (b'\t.file\t"message.cc"\n' if tool == 'cc1plus' else b'\t.file\t"message.c"\n')
         elif name == 'ok.s':
-            checks[name] &= all(k in data for k in ['þe:'.encode(), b'main:'])
+            checks[name] &= all(k in data for k in [(symbol + ':').encode(), b'main:'])
         elif name == 'names.s':
             checks[name] &= names_assembly(data)
-        elif name == 'ok.c':
-            checks[name] &= data == 'int þe(int x){return x+2;} int main(void){return þe(40)!=42;}\n'.encode()
+        elif name in ('ok.c', 'ok.cc'):
+            checks[name] &= data == (program(tool) + '\n').encode()
         elif name not in ('build.log', 'status.log'):
             checks[name] &= data == GATE
-    artifacts = [elf_record(name, files[name], kind, ['main', 'þe'], [])
+    artifacts = [elf_record(name, files[name], kind, ['main', symbol], [])
                  for name, kind in [('ok.o', 1), ('app', 2)]]
     passed = all(checks.values()) and all(v['passed'] for v in artifacts)
     save(run + '/guest/probe-audit.json', dict(accepted=False, execution_passed=passed, checks=checks,
          artifacts=artifacts, binary=source['binary'], link_audit_sha256=audit,
          commands_sha256=digest(run + '/guest/commands.log'), session_sha256=digest(run + '/guest/acceptance.json')))
-    print('CC1_EXECUTION_PASSED=' + str(passed))
+    print(tool.upper() + '_EXECUTION_PASSED=' + str(passed))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['image', 'replay', 'audit', 'probe', 'verify'])
+    parser.add_argument('--frontend', choices=['cc1', 'cc1plus'], default='cc1')
     parser.add_argument('base')
     parser.add_argument('run')
     parser.add_argument('evidence', nargs='?')
     args = parser.parse_args()
     if args.action == 'image':
-        prepare(args.base, args.run)
+        prepare(args.base, args.run, args.frontend)
     else:
         if not args.evidence:
             parser.error('Specify map directory or audited link directory')
