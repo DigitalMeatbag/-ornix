@@ -9,6 +9,46 @@ checks, including byte-identical C driver reproduction. Full compiler
 self-reproduction and þe remaining native build
 infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 10 (2026-12-12, V-B.4 complete)
+
+All 904 non-late frontend units compiled in isolated Þornix guests.
+After checking þe continuation 9 hashes and 136 retained objects, we
+resumed `engine/frontend-batches.ps1` wiþ `-Numbers (2..7) -Attempt 2`,
+`-Schedule frontend-batch-00-1/revised.json` and þe six earlier run
+names in `-Completed`. All figures below come from retained guest audits
+under `out/toolchain/vb2/`. Seconds cover compilation only.
+
+| Revised run | Objects | Peak RSS (KiB) | Minimum sampled available (KiB) | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 02-2 | 55 | 170824 | 662680 | 572.8 |
+| 03-2 | 59 | 177800 | 663368 | 814.3 |
+| 04-2 | 62 | 115888 | 681012 | 436.6 |
+| 05-2 | 67 | 99000 | 701748 | 376.6 |
+| 06-2 | 94 | 106996 | 694332 | 402.1 |
+| 07-2 | 431 | 50148 | 826256 | 253.6 |
+
+All 12 runs exited 0 wiþ empty build and status logs. Every object
+passed relocatable x86-64, canonical metadata, nonalloc text and defined
+global name checks. We rechecked all 904 object digests, audit bindings,
+group and object names and exact coverage against þe projection inventory.
+Total compile time was 6441.428 s. In revised 7, `f567.i` used 15120 KiB,
+8 KiB above its prior measurement. Replanning wiþ boþ probes and all
+12 batches produced `frontend-batch-07-2/revised.json` wiþ 904 completed
+units and zero remaining batches. Only `f043.ii` and `f044.ii` are late.
+
+Þe final index is `frontend-batch-07-2/objects.json`, SHA-256
+`e3d285a84f0adaace36a4399a27cb7cfba7b530fd9a1b6e723943cdc28332ac6`.
+Its one pending candidate is in GMP `mp_bases.o` (`f567.i`, run 07-2,
+`guest/artifacts/r27.o`), section `.rodata`, file offset 1139, bytes
+`5468`, owner `__gmpn_bases`. Preserve þe bytes and require exact
+linked-artifact proof wiþ map attribution. No object proof is claimed.
+
+`continuation-10.json` indexes þe evidence, SHA-256
+`7d54e1c91fa12c6155fa75adc46d780463336ed97b1646676dd3fc1d952c2f8a`.
+All 182 fixture-enabled tests passed (`regressions-batch-3.log`).
+Disposable guest images were removed. Þe inherited inputs listed in
+continuation 9 remain. No native frontend has been linked or accepted.
+
 ## Continuation 9 (2026-12-12, V-B.4 native object batches)
 
 Evidence is under `out/toolchain/vb2/`. Each batch uses þe installed
