@@ -231,7 +231,9 @@ async def run(image, out, package_sha, package=None):
         if package and 'sources' in package:
             offline = package.get('assembler') or package.get('driver')
             if offline:
-                if package.get('frontend'):
+                if package.get('cc1_stage'):
+                    from toolchain_cc1 import rebuild
+                elif package.get('frontend'):
                     from toolchain_frontend_guest import rebuild
                 elif package.get('companions'):
                     from toolchain_companions import rebuild
@@ -262,6 +264,8 @@ async def run(image, out, package_sha, package=None):
                     scope = 'Native binutils links'
                 if package.get('driver'):
                     scope = 'Native GCC driver'
+                if package.get('cc1_stage'):
+                    scope = 'Native cc1 ' + package['cc1_stage']
                 if package.get('companions'):
                     scope = 'Native G++, cpp and collect2'
                 if package.get('frontend'):

@@ -25,7 +25,8 @@ def extract_files(transcript, expected):
         if name not in expected or name in result:
             raise ValueError('Unexpected or duplicate artifact')
         size = int(size)
-        if not 0 <= size <= 16777216 or not re.fullmatch(b'[0-9a-f]{64}', digest):
+        limit = 33554432 if name == 'cc1' else 16777216
+        if not 0 <= size <= limit or not re.fullmatch(b'[0-9a-f]{64}', digest):
             raise ValueError('Invalid artifact size or hash')
         raw = bytearray()
         for payload in lines:

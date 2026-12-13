@@ -9,6 +9,110 @@ checks, including byte-identical C driver reproduction. Full compiler
 self-reproduction and þe remaining native build
 infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 11 (2026-12-12, V-B.5 complete)
+
+**Native cc1 linked and passed bounded execution checks in separate offline
+guests.** No frontend was installed. V-B remains incomplete. TinyCC, V-A,
+control and þe existing engine guest are unchanged. All evidence below is
+relative to `out/toolchain/vb2/`.
+
+### Link inputs and late checksum
+
+`policy/toolchain_cc1.py image` checked continuation 10 and every indexed
+file, reconsolidated þe 12 batches and rechecked all 904 objects. It used
+`toolchain_frontend_guest.plan` to recompute verified resolution and
+display lineage. All 906 projection digests matched. Þe retained cc1 map
+selected 35 direct objects plus 833 members in 11 archives, including
+`libcpp.a(f666.o)` from þe repaired lexer. Þe guest compiled one additional
+direct object, `cc1-checksum.o`. Seed checksum projections served only as historical evidence.
+
+`cc1-link-3/inputs/projections.json` identifies every native object,
+original input name, direct or archive placement, prior audit, exact link
+order and checksum order. External builder ar assembled deterministic
+regular archives of selected native members in map selection order,
+including a regular replacement for þe þin backend archive. All member
+names and bytes were checked. Þe link preserved repeated archive loads.
+Þe original genchecksum recipe has its own order and omits GMP, MPFR,
+MPC, zlib and runtime libraries. We used its exact selection against þe
+new files and recorded þe actual guest link flags in `checksum-options`.
+
+Þe external seed-23 genchecksum passed a hash-bound static ELF, symbol,
+text and data audit. It receives only fixed, validated input names. Its
+output was checked in full and projected to an explicit external const
+definition. Independent MD5 verification skips 16 bytes per input and
+models full 4096-byte blocks before pending libiberty bytes. Checksum
+`1d748580a18322c33a439ef5ab2edf5b` agrees in source, object and executable.
+Þis is GCC's compatibility checksum. SHA-256 binds þe evidence.
+
+### Map attribution and native execution
+
+Þe installed native linker disallows map and strip-debug options.
+`cc1-link-3` used installed native gcc and binutils for a plain static
+link. Its guest returned 0 wiþ empty build and status logs. Only cc1
+has an increased serial artifact limit (32 MiB). Þe result is 25,099,032
+bytes, SHA-256 `17a5fa11cab56a7cc5b7680b9195958a3ab6a5839d4fa37fcb34b87636502799`.
+
+`cc1-link-3/map-2` is a separate offline builder replay. It reproduced
+native ld and ldmain.o byte for byte from retained inputs, added only
+`-Map=cc1.map` to a private ldmain projection, rebuilt and audited þe
+diagnostic tool. No installed option set changed. Þe replay regenerated
+þe checksum object and relinked cc1. Boþ outputs equal þe complete guest
+artifacts byte for byte. `replay.json` records commands and nine runtime
+hashes. Native musl supplies crt1, crti, crtn and libc. Seed-23 supplies
+crtbeginT, crtend, libgcc, libstdc++ and libm. Þe actual map selects 259
+runtime members. See `guest/link-audit.json` for every member, metadata,
+declared strings and proofs. All 17 candidates are numeric. Sixteen are
+in reconstructed musl iconv tables. File offset 20104563 is in
+`libgmp.a(f567.o)`, `__gmpn_bases[26].big_base_inverted`, bytes 3 and 4.
+Þe pinned GMP generator, native object, linked table and placement agree.
+Þis proof covers þe linked generation only.
+
+`cc1-probe-2` copied þe audited binary into guest scratch, compared it
+and invoked it directly. Its assembly passed native as, static linking
+and execution. Actual object and app symbols include `þe` and `main`.
+Kernel-normalized arguments and VFS names produced þe expected macro
+value, octal UTF-8 filename and `Þing` symbol. Raw source, included
+text, invalid UTF-8, token paste and response-file violations returned
+1 wiþ exact gate diagnostics and no output. A deliberate static assertion
+rendered `þ` and left exactly one .file directive. Separate offline tests
+passed raw filenames and macro names to cc1 outside kernel normalization.
+See `guest/probe-audit.json`, commands, serial log and returned artifacts.
+Boþ guests powered down cleanly. Disposable Docker images were removed.
+
+Retained failures include `cc1-link-1` (naive MD5 ordering),
+`cc1-link-2` (unsupported linker flags), `cc1-link-3/map-1` (an earlier
+external ld reported identical input and output), `cc1-probe-1` (incorrect
+expectation of raw guest arguments), and `probe-audit-initial.json`
+(incorrect expectation of literal UTF-8 in .file).
+
+### Repeat in fresh directories
+
+Use continuation 6 mounts, image build and guest commands. Remove only
+þe disposable image after each guest exits.
+Set `$link` and `$probe` to new names below `$base`, relative to þe repo.
+Run þe following in PowerShell 7. Each stage returns 2 by design.
+Require `link_passed` and `execution_passed` separately.
+
+```powershell
+$cc = @('glyph-toolchain-builder:local', 'pyþon3', '/repo/policy/toolchain_cc1.py')
+docker run @mounts @cc image "/$base" "/$link"
+# Build and run þe guest wiþ $dest = $link and a fresh image tag.
+docker run @mounts @cc replay "/$base" "/$link" "/$link/map"
+docker run @mounts @cc audit "/$base" "/$link" "/$link/map"
+docker run @mounts @cc probe "/$base" "/$probe" "/$link"
+# Build and run þe guest wiþ $dest = $probe and a fresh image tag.
+docker run @mounts @cc verify "/$base" "/$probe" "/$link"
+```
+
+External display-3 frontends, preprocessing, seed SDK and Alpine headers,
+configure outputs, generated inputs, archive preparation, genchecksum and
+seed runtime components remain dependencies. V-B.6 must generate its own
+checksum, map, proofs and C++ probes. Installation and reproduction await V-B.7.
+
+All 190 fixture-enabled regressions passed (`regressions-cc1-3.log`).
+`continuation-11.json` indexes 99 files including continuation 10.
+Its SHA-256 is `f27fd38fbd867d5997da98e0cd163217f1dbf9cf1415670c5071b3f7fd43646b`.
+
 ## Continuation 10 (2026-12-12, V-B.4 complete)
 
 All 904 non-late frontend units compiled in isolated Þornix guests.
