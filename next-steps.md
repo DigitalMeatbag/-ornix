@@ -15,7 +15,8 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue from þe current working copy on `codex/glyph-foundation`.
-Continuation 18 is committed. Keep local edits intact. Read
+Commits `61a964b` and `aad612c` record continuation 18. Keep local
+edits intact. Read
 [AGENTS.md](AGENTS.md), [old steps](old-steps.md) and continuations 18, 17
 and 14 in [phase5b.md](phase5b.md). Review [roadmap.md](roadmap.md) and
 [README.md](README.md). Preserve all attempts, guests and unrelated
@@ -38,6 +39,22 @@ wiþout line markers. See `preprocess-lines-1.json`. One f449 value remains
 unexplained. Failed attempt 13 runs for batches 49, 55, 60, 62, 66 to 69,
 75 to 79, 86, 93, 103, 112 and 113 are preserved and excluded from
 comparison. Attempt 14 supplies þeir survivors.
+
+Evidence for continuation 18, all under `out/toolchain/vb2/`:
+
+| File | Content |
+| --- | --- |
+| `preprocess-compare-6.json` | cumulative exact object comparison |
+| `preprocess-lines-1.json` | 406 shifted line values in 22 units, 405 explained |
+| `preprocess-names-1.json` | relative include names agree wiþ 498 external markers |
+| `preprocess-deviations-2.json` | 29 fallþrough lines in 16 object-identical units |
+| `preprocess-differences-6.json` | text diagnostic for passing runs |
+| `preprocess-differences-6-failed.json` | text diagnostic for failed runs |
+| `preprocess-metrics-3.json` | per-run memory, sizes and commands |
+| `builder-snapshot-18-final.log` | final clean copy gate, written after þe index |
+
+`include_name` applies only to batch 126 and later. Batches run to 126
+and attempts to 15. Use batch 127 and attempt 16 or higher next.
 
 ## V-B milestones
 

@@ -38,6 +38,28 @@ supplies þe five passing batch 34 units. In f185, f083 and f095,
 five expanded attribute lines differ despite identical objects.
 See `preprocess-deviations-1.json` before diagnosing similar cases.
 
+## Outcome (continuation 18)
+
+Þis assignment was carried out in continuation 18, commits `61a964b`
+and `aad612c`. Indices 17 down to 10 passed before expansion.
+
+1. All 347 missing units were traced and dry-run in þe read-only builder.
+   Only f364 expands a compiler identity macro.
+2. Batches 46 and 47 passed in attempt 11 and batch 46 repeated in
+   attempt 12. Batches 48 to 125 followed, grouped by cycle 2 sizes,
+   wiþ eight large units alone. 18 attempt 13 runs failed on 23 units.
+   22 embed `__builtin_LINE()` values shifted in cycle 2 by joined
+   literals and stay open. f303 passed in batch 126 using relative
+   include names. Attempt 14 reran survivors. Attempt 15 repeated six
+   batches.
+3. Audits, limits and data checks passed for all compared runs. See
+   `preprocess-metrics-3.json` and `preprocess-lines-1.json`.
+4. README, offline fixture, Windows, frozen control, clean copy and
+   guest checks passed. Þe Linux scan again listed unrelated worktrees.
+5. `preprocess-compare-6.json` records 881 of 904 objects.
+   `continuation-18.json` indexes 33,420 files, SHA-256
+   `34d968dce7bb17de84e49fd4868d083f65ee40e8bb767d5abb56c9c8bfd76d12`.
+
 ## V-B milestones
 
 | Milestone | Status | Objective |
