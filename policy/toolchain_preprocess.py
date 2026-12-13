@@ -29,13 +29,43 @@ BATCHES = [[704, 348, 666], list(range(658, 666)), list(range(667, 673)),
            *(list(range(i, min(i + 28, 649))) for i in range(486, 649, 28)),
            list(range(649, 658)), list(range(894, 906)),
            *(list(range(i, min(i + 25, 894))) for i in range(748, 894, 25)),
-           [121, 347, 211, 191, 467, 280]]
+           [121, 347, 211, 191, 467, 280],
+           [462, 193, 142, 112], [122, 338, 135, 250, 187],
+           [220, 308, 463],
+           [314, 65, 153, 309, 353, 123, 206, 124],
+           [302, 1, 7, 137, 363, 304, 299],
+           [155, 116, 358, 382, 450, 318, 375, 468, 376, 359],
+           [30, 14, 25, 184, 29, 22, 37, 36, 24],
+           # Keep f364 open. Its native compiler identification differs from cycle 2.
+           [20, 21, 104, 105, 295],
+           [214, 297, 217, 215, 298],
+           [185, 278, 19, 192, 46, 63, 127],
+           [253, 424, 332, 255, 279, 201, 334],
+           [126, 186, 329, 188, 48, 312, 301],
+           [316, 150, 49, 325, 352, 456],
+           [52, 254, 350, 115, 128, 120],
+           [349, 26, 144, 469, 117, 342, 259],
+           [17, 204, 34, 31, 221],
+           [145, 330, 27, 149, 10],
+           [241, 371, 47, 292, 311],
+           [83, 95, 96, 80, 84]]
+
+SDK = 'stage/usr/include/c++/9.5.0'
+SDK_SUFFIXES = ('', '/x86_64-pc-linux-musl', '/backward')
+VERSION_STRINGS = {'-DBASEVER': '"9.5.0"', '-DDATESTAMP': '""', '-DREVISION': '""',
+                   '-DDEVPHASE': '""', '-DPKGVERSION': '"(GCC) "',
+                   '-DBUGURL': '"<https://gcc.gnu.org/bugs/>"'}
 
 
 def macro_option(arg, response=False):
     # Match staged identifiers. Quoted values require a response file.
     option = normalize(arg.encode()).decode()
-    if response and re.fullmatch(r'-D[^\W\d]\w*="[\w./ ]*"', option):
+    name, _, value = option.partition('=')
+    if response and name in VERSION_STRINGS:
+        if value != VERSION_STRINGS[name]:
+            raise ValueError('Changed version option ' + name)
+        return option
+    if response and re.fullmatch(r'-D[^\W\d]\w*="[\w./ +-]*"', option):
         return option
     if not re.fullmatch(r'-[DU][^\W\d]\w*(?:=\w+)?', option):
         raise ValueError('Unsupported macro option ' + arg)
@@ -44,9 +74,23 @@ def macro_option(arg, response=False):
 
 def response_bytes(options):
     # Preserve literal double quotes and spaces as part of one argument.
-    if any(not re.fullmatch(r'[\w./=+" $-]+', arg) for arg in options):
-        raise ValueError('Unsafe response argument')
-    return ''.join("'" + arg.replace('$d/', '/src/repro/') + "'\n" for arg in options).encode()
+    lines = []
+    for arg in options:
+        if arg[:2] in ('-D', '-U'):
+            arg = macro_option(arg, True)
+        elif arg in ['$s' + suffix for suffix in SDK_SUFFIXES]:
+            arg = '/src/repro/' + SDK + arg[2:]
+        elif re.fullmatch(r'(-I)?\$d/[\w./+-]+', arg):
+            arg = arg.replace('$d/', '/src/repro/')
+            folder = arg.removeprefix('-I')
+            if lexical(folder) != folder:
+                raise ValueError('Invalid include directory')
+        elif arg not in ('-O2', '-g0', '-std=gnu99', '-std=gnu++98', '-fno-PIE',
+                         '-fno-exceptions', '-fno-rtti', '-fno-jump-tables',
+                         '-fasynchronous-unwind-tables', '-nostdinc', '-iquote', '-isystem'):
+            raise ValueError('Unsafe response argument')
+        lines.append("'" + arg + "'\n")
+    return ''.join(lines).encode()
 
 
 def gcdext_comments(data):
@@ -155,7 +199,7 @@ def plan(base, number):
                 staged = ('#line 1 "' + file + '"\n').encode() + raw
             stage(dest, normalize(staged), dict(kind=info['kind'], original=file, original_sha256=sha(raw)))
             deps.append(dest)
-        response = view['group'] in ('mpfr', 'zlib')
+        response = view['group'] in ('mpfr', 'zlib') or (cpp and number >= 29)
         remaining = iter(dropped)
         for arg in remaining:
             if arg[:2] in ('-D', '-U'):
@@ -170,7 +214,7 @@ def plan(base, number):
             elif arg[:2] != '-W' and arg != '-pedantic':
                 raise ValueError(arg)
         if cpp:
-            for suffix in ('', '/x86_64-pc-linux-musl', '/backward'):
+            for suffix in SDK_SUFFIXES:
                 options += ['-isystem', '$s' + suffix]
         unwind = 'usr/lib/gcc/x86_64-alpine-linux-musl/15.2.0/include'
         if unwind + '/unwind.h' in deps:
@@ -194,7 +238,7 @@ def steps(source):
         options = ' '.join(item['options'])
         if any(p['file'] == stem + '.rsp' for p in source.get('projections', [])):
             options = '@$d/' + stem + '.rsp'
-        cmd = ('d=/src/repro && s=$d/stage/usr/include/c++/9.5.0 && ' + prefix +
+        cmd = ('d=/src/repro && s=$d/' + SDK + ' && ' + prefix +
                'p /usr/bin/gcc ' + options + ' -E -MD -MF ' + stem +
                '.d $d/' + item['source'] + ' -o ' + key)
         if len(cmd.encode()) > 840 or normalize(cmd.encode()) != cmd.encode():

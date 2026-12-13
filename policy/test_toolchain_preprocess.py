@@ -5,9 +5,35 @@ import unittest
 
 from toolchain_preprocess import (BATCHES, bases_proof, checked, dependencies, gcdext_comments,
                                   macro_option, plan, response_bytes, sha, steps)
+from toolchain_preprocess_differences import differences
 
 
 class Preprocessing(unittest.TestCase):
+    def test_intermediate_diagnostic(self):
+        native = b'# 1 "/src/repro/unit.cc"\nconst char *v = "9.5.0" "";\n'
+        external = b'# 1 "unit.cc"\nconst char *v = "9.5.0";\n'
+        self.assertEqual(differences(native, external, True),
+                         dict(raw=False, trimmed=False, adapted=True))
+        dead = b'if (0) log("unit.cc");\n'
+        result = differences(native + dead.replace(b'unit', b'/src/repro/unit'), external + dead, True)
+        self.assertFalse(result['adapted'])
+        self.assertEqual(result['first_difference'], 2)
+        self.assertEqual(differences(native, external + dead, True)['first_difference'], 2)
+
+    def test_sdk_response(self):
+        sdk = '/src/repro/stage/usr/include/c++/9.5.0'
+        version = ['-DBASEVER="9.5.0"', '-DDATESTAMP=""', '-DREVISION=""',
+                   '-DDEVPHASE=""', '-DPKGVERSION="(GCC) "', '-DBUGURL="<https://gcc.gnu.org/bugs/>"']
+        options = ['$s', '$s/x86_64-pc-linux-musl', '$s/backward'] + version
+        self.assertEqual(shlex.split(response_bytes(options).decode()),
+                         [sdk, sdk + '/x86_64-pc-linux-musl', sdk + '/backward'] + version)
+        for bad in ('$s/unknown', '$sdk', '$s/../x', '$d/../x', '-I$d/a/$s', '$x',
+                    '-DX="$s"', '-DX="(GCC) "', '-DPKGVERSION="(GCC)"',
+                    '-DBUGURL="<https://example.org/>"', '-DX="a" -Uy', '-DX="a;z"',
+                    '-fplugin=/tmp/a', '-I/host', '-include', '@nested',
+                    '-DBASEVER="9.5.1"', '-DPKGVERSION="GCC"', '-DREVISION=0', '-DDEVPHASE'):
+            self.assertRaises(ValueError, response_bytes, [bad])
+
     def test_changed_bases(self):
         self.assertRaises(ValueError, bases_proof, '', b'changed')
 
@@ -66,6 +92,17 @@ class Preprocessing(unittest.TestCase):
             self.assertFalse({'f043.ii', 'f044.ii'}.intersection(selected))
             self.assertEqual(len(steps(source)), 1 + 2 * len(selected))
             for key, unit in selected.items():
+                if number >= 27:
+                    self.assertEqual(unit['language'], 'c++')
+                    self.assertEqual(files[unit['source']][:9], b'#line 1 "')
+                    for dep in unit['dependencies']:
+                        if dep.split('/')[0] in ('host', 'input', 'build'):
+                            self.assertEqual(files[dep][:9], b'#line 1 "')
+                if number >= 29:
+                    rsp = files[key.split('.')[0] + '.rsp']
+                    self.assertEqual(shlex.split(rsp.decode()),
+                                     [v.replace('$s', '/src/repro/stage/usr/include/c++/9.5.0')
+                                      .replace('$d/', '/src/repro/') for v in unit['options']])
                 if key == 'f649.i':
                     folder = next(d.rsplit('/', 1)[0] for d in unit['dependencies']
                                   if d[-9:] == '/unwind.h')

@@ -64,7 +64,7 @@ reproduced all 904 objects, two fresh checksum objects and boþ frontends
 byte for byte. Separate link and execution audits passed. Guests also
 rebuilt frontend archives, generated checksums and reproduced 32 selected
 runtime objects. Native preprocessing and compilation from staged sources
-and headers now reproduce 441 of 904 objects. External dependency lists,
+and headers now reproduce 557 of 904 objects. External dependency lists,
 configuration, generators, SDK headers and full support libraries remain
 inherited. See [V-B report](phase5b.md) for evidence and commands and
 [next steps](next-steps.md) for þe current assignment. Generated

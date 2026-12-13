@@ -14,14 +14,12 @@ to þe evidence needed to resume it.
 
 ## Starting point
 
-Read [AGENTS.md](AGENTS.md) and continuations 16, 15 and 14 in
-[phase5b.md](phase5b.md). Work from þe current copy. Preserve existing
-guests, retained attempts, local evidence and unrelated worktrees.
-
-Under `out/toolchain/vb2/`, verify `continuation-16.json` against SHA-256
-`c0475264b27edbd026ac2e491ef1e6ebf44a426eb4903447e7a66cc4c8b2337c` and
-recheck its 5,541 files before proceeding. Follow previous indices.
-Generated evidence remains local and is required for resumption.
+Read [AGENTS.md](AGENTS.md) and continuations 17, 16 and 14 in
+[phase5b.md](phase5b.md). Preserve all attempts, guests and unrelated
+worktrees. In `out/toolchain/vb2/`, recheck `continuation-17.json` against
+SHA-256 `6be4526cdc5d763d19d6cd6afff9ff416200c1c2b5e6a2b02191de309986ea56`
+and rehash all 5,429 files. Follow indices 16 down to 10. Generated
+evidence remains local. Use [old steps](old-steps.md) for context.
 
 ## V-B milestones
 
@@ -38,48 +36,52 @@ Generated evidence remains local and is required for resumption.
 
 ## Next assignment
 
-1. Use `preprocess-compare-4.json` as þe starting set. All 417 C and 24
-   C++ objects match cycle 2. Select only missing keys from `cycle-2.json`.
-   Trace each via `external-inputs-1.json`, `frontend-inputs-1/resolution.json`
-   and `frontend-sources-2/projections.json`. Keep f043.ii and f044.ii
-   late-bound. Never use d036.ii or seed checksum sources for frontend links.
-2. Append batch 27 to `policy/toolchain_preprocess.py` for f462, f193,
-   f142 and f112 (vec, host-linux, file-prefix-map and dbgcnt). Try f122,
-   f338, f135, f250 and f187 next. All use f199's flag set. Verify order,
-   C++ language, generated overlays, original #line names in headers,
-   absolute includes, staged hashes, macro spellings and actual .d files.
-   Preserve batches 0 to 26. Expand as resources permit.
-3. For f220, f308 and f463, handle quoted defines via checked response
-   files. First implement and test C++ SDK expansion for $s and suffixes
-   and exact handling of version strings. Reject untrusted syntax.
-   Inspect actual intermediates, including filenames in optimized-away
-   code. Keep exact object comparisons mandatory.
-4. Use fresh mount-free offline guests wiþ `native-pair-2`. Keep seed
-   and work volumes read-only in builders. Check serial commands below
-   1,024 bytes, artifact limits, memory, isolation, empty build and status
-   logs, ELF, symbols, data proofs and byte equality. Repeat a new batch.
-   Preserve failed attempts and inspect each `guest/source-audit.json`.
-   Incomplete diagnostics return 2. Compare against prior serial bytes.
+1. Subtract `preprocess-compare-5.json` products from `cycle-2.json`
+   objects. Trace only missing units via `external-inputs-1.json`,
+   `frontend-inputs-1/resolution.json` and
+   `frontend-sources-2/projections.json`. Preserve batches 0 to 45.
+   Keep f364 open. Its native compiler identity differs from cycle 2.
+   Inspect f185, f083 and f095 in `preprocess-deviations-1.json` for
+   attribute differences. Do not fake identity or feature support.
+   Keep f043.ii and f044.ii late-bound. Never use d036.ii or seed
+   checksum sources for frontend links.
+2. Append batch 46 for f461, f156, f466, f160 and f054. Follow wiþ
+   f263, f180, f205, f061 and f075. Continue in small groups using
+   measured sizes and peak RSS. Repeat a new batch independently.
+   Check overlay precedence, C++ SDK order, #line names, quoted
+   defines, staged hashes, actual .d files and absolute includes.
+3. Inspect `guest/source-audit.json`, serial commands below 1,024 bytes,
+   memory, transfer limits, isolation, empty build and status logs and
+   actual ELF, symbols, data proofs and object equality. Diagnose
+   expanded filenames even in optimized-away code. Preserve failures.
+   For large generated units, check cycle measurements individually.
+   f208.ii alone was 9,381,466 bytes externally. Budget for hex
+   transport and installed runtime files. Do not raise limits.
+4. Run fixture and README checks per continuation 17. Verify Windows
+   source policy and frozen control against f4ebf23. Index and rehash
+   all new evidence. Update coverage and rotate on request.
+
+Use PowerShell 7 and unused attempt, report and log numbers. Discover
+directories via manifests. Keep Phase IV and work volumes read-only
+in offline builders. Only use fresh offline mount-free guests.
+Individual diagnostics return 2 for incomplete acceptance.
 
 ```powershell
-./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 9 -Preprocess -Numbers 27
-./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 10 -Preprocess -Numbers 27
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 11 -Preprocess -Numbers 46,47
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 12 -Preprocess -Numbers 46
 $b = 'out/toolchain/vb2'
-$prior = Get-Content "$b/preprocess-compare-4.json" -Raw | ConvertFrom-Json -AsHashTable
-$runs = @($prior.sessions.Keys | Where-Object { $_ -like 'preprocess-*' }) + 'preprocess-27-9','preprocess-27-10'
-py -X utf8 policy/toolchain_preprocess_compare.py $b "$b/preprocess-compare-5.json" @runs
+$prior = Get-Content "$b/preprocess-compare-5.json" -Raw | ConvertFrom-Json -AsHashTable
+$fresh = 'preprocess-46-11','preprocess-47-11','preprocess-46-12'
+$runs = @($prior.sessions.Keys | Where-Object { $_ -like 'preprocess-*' }) + $fresh
+py -X utf8 policy/toolchain_preprocess_differences.py $b "$b/preprocess-differences-6.json" @fresh
+py -X utf8 policy/toolchain_preprocess_compare.py $b "$b/preprocess-compare-6.json" @runs
 ```
-
-Choose unused numbers. Run fixture-enabled `policy/verify.py` offline
-as in continuation 16, Windows `py -X utf8 policy/check.py` and frozen
-control checks against f4ebf23. Index and reverify evidence. Record
-findings, update coverage and rotate þis handover on request.
 
 ## Limits
 
-463 C++ units remain. Native preprocessing uses external -MD lists,
-normalized sources, generated inputs and inherited SDK and Alpine headers.
-Configuration, generators, archive selections, full target libraries,
-build orchestration and independent source reproduction remain open.
-Keep diagnostic tools separate. Preserve TinyCC permanently. Keep V-B
-incomplete, V-C and Phase VI pending. See [old steps](old-steps.md).
+347 C++ units remain. Native preprocessing still uses external -MD
+lists, normalized sources, generated inputs and inherited SDK and Alpine
+headers. Configuration, generators, archive selections, full target
+libraries, orchestration and independent reproduction remain open.
+Keep diagnostics separate. Retain TinyCC permanently. V-B remains
+incomplete. V-C and Phase VI remain pending.
