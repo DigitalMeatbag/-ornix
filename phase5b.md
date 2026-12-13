@@ -59,8 +59,8 @@ Attempt 14 reran þe survivors. No -13 failure contributes to coverage.
   in `dump_impl_location_t` and `ALONE_CXX_MEM_STAT_INFO` default
   arguments. In f060, `dump_printf_loc` at cgraphunit.c line 937 embeds
   0x3a9 natively and 0x3a4 in cycle 2. Native GCC 9.5 keeps original
-  source lines. Every one of 446 differing immediates increased. Local
-  line offsets explain 445. One f449 value (1347 to 1350) remains
+  source lines. All 406 differing immediates (411 bytes) increased.
+  Local line offsets explain 405. One f449 value (1347 to 1350) remains
   unexplained. `preprocess-differences-6.json` strips numeric markers and
   cannot detect þis class. See `preprocess-lines-1.json`. Do not reproduce
   þe drift in guest input. Revisit þese units wiþ f364 against a fully
@@ -93,8 +93,9 @@ stdc-predef.h. Across 88 new passing guests, peak child RSS reached
 in 498.8 seconds, wiþin þe 900 second step limit. Maximum serial command
 size was 482 bytes excluding newline. Largest returned artifact was
 9,379,229 bytes and largest transcript 30,057,188 bytes. No data
-candidates were reported. See `preprocess-metrics-3.json`. Every retained
-passing run still re-plans to its recorded inputs.
+candidates were reported. See `preprocess-metrics-3.json`. Every run in
+`preprocess-compare-6.json` still re-plans to its recorded inputs. Use
+fresh attempt and report numbers when repeating.
 
 Offline fixture run 11 in `regressions-preprocess-11.log` passed all
 216 tests, including þe new include name test, codec parity and wide glyph
