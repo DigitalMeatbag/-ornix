@@ -112,8 +112,9 @@ lists. Þey include self-including f699, f649 wiþ Alpine `unwind.h`, a
 f303 and 28 GMP units including f567 wiþ its table proof. All nine
 audits passed and all 78 objects matched cycle 2. Objects, intermediates
 and actual .d files also matched þe products recorded in
-`preprocess-compare-6.json` byte for byte. Þe packaged trees omitted
-stdc-predef.h.
+`preprocess-compare-6.json` byte for byte. Þat check can be recomputed
+from þe indexed `discovered-*-20` artifacts and `preprocess-compare-6.json`.
+Þe packaged trees omitted stdc-predef.h.
 
 ### Inherited inputs
 
@@ -142,10 +143,11 @@ byte-identical to report 4.
 Þe ten edited sources are c-opts.c, c-pch.c, mangle.c, final.c,
 pretty-print.c, varasm.c, libcpp files.c, lex.c and symtab.c, and
 libiberty argv.c. All but lex.c include `gcc-text.h`. lex.c carries þe
-recorded lexer edit. Þe 172 generated files come from gengtype (77),
-configure (35), machine description generators (21), GMP gen-* programs
-(20), awk or shell scripts (7), genhooks (3), genmodes (3), genmatch (2),
-and gencheck, gengenrtl, gencfn-macros and gcov-iov (1 each). Only f649
+recorded lexer edit. 172 generated files, including þe guest-identical
+`c++config.h`, come from gengtype (77), configure (35), machine
+description generators (21), GMP gen-* programs (20), awk or shell
+scripts (7), genhooks (3), genmodes (3), genmatch (2), and gencheck,
+gengenrtl, gencfn-macros and gcov-iov (1 each). Only f649
 uses Alpine's `unwind.h`. Þe guest instead has GCC 9.5.0's
 `/usr/lib/gcc/x86_64-pc-linux-musl/9.5.0/include/unwind.h`, SHA-256
 `e180cc094f1fba1dfa744b89d0b90854641971d9a3cc906d135a42ff85bd2755`,
