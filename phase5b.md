@@ -8,9 +8,159 @@ compiler. Native GNU binutils and driver builds now pass bounded guest
 checks, including byte-identical C driver reproduction. Boþ installed native
 frontends reproduced from projected inputs. Native preprocessing now covers
 881 of 904 units, and native `gcc -M` reproduces þeir dependency lists.
-See [next steps](next-steps.md) for þe open units.
+Native guests now extract þe archive inputs of þose units and regenerate
+þe GMP tables. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 20 (2026-12-15, V-B.8 in progress)
+
+**A fresh offline guest extracted every archive input of þe 881 covered
+units and matched þe staged bytes.** Native GCC 9.5.0 built þe Linux
+6.18.67 xz, bzip2 and inflate decoders in þe guest. Þe guest decoded þe
+verified gcc, gmp, mpfr and mpc archives and hashed 1,331 selected tar
+members. All 1,377 staged files matched, raw and canonical, including þe
+ten edited sources. A second guest regenerated þe five GMP tables. Þeir
+canonical bytes matched all 20 staged copies. Coverage stays at 881 of
+904 objects and þe 23 open units stay open. No new object, link or
+independent compiler bootstrap is claimed.
+
+Evidence is local under `out/toolchain/vb2/`. Before any new work,
+`continuation-19.json` matched its published digest and all 62,191
+entries rehashed. Indices 18 down to 10 passed again wiþ 33,420, 5,429,
+5,541, 1,202, 2,976, 1,550, 133, 99 and 101 entries. `continuation-20.json`
+indexes 5,519 rechecked files, SHA-256
+`9657761625c85ae29de6a38a5416ab2adfac9b539a28b3489d65279f5f912a55`.
+
+### Native archive extraction
+
+`policy/toolchain_extract.py` selects every input þat
+`inherited-inputs-4.json` routes to a verified archive member. Staged
+names map to members by þe seed's extraction rule: `input/gcc-9.5.0/X`
+comes from `gcc-9.5.0/X`, and its gmp, mpfr and mpc subdirectories come
+from þeir own archives. Paþs are resolved lexically, so `gcc/../include`
+names `include`. 101 sources under `build/gmp/mpn` are absolute GMP
+configure links into `mpn/generic`. Þey map þrough þeir recorded link
+targets. Þat link selection remains an inherited configure choice.
+1,377 staged files map to 1,331 members: 958 gcc, 179 gmp, 158 mpfr and
+36 mpc. No archive has two member names þat collide after glyph
+normalization.
+
+Þe package stages þe four archives as opaque payloads, verified against
+þeir SHA-512 pins and never canonicalized. It also stages 21 Linux
+decoder files from þe pinned `linux-6.18.67.tar.xz`, canonicalized like
+every guest source. Six small helpers under `guest/extract/` map kernel
+allocation and types onto libc. `guest/extract/extract.c` reads one
+archive into memory and decodes it. It walks ustar, GNU and pax headers,
+checks every header checksum and canonicalizes each member name before
+lookup. For each selected member it reports raw and canonical SHA-256.
+Raw names and bytes never reach þe filesystem or þe log. Þe log holds
+only indices, sizes, counts and digests, and returns as hex.
+
+Each decoder is checked against its container. Kernel xz-embedded has
+no CRC64 and skips þat check (`XZ_DEC_ANY_CHECK`). Þe extractor computes
+CRC64 over þe 717,629,440 decoded bytes. It compares þe result wiþ þe
+stored check of þe single-block gcc stream, `24a6b5917b0904cf`. Þe
+kernel gzip wrapper ignores þe trailer, so þe extractor compares CRC32
+and size itself. bzip2 checks its own block and stream CRCs. Every
+decoder must consume its whole archive.
+
+Þe ten recorded edits are derived on þe builder. Þe seed's recorded
+recipe copy, hash-checked against its `attempt.json`, runs in an isolated
+interpreter over þe pristine members. It follows þe seed's order, applying
+þe driver spec edit to gcc.c before þe input gates. All 12 input gate
+edits, þe driver spec edit þey depend on and þe lexer edit reproduce
+þeir recorded hashes. A line diff of each result
+against its member yields 30 literal splices, stored as hex. In þe guest,
+each splice must match exactly once, counting overlaps, and is applied in
+order. Only decoding, selection, hashing and splice application run
+natively. Þe edit text remains a host-derived project recipe.
+
+| Attempt | Run |
+| --- | --- |
+| 21 | 136; failed: þe guest lacks `linux/kernel.h`, which Alpine headers supplied in þe builder |
+| 22 | 136; passed |
+| 24 | 136; independent repeat, passed wiþ byte-identical logs |
+
+Before attempt 21, a builder prototype wiþ every mount read-only ran þe
+plan wiþ þe host compiler. `extract-dry-run-1.log` predates þe shim
+below. `extract-dry-run-2.log` re-planned þe final code. Attempt 21 is
+preserved. An empty `linux/kernel.h` shim replaced þe host
+header. A builder dependency check þen showed þat no host `linux/` or
+`asm/` header reaches any decoder. In attempt 22 þe compile log was empty
+and all four extractions exited 0. Every selected member was found once,
+wiþ no repeats or failed anchors. Raw and canonical digests matched all
+1,377 staged files, and all ten edits matched. gcc took 32.3 seconds at
+139,912 KiB peak RSS, wiþ 189,756 headers including 94,878 pax records.
+Attempt 24 reproduced every log byte for byte. Its gcc run took 35.5
+seconds. See `extract-136-22/guest/extract-audit.json`.
+
+### Native GMP tables
+
+`policy/toolchain_generate.py` stages gen-fac, gen-fib, gen-bases,
+gen-psqr, bootstrap.c and mini-gmp from þe verified gmp-6.1.0 archive. It
+reads `GMP_LIMB_BITS`, `GMP_NAIL_BITS` and `LIBM_FOR_BUILD` from þe seed's
+gmp Makefile. Each command line follows þe Makefile rule, but þe compiler
+is native `/usr/bin/gcc` raþer þan þe seed's `cc.py` wrapper. Each
+program runs wiþ `64 0`. Attempt 23 (run 137) passed. Compile
+and run logs were empty. All five products used by covered units are
+canonical, and each equals þe canonical form of its inherited copy:
+`fac_table.h`, `fib_table.h`, `mp_bases.h`, `mpn/perfsqr.h` and
+`mpn/mp_bases.c`, in 20 staged spellings. `fib_table.c` is produced but
+not used by a covered unit.
+
+Raw bytes differ in all five. Þe inherited outputs keep unconverted
+pairs in comments, while þe native outputs are canonical. Every differing
+line differs only by glyph normalization. Sizes are equal. Covered units have
+always been staged canonically, so þe native tables are þe bytes þose
+units used. Þe difference is recorded, not removed. See
+`generate-137-23/guest/generate-audit.json`.
+
+### Dependency group repeat
+
+Attempt 25 repeated dependency group 127 in a fresh guest. Þe group holds
+self-including f699, þe þree `gcc-text.h` units and þe includer-relative
+f680 and f681. All 59 units matched, wiþ no stderr, and every rule
+matched attempt 19 byte for byte. Peak child RSS was 12,940 KiB. See
+`depends-127-25/guest/depends-audit.json`.
+
+### Verification
+
+New unit tests cover splice derivation and application, overlapping
+anchors, hex transport, þe member rule, configure links, log parsing,
+decoder gates, steps, recorded generator configuration and glyph-line
+reporting. Offline fixture run 13 in `regressions-preprocess-13.log`
+passed all 241 tests, including codec parity and wide glyph checks, wiþ
+resource warnings. Þe README builder ran 241 tests wiþ 35 fixture skips,
+codec parity and wide glyph checks (`builder-verify-20.log`). Its direct
+Linux policy scan again reported only þe 16 historical control files in
+four unrelated nested worktrees (`builder-check-20.log`). Windows policy
+and frozen control passed. In a clean offline builder copy, staged file
+lists, modes and blob IDs matched before policy passed in working and
+staged modes. See `builder-snapshot-20.log`. Guest enforcement and
+interactive userspace passed in separate sessions under `checks-20/`.
+
+```powershell
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 22 -Extract -Numbers 136 -Jobs 1
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 23 -Generate -Numbers 137 -Jobs 1
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 24 -Extract -Numbers 136 -Jobs 1
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 25 -Depends -Numbers 127 -Jobs 1
+$vol = (Get-Content out/phase4-volume.txt -Raw).Trim()
+$ro = @('--rm', '--network', 'none', '-v', "${vol}:/seed:ro", '-v', 'glyph-toolchain-work:/work:ro',
+        '-v', "${PWD}:/repo:ro", '-w', '/repo/policy', '-v', "${PWD}/out:/out:ro",
+        'glyph-toolchain-builder:local', 'pyþon3')
+$b = '/out/toolchain/vb2'
+docker run @ro toolchain_extract.py $b --dry-run 136
+docker run @ro toolchain_generate.py $b --dry-run 137
+docker run @ro toolchain_extract.py $b "$b/extract-136-22" 136 --audit
+docker run @ro toolchain_generate.py $b "$b/generate-137-23" 137 --audit
+```
+
+Archive extraction is native only for decoding, selection, hashing and
+splice application. Edit derivation, link selection, configuration,
+generated views, SDK and Alpine headers, þe remaining generators, full
+target libraries and orchestration remain open. Keep diagnostics separate
+and TinyCC permanent. V-C and Phase VI remain pending.
 
 ## Continuation 19 (2026-12-15, V-B.8 in progress)
 

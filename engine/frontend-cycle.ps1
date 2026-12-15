@@ -8,6 +8,8 @@ param(
     [switch]$Support,
     [switch]$Preprocess,
     [switch]$Depends,
+    [switch]$Extract,
+    [switch]$Generate,
     [switch]$Discovered,
     [int]$DependsAttempt,
     [switch]$Relink,
@@ -20,6 +22,14 @@ if ($Preprocess -and !$PSBoundParameters.ContainsKey('Numbers')) { $Numbers = @(
 if ($Depends -and ($Preprocess -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or
         !$PSBoundParameters.ContainsKey('Numbers'))) {
     Write-Error 'Choose dependency groups alone using native-pair-2'
+}
+if ($Extract -and ($Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or
+        $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 136 }).Count)) {
+    Write-Error 'Choose extraction runs alone from number 136 using native-pair-2'
+}
+if ($Generate -and ($Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
+        $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 137 }).Count)) {
+    Write-Error 'Choose generator runs alone from number 137 using native-pair-2'
 }
 if ($Discovered -and (!$Preprocess -or $DependsAttempt -lt 1)) {
     Write-Error 'Discovered lists require preprocessing and an audited dependency attempt'
@@ -78,7 +88,21 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:Depends) {
+        if ($using:Generate) {
+            $runner = '/repo/policy/toolchain_generate.py'
+            $dest = "$base/generate-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/generate-audit.json" -Raw | ConvertFrom-Json).generate_passed) { Write-Error "Review $dest" }
+        } elseif ($using:Extract) {
+            $runner = '/repo/policy/toolchain_extract.py'
+            $dest = "$base/extract-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/extract-audit.json" -Raw | ConvertFrom-Json).extract_passed) { Write-Error "Review $dest" }
+        } elseif ($using:Depends) {
             $runner = '/repo/policy/toolchain_depends.py'
             $dest = "$base/depends-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number
@@ -151,7 +175,7 @@ $failed = $group | Where-Object State -ne 'Completed'
 $group | Receive-Job -ErrorAction Continue
 $group | Remove-Job
 if ($failed) { Write-Error 'Review failed cycle jobs' }
-if (!$Preprocess -and !$Depends -and !$Links -and !$Support -and !$Relink -and $Numbers.Count -eq 20) {
+if (!$Preprocess -and !$Depends -and !$Extract -and !$Generate -and !$Links -and !$Support -and !$Relink -and $Numbers.Count -eq 20) {
     $runs = @(0..19 | ForEach-Object { "/$base/cycle-batch-$_-$Attempt" })
     if ([IO.File]::Exists("$repo/$index")) { Write-Error "Retained index $index" }
     docker run @mounts /repo/policy/toolchain_frontend_batches.py "/$base/frontend-sources-2" "/$index" @runs --consolidate

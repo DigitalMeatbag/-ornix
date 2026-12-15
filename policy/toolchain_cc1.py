@@ -232,6 +232,10 @@ def package(base, run, source):
         stage = 'source compilation'
     if 'depends' in source:
         stage = 'dependency discovery'
+    if 'extract' in source:
+        stage = 'archive extraction'
+    if 'generate' in source:
+        stage = 'table generation'
     if 'support' in source:
         stage = 'runtime'
     if 'relink' in source:
@@ -250,6 +254,12 @@ def commands(source):
         return steps(source)
     if 'depends' in source:
         from toolchain_depends import steps
+        return steps(source)
+    if 'extract' in source:
+        from toolchain_extract import steps
+        return steps(source)
+    if 'generate' in source:
+        from toolchain_generate import steps
         return steps(source)
     if 'support' in source:
         from toolchain_support import steps
