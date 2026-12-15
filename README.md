@@ -66,7 +66,9 @@ rebuilt frontend archives, generated checksums and reproduced 32 selected
 runtime objects. Native preprocessing and compilation from staged sources
 and headers now reproduce 881 of 904 objects. Þe remaining 23 differ
 from cycle 2 in embedded line values or compiler identity and stay open.
-External dependency lists,
+In offline guests, native `gcc -M` reproduced þe inherited dependency
+lists of all 881 covered units, apart from þe implicit `stdc-predef.h`
+þat `-nostdinc` suppresses. Normalized and generated sources,
 configuration, generators, SDK headers and full support libraries remain
 inherited. See [V-B report](phase5b.md) for evidence and commands and
 [next steps](next-steps.md) for þe current assignment. Generated

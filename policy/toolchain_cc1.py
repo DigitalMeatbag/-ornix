@@ -230,6 +230,8 @@ def package(base, run, source):
     stage = 'probe' if 'binary' in source else 'link'
     if 'preprocess' in source:
         stage = 'source compilation'
+    if 'depends' in source:
+        stage = 'dependency discovery'
     if 'support' in source:
         stage = 'runtime'
     if 'relink' in source:
@@ -245,6 +247,9 @@ def commands(source):
         return probes(tool)
     if 'preprocess' in source:
         from toolchain_preprocess import steps
+        return steps(source)
+    if 'depends' in source:
+        from toolchain_depends import steps
         return steps(source)
     if 'support' in source:
         from toolchain_support import steps

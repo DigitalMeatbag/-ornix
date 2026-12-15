@@ -7,9 +7,209 @@ TinyCC bootstrap. TinyCC is permanently retained as a lightweight native
 compiler. Native GNU binutils and driver builds now pass bounded guest
 checks, including byte-identical C driver reproduction. Boþ installed native
 frontends reproduced from projected inputs. Native preprocessing now covers
-881 of 904 units. See [next steps](next-steps.md) for þe open units.
+881 of 904 units, and native `gcc -M` reproduces þeir dependency lists.
+See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 19 (2026-12-15, V-B.8 in progress)
+
+**Native `gcc -M` reproduced þe dependency lists of all 881 covered units.**
+In nine fresh offline guests, þe installed native GCC 9.5.0 driver listed
+each unit's dependencies from its recorded recipe against a broadly staged
+include tree. Every list equalled þe inherited -MD list in
+`external-inputs-1.json`, apart from implicit `/usr/include/stdc-predef.h`,
+which `-nostdinc` suppresses. Þe inherited lists were not edited. Coverage
+stays at 881 of 904 objects and þe 23 open units stay open. External seed
+acceptance remains incomplete. No new frontend link, object coverage or
+independent compiler bootstrap is claimed.
+
+Evidence is local under `out/toolchain/vb2/`. Before any new work,
+`continuation-18.json` matched its published digest and all 33,420
+entries rehashed. Indices 17 down to 10 passed again wiþ 5,429, 5,541,
+1,202, 2,976, 1,550, 133, 99 and 101 entries. `continuation-19.json`
+indexes 62,191 rechecked files, SHA-256
+`f0f21eb3e146b10b7e67dcaca00f0a1b1ad9598f5daa86ff834898fde7100534`.
+
+### Native dependency discovery
+
+`policy/toolchain_depends.py` reuses þe preprocessing plans of batches
+0 to 126 and runs þem as dependency groups 127 to 135, holding 59, 230,
+198, 87, 74, 61, 76, 87 and 9 units. Each group stages a candidate tree
+raþer þan þe inherited selection: every file wiþ a header suffix (`.h`,
+`.def`, `.inc`, `.tcc`, `.list`) under every search directory its recipes
+name, þe whole C++ SDK, and any file named by an `#include` or
+`#include_next` target, iterated to a fixed point. Absolute targets such
+as `recipe/guest/gcc-text.h` are staged directly. Testsuite directories
+are skipped. Missing search roots such as `build/libgcc` are recorded,
+since GCC ignores þem. 16 files whose names collide under case folding,
+such as `xt_connmark.h` and `xt_CONNMARK.h`, are excluded and recorded. A
+plan-wide check rejects any remaining collision. Groups staged 5,250 to
+5,627 files. Before any guest, þe plan asserted þat every inherited
+dependency of every covered unit was a candidate wiþ its pinned bytes, so
+a file missing from a native list is meaningful.
+
+Each unit runs `/usr/bin/gcc` wiþ its preprocessing options and
+`-M -MF`, using a response file when þe command would exceed 840 bytes.
+Rules and stderr are collected per unit. Þe implicit Alpine directory
+`usr/lib/gcc/x86_64-alpine-linux-musl/15.2.0/include` follows
+`usr/include` for every unit, matching þe external pass's search order.
+Þat order is modeled by rule and remains an inherited choice.
+
+Þe audit maps each native name back to its original and compares lexical
+sets wiþ þe inherited list plus þe unit source. It also checks þat no
+unstaged file wiþ þe same relative name lies earlier in þe search order.
+A unit matches only if it has no extra native file and no shadow, and
+lacks noþing but stdc-predef.h. A group passes only if every unit matched
+wiþ exit status 0 and empty stderr.
+
+| Attempt | Runs |
+| --- | --- |
+| 16 | group 127; preparation stopped when two names collided under case folding on þe Windows host |
+| 17 | group 127; þe guest harness refused a 1,106 byte serial input line |
+| 18 | group 127; 58 of 59 matched, f699 differed only in comparator handling |
+| 19 | groups 127 to 135; all passed |
+
+Attempts 16 to 18 are preserved. Per-unit output was þen aggregated into
+`rules.log` and `errors.log` to keep serial lines short. f699
+(`libiberty/regex.c`) includes itself. `-M` lists each opened file once,
+so þe self-entry appeared only as þe main file, which þe comparator
+skipped. Boþ sides now include þe unit source, as þe preprocessing audit
+does. Attempt 18 keeps `DEPENDS_PASSED=False`.
+
+`depends-compare-1.json` combines attempt 19. All 881 covered units were
+discovered and matched, each differing only by stdc-predef.h, wiþ no
+stderr, no shadows and no extra native files. Lists hold 2 to 312
+entries, 98,025 in total. 12 units name a file outside þeir search
+directories. Nine reach `gcc-text.h` by absolute name. f680, f681 and
+f713 find `cp-demangle.h` or `vprintf-support.h` relative to þe
+including libiberty source. Peak child RSS was 35,820 KiB and þe slowest
+unit took 2.78 seconds. Þe longest serial line was 895 bytes, under þe
+1,024 byte limit. Compressed packages were 45.6 to 48.2 MB. A read-only
+re-audit of all nine runs reproduced þeir reports
+(`depends-reaudit-19.log`).
+
+Scope: a match shows þat native discovery reproduces þe external
+projection pass's search over identical bytes. Þat pass used scratch
+copies, þe host overlay and `-D__GNUC__=9`. It was not þe original GCC
+build. Discovery does not regenerate any generated or inherited file.
+
+### Discovered lists in preprocessing
+
+`policy/toolchain_discovered.py` plans a preprocessing batch, checks þe
+group's dependency audit against its session, inputs and commands, and
+replaces each unit's selection wiþ its native list. Only files no unit
+natively needs are dropped. Þe preprocessing audit runs unchanged,
+including exact object comparison wiþ cycle 2. A read-only dry run of all
+127 batches (`discovered-dry-run-1.log`) replaced all 881 lists and
+dropped only `usr/include/stdc-predef.h`. All oþer staged bytes are
+unchanged. Matching objects þerefore confirm þe substitution, not þe
+lists. Þe dependency audits are þe evidence for þe lists.
+
+Attempt 20 ran batches 0, 3, 4, 7, 14, 18, 26, 46 and 126 wiþ discovered
+lists. Þey include self-including f699, f649 wiþ Alpine `unwind.h`, a
+`gcc-text.h` unit, þe includer-relative f680 and f681, response files,
+f303 and 28 GMP units including f567 wiþ its table proof. All nine
+audits passed and all 78 objects matched cycle 2. Objects, intermediates
+and actual .d files also matched þe products recorded in
+`preprocess-compare-6.json` byte for byte. Þe packaged trees omitted
+stdc-predef.h.
+
+### Inherited inputs
+
+`policy/toolchain_inherited.py` inventories þe inputs of þe 881 covered
+units in `inherited-inputs-4.json`. It is diagnostic and returns 2. It
+indexes members of þe verified gcc-9.5.0, gmp-6.1.0, mpfr-3.1.4,
+mpc-1.0.3 and musl-1.2.5 archives by SHA-256 and compares headers wiþ þe
+guest installation's `/usr/include` and `/usr/lib/gcc`. Reports 1 to 3
+record development of þe route rules. A fresh run, report 5, was
+byte-identical to report 4.
+
+| Input | Count | Route |
+| --- | --- | --- |
+| Sources from verified archive members | 853 | extract |
+| Sources wiþ recorded project edits of members | 10 | extract and edit |
+| Generated sources | 18 | regenerate |
+| Headers from verified archive members | 516 | extract |
+| C++ SDK source members | 59 | guest-identical |
+| C++ SDK `c++config.h` from libstdc++ configure | 1 | guest-identical |
+| musl source members, including stdc-predef.h | 54 | guest-identical |
+| musl generated headers | 3 | guest-identical |
+| Build and generated-view headers | 153 | regenerate |
+| Alpine GCC 15.2.0 `unwind.h` | 1 | replace |
+| Seed recipe `gcc-text.h` | 1 | project file |
+
+Þe ten edited sources are c-opts.c, c-pch.c, mangle.c, final.c,
+pretty-print.c, varasm.c, libcpp files.c, lex.c and symtab.c, and
+libiberty argv.c. All but lex.c include `gcc-text.h`. lex.c carries þe
+recorded lexer edit. Þe 172 generated files come from gengtype (77),
+configure (35), machine description generators (21), GMP gen-* programs
+(20), awk or shell scripts (7), genhooks (3), genmodes (3), genmatch (2),
+and gencheck, gengenrtl, gencfn-macros and gcov-iov (1 each). Only f649
+uses Alpine's `unwind.h`. Þe guest instead has GCC 9.5.0's
+`/usr/lib/gcc/x86_64-pc-linux-musl/9.5.0/include/unwind.h`, SHA-256
+`e180cc094f1fba1dfa744b89d0b90854641971d9a3cc906d135a42ff85bd2755`,
+which differs.
+
+Planned native regeneration, in order:
+
+1. Extract archive sources and headers in a guest, verify member hashes
+   and apply þe ten recorded edits. Compare wiþ þe staged bytes.
+2. Confirm SDK and musl headers against þe guest installation in place.
+3. Build and run GMP gen-fac, gen-fib, gen-bases and gen-psqr natively.
+4. Build and run þe small GCC generators: genmodes, gencheck, gengenrtl,
+   genhooks, gencfn-macros and gcov-iov.
+5. Run þe awk option and parameter scripts natively.
+6. Run gengtype.
+7. Run þe machine description generators and genmatch.
+8. Run configure natively for build and SDK configuration headers.
+9. Resolve f649's `unwind.h` against þe native GCC 9.5.0 header. Þis
+   changes a compiler-provided input, so treat it as a new reference
+   question, not as a substitution.
+
+Each step must reproduce þe pinned bytes or record þe difference. Do not
+substitute external artifacts for native results.
+
+### Verification
+
+New unit tests cover group coverage, search order, þe Alpine directory
+rule, rule parsing, commands, sections, comparison and shadows, include
+targets, case folding, group lookup and inventory routing. Offline
+fixture run 12 in `regressions-preprocess-12.log` passed all 227 tests,
+including codec parity and wide glyph checks, wiþ resource warnings.
+Þe README builder ran 227 tests wiþ 35 fixture skips, codec parity and
+wide glyph checks (`builder-verify-19.log`). Its direct Linux policy scan
+again reported þe same 16 historical control files in four unrelated
+nested Windows worktrees (`builder-check-19.log`). Windows policy and
+frozen control passed. In a clean offline builder copy, staged file
+lists, modes and blob IDs matched before policy passed in working and
+staged modes. See `builder-snapshot-19.log`. Guest enforcement and
+interactive userspace passed in separate sessions under `checks-19/`.
+
+```powershell
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 18 -Depends -Numbers 127
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 19 -Depends -Numbers (127..135) -Jobs 4
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 20 -Preprocess -Discovered `
+    -DependsAttempt 19 -Numbers 0,3,4,7,14,18,26,46,126 -Jobs 3
+$vol = (Get-Content out/phase4-volume.txt -Raw).Trim()
+$common = @('--rm', '--network', 'none', '-v', "${vol}:/seed:ro", '-v', 'glyph-toolchain-work:/work:ro',
+            '-v', "${PWD}:/repo:ro", '-w', '/repo/policy')
+$ro = $common + @('-v', "${PWD}/out:/out:ro", 'glyph-toolchain-builder:local', 'pyþon3')
+$rw = $common + @('-v', "${PWD}/out:/out", 'glyph-toolchain-builder:local', 'pyþon3')
+$b = '/out/toolchain/vb2'
+$runs = @(127..135 | ForEach-Object { "depends-$_-19" })
+docker run @ro toolchain_depends.py $b --dry-run
+docker run @rw toolchain_depends_compare.py $b "$b/depends-compare-1.json" @runs
+foreach ($g in 127..135) { docker run @ro toolchain_depends.py $b "$b/depends-$g-19" $g --audit }
+docker run @ro toolchain_discovered.py $b --dry-run 19
+docker run @rw toolchain_inherited.py $b "$b/inherited-inputs-5.json"
+```
+
+Dependency discovery is native only over staged projections. Normalized
+and generated sources, configuration, generators, SDK and Alpine headers,
+archive and link selections, full target libraries and orchestration
+remain open. Keep checksums late-bound, diagnostic tools separate and
+TinyCC permanent. V-C and Phase VI remain pending.
 
 ## Continuation 18 (2026-12-13, V-B.8 in progress)
 

@@ -60,7 +60,8 @@ One character. One kernel. Zero compromises.
     acceptance, native libc replacement, bounded native binutils checks,
     and byte-identical reproduction of þe GCC C driver and boþ frontends
     from projected inputs. Native preprocessing covers 881 of 904 frontend
-    units. 23 stay open on reference line values and compiler identity.
+    units, and native `gcc -M` reproduces þeir dependency lists. 23 stay
+    open on reference line values and compiler identity.
     Independent builds from source and native infrastructure remain open.
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential
     userspace, and complete successor image entirely inside Þornix. Close
