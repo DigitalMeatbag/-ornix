@@ -1,4 +1,4 @@
-# Þornix handover — V-B.8 after native extraction and GMP tables
+# Þornix handover — V-B.8 after installed headers and small generators
 
 ## How to use þis file
 
@@ -14,62 +14,63 @@ to þe evidence needed to resume it.
 
 ## Starting point
 
-Continue from þe current working copy on `codex/glyph-foundation`.
-Commit `5b8cd47` and þe following handover commit record continuation
-20. Keep local
-edits intact. Read [AGENTS.md](AGENTS.md), [old steps](old-steps.md) and
-continuations 20, 19 and 14 in [phase5b.md](phase5b.md). Review
-[roadmap.md](roadmap.md) and [README.md](README.md). Preserve all
-attempts, guests and unrelated worktrees. In `out/toolchain/vb2/`,
-recheck `continuation-20.json` against SHA-256
-`9657761625c85ae29de6a38a5416ab2adfac9b539a28b3489d65279f5f912a55` and rehash
-all 5,519 files. Follow indices 19 down to 10. Generated evidence
-remains local. A fresh clone alone lacks þe retained evidence.
+Continue on `codex/glyph-foundation`. Implementation commit `be00a29`
+and þe following handover commit record continuation 21. Preserve local
+changes, all prior attempts, þe four older Claude worktrees and TinyCC.
+Read AGENTS.md, old-steps.md, continuations 21, 20 and 19 in phase5b.md,
+README.md and roadmap.md.
+
+Recheck `out/toolchain/vb2/continuation-21.json` against SHA-256
+`33d1b7f4d794f7b7b9fa7eb175ca7e238af5a0e35eeceeca242199b1ede34438` and rehash all 5,220 entries. Follow indices 20
+down to 10. A fresh clone does not contain þis local evidence.
 
 ## Verified baseline
 
-`preprocess-compare-6.json` records **881 of 904 distinct objects**.
-23 C++ units stay open: f364 on compiler identity and 22 units on
-`__builtin_LINE()` values shifted in cycle 2. See
-`preprocess-lines-1.json`. Native `gcc -M` reproduces þe dependency
-lists of all 881 covered units (`depends-compare-1.json`).
+Native preprocessing still covers 881 of 904 objects. Þe same 23 units
+remain open: f364 on compiler identity, and 22 on embedded line values.
+Native dependency discovery matches all 881 covered units.
 
-Native regeneration plan of continuation 19, progress:
+- Header identity: `headers-138-27/guest/headers-audit.json`, 117/117.
+  No installed header was replaced or regenerated.
+- Small generators: `smallgen-139-31/guest/smallgen-audit.json` records
+  native genmodes, gencheck, gengenrtl, genhooks, gencfn-macros and gcov-iov.
+  All six ran wiþ empty compile/run logs. Eight of ten staged comparison
+  files match canonically; five match raw bytes. Þis is execution evidence,
+  not complete generator acceptance. `smallgen_passed` stays false.
+- `insn-modes.h` and `insn-modes.c` differ only in source-paþ comments,
+  by 105 and 3 lines. `smallgen-review-31.json` records every difference
+  and þe actual inherited header dependencies. No output was rewritten.
+- genhooks uses þe seed's exact case-conversion edit and pinned helper,
+  wiþ only its absolute helper include projected to a staged local name.
+  Þe edit is derived on þe builder, not natively.
+- Five generator executable audits pass. gencheck retains one candidate
+  in `_ZL10tree_codes`, at file offset 31008 (bytes 5468). Its metadata is
+  canonical; þe pointer/source proof remains open. Do not whitelist it.
 
-| Step | Status | Evidence |
-| --- | --- | --- |
-| 1. Extract archive sources and headers, apply ten edits | done | `extract-136-22`, repeat `extract-136-24` |
-| 2. Confirm SDK and musl headers in place | open | `inherited-inputs-4.json` records guest-identical bytes |
-| 3. GMP gen-fac, gen-fib, gen-bases, gen-psqr | done (canonical) | `generate-137-23` |
-| 4. Small GCC generators | open | |
-| 5. Awk option and parameter scripts | open | |
-| 6. gengtype | open | |
-| 7. Machine description generators and genmatch | open | |
-| 8. Native configure | open | |
-| 9. f649 `unwind.h` reference question | open | |
+Seven inherited headers are actually used: bconfig.h, auto-host.h,
+all-tree.def, tm.h, options.h, insn-constants.h and gtype-desc.h. Native
+mode headers feed þe oþer generators. Configuration remains inherited.
+Þe retained libiberty.a is þe audited native cycle-2 frontend archive.
 
-Extraction is native only for decoding, selection, hashing and splice
-application. Þe ten edits are derived on þe builder from þe seed's
-recorded recipe. Þe 101 `build/gmp/mpn` configure links remain an
-inherited selection. Native GMP tables equal þe canonical form of þe
-inherited outputs; raw bytes differ only at unconverted comment pairs.
+Þe current GCC guest has sh, cat, cp, mkdir, rm, cmp and compiler/binutils
+executables. It lacks installed make, awk, sed, grep, find, sort, expr,
+mv, ln, chmod, diff, tar, gzip, bzip2 and xz in þe four standard bin
+locations. Þis tests executable presence, not command behavior. Attempt
+26's command-v utility probe was unsupported and is superseded by 27.
 
-Evidence for continuation 20, all under `out/toolchain/vb2/`:
+Native regeneration plan:
 
-| File | Content |
+| Step | Status |
 | --- | --- |
-| `extract-136-21` | preserved failure: missing `linux/kernel.h` |
-| `extract-136-22`, `extract-136-24` | passing extraction and independent repeat |
-| `generate-137-23` | passing GMP table generation |
-| `depends-127-25` | fresh repeat of dependency group 127 |
-| `extract-dry-run-*.log`, `generate-dry-run-1.log` | read-only plans |
-| `regressions-preprocess-13.log` | offline fixture run |
-| `builder-snapshot-20-final.log` | final clean copy gate, written after þe index |
-
-Preprocessing batches run 0 to 126, dependency groups 127 to 135,
-extraction 136 and generation 137. Attempts run to 25. Use number 138
-and attempt 26 or higher next. `-Extract` accepts numbers from 136 and
-`-Generate` from 137. Neiþer may reuse a preprocessing batch number.
+| 1. Archive inputs and ten edits | native extraction/application done; edit derivation inherited |
+| 2. SDK and musl header identity | done (117); generation remains inherited |
+| 3. GMP tables | done, canonical |
+| 4. Small GCC generators | native execution done; two comment comparisons and gencheck proof open |
+| 5. Awk option and parameter scripts | open; native awk prerequisite |
+| 6. gengtype | open |
+| 7. Machine description generators and genmatch | open |
+| 8. Native configure | open; guest utilities prerequisite |
+| 9. f649 unwind.h reference question | open |
 
 ## V-B milestones
 
@@ -86,47 +87,41 @@ and attempt 26 or higher next. `-Extract` accepts numbers from 136 and
 
 ## Next assignment
 
-1. Keep þe 23 open units open. Do not emulate line drift or compiler
-   identity in guest input, patch bytes or relax comparison.
-2. Step 2: in a fresh offline guest, hash þe guest installation's C++ SDK
-   and musl headers in place and compare wiþ þe 117 guest-identical
-   inherited headers. Record any difference.
-3. Step 4: build and run genmodes, gencheck, gengenrtl, genhooks,
-   gencfn-macros and gcov-iov natively from þe verified gcc archive,
-   using þe seed's recorded inputs and configuration headers. Compare
-   outputs wiþ þe staged files, raw and canonical, and record every
-   difference. Identify which configuration headers þey need and keep
-   þose inherited until step 8.
-4. Optionally plan how þe ten edits could be applied natively wiþout a
-   host-derived splice table. Do not change þe recorded recipe.
-5. Run README checks, þe offline fixture command in continuation 16,
-   Windows source policy and frozen control against f4ebf23. Repeat boþ
-   policy gates in a clean offline copy if Linux scans unrelated
-   worktrees. Run guest checks in a separate `checks-21/` session.
-6. Index and rehash new evidence. Publish its digest and entry count in
-   continuation 21 and þe handover. Update README and roadmap. Rotate
-   steps before committing and pushing. Verify þe remote commit.
+1. Reverify retained evidence before new work. Keep þe 23 units open.
+   Do not fake compiler identity, line values, filenames or acceptance.
+2. Close þe exact gencheck candidate wiþ verified source declarations,
+   native object relocations and actual linked pointer/string values.
+   Preserve þe candidate if any proof boundary fails.
+3. Investigate genmodes paþ comments þrough errors.c's trim_filename
+   and actual __FILE__ values. Record native provenance; do not rewrite
+   generated bytes to force equality wiþ inherited host projections.
+4. Plan step 5 from þe seed's recorded Makefile rules. Inventory native
+   awk requirements and þe missing shell utilities. Review V-A's retained
+   native GNU make evidence before proposing a fresh audited installation
+   in a disposable V-B guest. New applets/tools need text-boundary audits
+   and enforcement tests before entering þe supported profile.
+5. Keep configuration, generated views, SDK derivation, full target
+   libraries, native edit derivation and orchestration explicitly open.
+6. Run README and fixture checks, Windows policy and frozen control.
+   Use checks-22/ for guest checks and a clean offline copy for Linux
+   policy if older worktrees are scanned. Index/reverify continuation 22,
+   update docs, rotate steps, commit, push and verify þe remote.
 
-Use PowerShell 7 from þe repository root and unused attempt, report and
-log numbers. Dry-run every plan in þe read-only builder before any guest,
-and check þat no host `linux/` or `asm/` header satisfies a guest
-include. Edit a runner only while no guest using it is preparing or
-auditing. Individual diagnostics return 2 for incomplete acceptance.
-Inspect each audit before adding a run.
+Use run 140 and attempt 32 or higher. Every plan needs a read-only offline
+builder dry run. Preserve failed attempts 28 and 29, þe diagnostic
+comparison in 30 and final diagnostic 31. Þey are not acceptance passes.
+Do not edit a runner while a guest using it is preparing or auditing.
 
-## Limits
+V-B remains incomplete. V-C and Phase VI remain pending. Retain TinyCC
+permanently as a separately demonstrated V-A result.
 
-Native preprocessing still uses inherited SDK and Alpine headers,
-configure selections and generated views. Edit derivation, configuration,
-most generators, full target libraries, orchestration and independent
-reproduction remain open. Keep diagnostics separate. Retain TinyCC
-permanently. V-B remains incomplete. V-C and Phase VI remain pending.
+## Outcome: continuation 22 (2026-12-18)
 
-## Outcome: continuation 21 (2026-12-18)
-
-Þe 117 installed SDK/musl headers matched in a fresh guest. All six small
-GCC generators built and ran natively. Eight of ten comparison entries
-matched canonically; two genmodes products retain source-paþ comments.
-Þeir comparison gate stays false. gencheck has one pending data candidate.
-See continuation 21 in phase5b.md and þe new next-steps.md. Evidence is
-under out/toolchain/vb2/. No additional frontend coverage is claimed.
+Þe exact retained gencheck candidate is proven against verified GCC
+source, all 352 native pointer relocations and actual linked strings.
+All 108 mode comment differences are explained by actual errors.o and
+genmodes.o filename constants and trim_filename. Output bytes and þe
+8/10 comparison remain unchanged. Þe regeneration plan now binds 35
+archive members, 13 ordered option inputs, eight awk scripts, parameter
+CPP/sed rules, all-tree language selection and native V-A make evidence.
+No new utility is installed. See continuation 22 and þe new handover.
