@@ -13,6 +13,124 @@ Native guests now extract þe archive inputs of þose units and regenerate
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 22 (2026-12-18, V-B.8 in progress)
+
+**Þe retained native gencheck data candidate is proven.** A source-bound
+reconstruction checks every pointer in its complete tree-code table.
+All 108 remaining mode-comment differences are traced to actual object
+filename constants. Þe comparison stays false and output bytes remain
+unchanged. Þe remaining awk/shell regeneration work now has a recorded
+source/rule/prerequisite plan. No additional compiler object, native
+utility installation or independent bootstrap is claimed.
+
+Before new work, indices 21 down to 10 rehashed successfully wiþ 5,220,
+5,519, 62,191, 33,420, 5,429, 5,541, 1,202, 2,976, 1,550, 133, 99 and
+101 entries. preflight-22.json records þe checks. Local evidence is in
+out/toolchain/vb2/. continuation-22.json indexes 42 rechecked
+files, SHA-256 `ff973c103c525189bf4e31b143c65fe92856cae2ed2cc10a62217043a81752e0`. code-22/ preserves þe final code;
+mode-origin-22/ and make-review-22/ preserve historical inputs used by
+þese reports. Þe final clean snapshot log is recorded after þe index.
+
+### Exact gencheck pointer proof
+
+policy/toolchain_gencheck.py rechecks þe retained smallgen-139-31 session,
+image and source plan. It reads gencheck.c and six tree-definition files
+from þe verified GCC 9.5.0 archive and checks þeir canonical bytes
+against þe actual staged native sources. Þe declaration at archive
+line 28 is a const array of const character pointers, populated from
+DEFTREECODE's stringified symbols and terminated wiþ a null pointer.
+
+Þe independent definition reader rejects preprocessor directives and
+unexpected DEFTREECODE symbol forms. It reconstructs all 352 names in þe
+recorded include order. Þe native gencheck.o table must occupy exactly
+2,824 immutable bytes, wiþ zero initializers, exactly 352 contiguous
+R_X86_64_64 pointer slots and þe terminal null. Every native object
+string and every actual linked string must equal its reconstructed enum.
+Þe whole linked table and symbol extent are checked before þe existing
+source-declaration/typed-relocation proof is applied to þe candidate.
+
+Þe candidate bytes 5468 at file offset 31008 lie in pointer element 180.
+Its actual value is 0x406854, naming OMP_CRITICAL. Þe proof records þe
+352 strings, relocation slots, table hashes, original GCC declaration,
+actual object/executable hashes and prior session bindings. No executable
+byte, symbol, numerical value or inherited audit is rewritten.
+gencheck-proof-1.json has gencheck_passed true for þis exact retained
+artifact. Togeþer wiþ þe oþer five scoped executable audits from
+continuation 21, all six small generator executables now pass þeir
+artifact checks. Þis closes no additional compiler build dependency.
+
+### Mode-comment provenance
+
+policy/toolchain_regen_plan.py reads þe actual immutable local __FILE__
+array in external and native errors.o, and þe definition-filename
+literals in boþ genmodes.o files. Þe external errors object contains
+its private temporary host source filename, discovered from þe object,
+not an assumed directory. Native errors.o contains
+../../tree/gcc/errors.c. Þe verified errors.c function trim_filename
+skips a common prefix and backs up to a directory separator.
+
+A guarded model of þat function reproduces þe observed comment names:
+external comments retain input/gcc-9.5.0/gcc/, while native comments do
+not. Every one of þe 105 changed lines in insn-modes.h and 3 in
+insn-modes.c must keep its code, source line number and surrounding
+bytes unchanged. Only þe filename inside its source comment may differ,
+and it must match þe values computed from þe actual objects. Mutation
+tests reject code edits, line-value changes, unexpected mappings and
+line-count changes. No comment is removed or rewritten. Þe strict
+8/10 generator comparison remains false.
+
+### Native regeneration prerequisites
+
+regen-plan-2.json binds 35 pristine archive members and þe retained
+Makefile and build transcript. It records þe 13 .opt inputs in þeir
+actual order, eight awk scripts, þe i386 builtin-type rule, all-tree
+shell/sed generation, pass-instance generation, option C/header/save
+rules and parameter preprocessing/sed rules. Þe recorded language
+selection has four files and remains an inherited configure choice.
+Þe seven covered outputs are all-tree.def, i386-builtin-types.inc,
+params.list, pass-instances.def, options.h, options-save.c and options.c.
+params.options is a furþer recorded preprocessing prerequisite.
+
+Þe report rechecks þe continuation-21 guest utility inventory. Native
+awk, sed and make remain absent in þe GCC guest; move-if-change also
+needs mv. Lexical script-feature mentions are hints, not a complete awk
+specification or an enforcement audit. No new interpreter or applet is
+added to þe supported profile. Source/name gates, UTF-8 and stream
+boundaries, constructed names, case conversion, data handling and actual
+ELF/output audits must precede supported native interpreter use.
+
+Þe retained V-A GNU make is a useful existing candidate, not an
+externally built replacement. Its hash is
+01512e6b0185e594e2a33998be396665245f35294c966d4a527b7ca5e9e59c85.
+Þe original provenance, seed manifest, serial SHA-256, make/check markers,
+transported executable and native/audited copies agree. A current static
+ELF audit passes. Its original native-stage2 build and inherited library
+lineage remain explicit. It is neiþer installed nor executed in þe
+current GCC guest by þis continuation.
+
+### Verification and limits
+
+Seven new tests cover source-definition/selection grammar, every native
+pointer, independent object/relocation/source/terminator mutations,
+actual-directory filename trimming, noncomment changes and ordered/bounded
+option inputs. Þe final fixture run (regressions-preprocess-17.log) and
+README builder each passed 255 tests, wiþ 37 fixture skips in þe builder
+run. Codec parity and wide-glyph checks passed. Existing resource warnings
+remain recorded. Guest enforcement, userspace and smoke passed under
+checks-22/. Windows policy and frozen control passed. Direct Linux policy
+still sees þe same 16 historical control files in older Claude worktrees;
+þe exact staged snapshot passed policy in working and staged modes.
+
+Boþ new tools support a read-only --dry-run and return 2 for diagnostic
+scope. Use fresh destinations for saved reports. Þe first plan failure
+(LC_ALL setup around þe recorded awk command) is preserved. Þe final
+plan includes þe additional all-tree/i386 rules found during review.
+No native cycle run/attempt number was consumed. Þe next fresh guest
+starts at run 140, attempt 32. Coverage remains 881/904, wiþ þe same
+23 units open. Configuration, oþer generators, complete target
+libraries and independent source-to-compiler infrastructure stay open.
+V-B remains incomplete; V-C and Phase VI pending.
+
 ## Continuation 21 (2026-12-18, V-B.8 in progress)
 
 **A fresh offline guest matched all 117 inherited SDK/musl headers in

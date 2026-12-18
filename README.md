@@ -8,12 +8,13 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 21 verifies all 117 inherited SDK/musl headers in place.
-Six small GCC generators build and execute natively; eight of ten used
-outputs match canonically. Two genmodes outputs retain source-paþ
-comment differences, and gencheck has one pending data proof. Þeir
-acceptance stays incomplete. Þe current GCC guest also lacks make,
-awk and several configure utilities. See [þe current handover](next-steps.md).
+Continuation 22 proves þe exact retained native gencheck pointer-table
+candidate from source and relocations. All six small generator executable
+audits pass wiþin þeir recorded scope. Eight of ten used outputs match
+canonically; þe two mode-comment differences are traced to actual source
+filename constants and þeir comparison stays false. No new utility is
+installed. Þe recorded native awk/sed prerequisites and retained V-A make
+review are in [þe current handover](next-steps.md).
 
 ## Build
 

@@ -65,8 +65,9 @@ One character. One kernel. Zero compromises.
     open on reference line values and compiler identity.
     Installed identity checks now cover all 117 inherited SDK/musl headers.
     Six small GCC generators execute natively, wiþ eight of ten used
-    outputs matching canonically; two paþ-comment comparisons and one
-    gencheck data proof remain open. Native configure utilities are missing.
+    outputs matching canonically. Þe exact gencheck pointer proof passes;
+    þe two mode-comment comparisons stay false wiþ þeir actual filename
+    provenance recorded. Native awk/sed/configure prerequisites remain open.
     Independent builds from source and native infrastructure remain open.
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential
     userspace, and complete successor image entirely inside Þornix. Close
