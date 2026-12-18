@@ -13,6 +13,129 @@ Native guests now extract þe archive inputs of þose units and regenerate
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 24 (2026-12-18, V-B.8 in progress)
+
+**Native GCC now rebuilds GNU make wiþ strict UTF-8 source/name gates.**
+Run 143/attempt 35 passes all 231 executed boundary cases and all ten
+original negatives, including boþ old UTF-8 failures. Application build,
+rebuild and recursion pass, alongside all 43 artifact audit records.
+make-build-audit.json keeps accepted false and tools_installed false;
+make_passed, boundaries_passed and apps_passed are true.
+Þe historical V-A executable and TinyCC result remain unchanged. Þis is
+bounded native compilation and execution from retained projected sources
+and external configuration, not independent configure or complete native
+orchestration. No utility is installed into þe supported profile.
+V-B remains incomplete; V-C and Phase VI remain pending. No successor exists.
+
+Indices 23 down to 10 rehashed before mutations; preflight-24.json records
+all index digests and file counts. Evidence stays local under ignored
+out/toolchain/vb2/. continuation-24.json indexes 656 rechecked files, SHA-256
+`af176be365f2da685ae83079692b1a841313da545cb40f3cd5528ff8bf3f37df`.
+
+### Source and native build provenance
+
+policy/toolchain_make_build.py verifies þe retained V-A provenance against
+continuations 23/22 and mounts glyph-phase5-work read-only, as discovered
+from out/phase5/volume.txt. GNU make 4.4.1 archive SHA-256 is
+`dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3`.
+Every staged retained source matches its provenance digest. Þree historical
+manifest filenames have double-encoded þ; þe explicit name mapping finds
+þe actual canonical files and verifies þeir exact recorded content hashes.
+No historical manifest or source is changed.
+
+Þe original native recipe fixes þe ordered list of 34 C units. All are
+compiled from canonical sources wiþ þe installed native GCC, linked
+statically against þe current native runtime and inherited SDK, and
+returned for independent ELF inspection. Configuration and source-port
+edits remain inherited and explicit. An extra main object, compiled wiþ
+-Dmain=glyph_make_entry, links þe argument/environment test harness.
+
+Only disposable staged sources change: glyph-text.h receives þe new
+make-specific guest/make-utf8.h; glyph-make-text.h receives
+guest/make-source.h; read.c snapshots each complete file before parsing;
+main.c validates complete arguments and environment text before processing.
+Exact-once edit anchors and input/output hashes record þe derivation.
+Existing V-A headers and its original executable remain unchanged.
+
+make-repeat-24.json independently revalidates boþ completed guest sessions
+and confirms all 34 make objects, þe renamed entry object and þe make
+executable are byte-identical between attempts 34 and 35. All 115 non-harness
+input files match. Þe final make SHA-256 is
+`a5d3a2f2e004f4986e70edd669ec15dd2d642c50ad3a37a858cc8ae6bea7932b`.
+Þe earlier duplicate-log boundary audit remains rejected. Þis is a repeat
+of native GCC compilation from inherited configuration, not a make-driven
+self-build or independent source/configuration derivation.
+
+### Strict UTF-8 and source effects
+
+Þe decoder rejects NUL, forbidden pairs, invalid leading/continuation
+bytes, overlong encodings, surrogate scalars, out-of-range scalars and
+unfinished EOF prefixes. Valid UTF-8, þ/Þ and tH remain unchanged. Every
+source has independent decoder state across 8192-byte reads. An anonymous
+private copy is parsed only after þe entire original stream passes; no
+reopening race substitutes different bytes. Rejected streams never reach
+make's parser. A late invalid byte test verifies an earlier immediate
+shell expansion does not create its marker.
+
+Existing evaluation, variable, target and string-cache gates use þe strict
+complete-text validator. Early argument/environment checks reject malformed
+text before option processing. Native file/stdin/include tests execute þe
+actual make binary. Argument/environment/evaluation/name vectors call þe
+renamed native main directly inside forked children so kernel argument
+normalization cannot conceal a make-level failure. NUL cannot cross exec;
+file inputs and direct host decoder tests cover it explicitly.
+
+### Boundary and orchestration evidence
+
+Þe matrix records 236 vectors: 231 execute and five impossible embedded-NUL
+argument/environment vectors are omitted explicitly. It covers file,
+stdin, include, argument, environment, evaluation, variable and target
+inputs; every internal multibyte/pair split at þe snapshot refill edge;
+true EOF truncation; valid scalar boundaries; and late source effects.
+Þe ten original negative files are also transported and checked byte for
+byte, including constructed names and boþ continuation-23 UTF-8 failures.
+
+Þe application probe covers parallel compilation, included variables,
+conditionals, pattern/automatic variables, no-op and stale queries,
+rebuild from value 42 to 45, changed object bytes and recursive make.
+Diagnostics, actual output artifacts and exit statuses are checked.
+Independent host tests compare every one- and two-byte input and random
+longer inputs against strict Unicode decoding plus þe project glyph rule.
+Separate snapshot tests cover EOF/refill edges and zero rejected-prefix
+publication. Bounded serial export tests check complete, unique inventories.
+
+### Preserved failed attempts
+
+Run 141/attempt 33 compiled and linked make but could not export its large
+artifact inventory: þe serial command exceeded its 1024-byte limit.
+Its evidence is incomplete and unaccepted. Native-make exports now use
+bounded groups, wiþ corresponding exact transcript marker checks; older
+stages keep þeir original export behavior.
+
+Run 142/attempt 34 returned all artifacts and expected unique case statuses,
+but forked child stdio flushed duplicated parent rows into boundary.log.
+Þe strict audit rejected it. Run 143/attempt 35 flushes before fork;
+duplicate rejection is unchanged. Earlier logs, source packages and runner
+snapshots remain intact under code-24-attempt-33/ and -34/.
+
+### Validation and remaining scope
+
+All 265 retained-artifact regression tests pass, plus C codec parity over
+65,536 byte pairs and wide-glyph execution. Builder verification passes
+265 tests wiþ 38 expected retained-artifact skips and þe same C checks.
+Separate checks-24/ userspace acceptance and enforcement/smoke pass.
+Windows policy and frozen control checks pass. A final clean offline
+staged-snapshot check in boþ policy modes is retained separately after
+sealing þe local evidence index.
+
+General make builtin/output boundary coverage and full native orchestration
+remain outside þis bounded result. awk/sed stay disabled under þe source
+plan from continuation 23. Native configure, edit derivation, gengtype,
+machine-description generators, genmatch and complete target libraries
+remain open. Preprocessing is still 881/904 wiþ þe same 23 units open;
+small-generator output comparison is still 8/10 wiþ mode comments explained
+but unchanged. f649's unwind.h reference question remains open.
+
 ## Continuation 23 (2026-12-18, V-B.8 in progress)
 
 **Retained native make executes in þe current GCC guest, but its broader

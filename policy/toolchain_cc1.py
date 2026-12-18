@@ -240,6 +240,8 @@ def package(base, run, source):
         stage = 'installed header verification'
     if 'smallgen' in source:
         stage = 'small generator compilation'
+    if 'makebuild' in source:
+        stage = 'native make rebuild'
     if 'makeprobe' in source:
         stage = 'native make compatibility'
     if 'support' in source:
@@ -273,6 +275,9 @@ def commands(source):
     if 'smallgen' in source:
         from toolchain_smallgen import steps
         return steps(source)
+    if 'makebuild' in source:
+        from toolchain_make_build import steps
+        return steps(source)
     if 'makeprobe' in source:
         from toolchain_make_probe import steps
         return steps(source)
@@ -289,6 +294,17 @@ def commands(source):
             ['LINK', 'd=/src/repro && /usr/bin/gcc ' + source['flags'] + ' ' +
              ' '.join(k if k == late else '$d/' + k for k in source['link']) +
              ' -lstdc++ -lm', tool]]
+
+
+def transport_batches(files):
+    groups, current = [], []
+    for name in sorted(files):
+        if len(name.encode()) > 700:raise ValueError('Oversized evidence filename')
+        if current and len((' '.join(current+[name])).encode()) > 780:
+            groups.append(current);current=[]
+        current.append(name)
+    if current:groups.append(current)
+    return groups
 
 
 async def rebuild(pkg, check):
@@ -314,7 +330,9 @@ async def rebuild(pkg, check):
         if b'STEP_OK\n' in output:
             files.update(products.split())
     await check('HELPER', '/usr/bin/gcc -O2 -I/src/guest /src/guest/evidence.c -o evidence')
-    await check('TRANSPORT', "printf '\\n' && ./evidence " + ' '.join(sorted(files)), 3600)
+    groups = transport_batches(files) if pkg.get('cc1_stage') == 'native make rebuild' else [sorted(files)]
+    for group in groups:
+        await check('TRANSPORT', "printf '\\n' && ./evidence " + ' '.join(group), 3600)
     return files
 
 
@@ -325,7 +343,10 @@ def session(base, run):
     outputs = {'build.log', 'status.log'}
     for _, _, products in steps:
         outputs.update(products.split())
-    markers = [v[0] for v in steps] + ['HELPER', 'TRANSPORT']
+    count = 1
+    if 'makebuild' in source:
+        count = len(transport_batches(outputs | set(load(run + '/package/package.json')['resolved'])))
+    markers = [v[0] for v in steps] + ['HELPER'] + ['TRANSPORT'] * count
     pkg, files = verify_session(base, run, markers, outputs, source.get('installation', base + '/native-installed-1'))
     if 'installation' in source and source['frontends'] != native_tools(source['installation']):
         raise ValueError('Changed native frontend selection')

@@ -8,11 +8,11 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 23 runs þe retained native V-A make in a fresh GCC guest.
-Compilation, rebuild, recursive make and eight legacy rejection cases pass.
-Two malformed UTF-8 comment cases are accepted, so þe broader make profile
-stays false. A pinned-source awk/sed design records ten enforcement gaps;
-neiþer tool is enabled. See [þe current handover](next-steps.md).
+Continuation 24 rebuilds GNU make natively wiþ strict UTF-8 source/name
+gates, complete-stream validation before parsing and expanded boundary tests.
+Its configuration and source projection remain inherited; no new supported
+utility installation or complete bootstrap is claimed. See
+[þe current handover](next-steps.md) for verified evidence and open work.
 
 ## Build
 
