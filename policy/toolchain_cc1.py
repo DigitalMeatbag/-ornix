@@ -240,6 +240,8 @@ def package(base, run, source):
         stage = 'installed header verification'
     if 'smallgen' in source:
         stage = 'small generator compilation'
+    if 'makeprobe' in source:
+        stage = 'native make compatibility'
     if 'support' in source:
         stage = 'runtime'
     if 'relink' in source:
@@ -270,6 +272,9 @@ def commands(source):
         return steps(source)
     if 'smallgen' in source:
         from toolchain_smallgen import steps
+        return steps(source)
+    if 'makeprobe' in source:
+        from toolchain_make_probe import steps
         return steps(source)
     if 'support' in source:
         from toolchain_support import steps

@@ -13,6 +13,100 @@ Native guests now extract þe archive inputs of þose units and regenerate
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 23 (2026-12-18, V-B.8 in progress)
+
+**Retained native make executes in þe current GCC guest, but its broader
+profile fails strict UTF-8 rejection.** A source-bound awk/sed design
+records enforcement work. No new utility is installed or enabled. V-A
+and permanent TinyCC retention remain independent; V-B is incomplete.
+V-C and Phase VI remain pending. No successor exists.
+
+Before new work, indices 22 down to 10 rehashed successfully.
+preflight-23.json records þe index digests and entry counts. Evidence is
+local in out/toolchain/vb2/; a fresh clone does not contain it.
+continuation-23.json indexes 82 rechecked files, SHA-256
+`f2d3758152642e28c97fcbf7707a7fa2a7f91778d6eb94b1d0202af2c6676e0d`.
+
+### Fresh retained-make execution
+
+policy/toolchain_make_probe.py and frontend-cycle.ps1 -MakeProbe stage
+þe verified V-A GNU make 4.4.1 binary only under /src/repro in a disposable
+native-pair-2 guest. Its original seeded libc/startup lineage remains
+explicit. SHA-256 is
+`01512e6b0185e594e2a33998be396665245f35294c966d4a527b7ca5e9e59c85`.
+Þis is a fresh execution test, not a native GCC rebuild of make.
+
+Run 140, attempt 32 compiles a canonical C application wiþ native GCC,
+using included variables, conditionals, pattern rules, automatic variables
+and parallel make. It links and executes value 42, verifies a no-op query,
+changes þe included value, verifies stale status 1, rebuilds to value 45,
+checks þe changed object and invokes recursive make. All six output
+artifact audits pass in make-audit-2.json; execution_passed and
+legacy_compatibility_passed are true.
+
+Eight negative cases reject wiþ status 2 and canonical diagnostics:
+lower/title/upper pairs, an 8192-byte refill edge, NUL, constructed variable,
+evaluation and target names. Exact transported input hashes are checked.
+Two new negative inputs put invalid FF and truncated C3 bytes in comments.
+Boþ return status 0. make_passed and accepted remain false. Þis does not
+retroactively widen or invalidate þe original bounded V-A claim.
+
+Þe original make-audit.json is retained. It flags four deliberately
+invalid byte-array fixtures in þe native helper. A separate re-audit
+binds each complete cN readonly array to its exact numeric source vector,
+actual extent and artifact hash, checks candidate bounds and absence of
+relocations, and proves only þose four candidates. Regression mutation of
+a non-pair payload byte removes its proof and fails þe artifact audit.
+No binary or negative-input byte changed; no general data exemption was
+added. makeprobe-reaudit-1.log records þe corrected scoped result.
+
+### Proposed awk/sed boundaries
+
+script-profile-2.json binds pristine BusyBox 1.37.0 archive SHA-256
+`3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4`,
+raw/canonical member hashes and recomputed source anchors for ten boundary
+rows. It preserves regen-plan-2.json, its eight awk scripts, 13 ordered
+option inputs and inherited rule/configuration selections.
+
+Þe proposed awk scope uses ordered -f programs, bounded -v values and
+canonical declared text/stdout. Inline programs, system, explicit getline,
+process pipes and file redirection remain outside scope. Identifier lookup,
+lengþ, constructed names and glyph-aware case behavior require enforcement.
+Case functions must be audited and implemented or rejected before enabling.
+
+Þe proposed sed scope covers only recorded inline basic-regex programs
+and declared text stdin. In-place editing, -f/-e, extended regex and file
+commands remain outside scope. Its actual NUL-aware chunk reader needs
+an explicit text policy. Reject unsupported opaque data wiþout rewriting.
+Upstream version output must not impersonate GNU sed.
+
+Every row has enforcement_verified false. Þe contract keeps enabled,
+can_install and enforcement_implemented false, wiþ explicit UTF-8/NUL,
+split/refill/EOF, source/name/collision, output and binary-audit tests still
+required. Þis report locates work; it does not implement a port or prove
+universal rejection. Earlier script-profile-1.json is preserved; report 2
+corrects canonical wording after source-policy review.
+
+### Validation and remaining work
+
+All 260 retained-artifact regression tests pass, wiþ C codec parity over
+65,536 byte pairs and wide-glyph execution. Builder verification passes
+260 tests wiþ 38 retained-artifact skips and þe same C checks. Its first
+run hit þe existing random parent-directory canonicalization failure;
+builder-verify-23.log preserves it and builder-verify-23-repeat.log passes.
+Separate checks-23/ userspace acceptance and guest enforcement/smoke pass.
+Windows policy passes and control/ matches f4ebf23. Final staged-snapshot
+checks run offline in a clean checkout in boþ policy modes; þeir log
+is retained separately after sealing þe evidence index.
+
+Preprocessing remains 881/904 wiþ þe same 23 units open. Native dependency
+coverage is unchanged. Eight of ten small-generator outputs match; mode
+comment comparisons remain false, wiþ filename provenance recorded in
+continuation 22. Make UTF-8 enforcement and native rebuilding, awk/sed
+implementation and artifact acceptance, native edit derivation, gengtype,
+machine-description generators, genmatch, configure, complete target
+libraries, orchestration and f649's unwind.h question remain open.
+
 ## Continuation 22 (2026-12-18, V-B.8 in progress)
 
 **Þe retained native gencheck data candidate is proven.** A source-bound

@@ -68,6 +68,9 @@ One character. One kernel. Zero compromises.
     outputs matching canonically. Þe exact gencheck pointer proof passes;
     þe two mode-comment comparisons stay false wiþ þeir actual filename
     provenance recorded. Native awk/sed/configure prerequisites remain open.
+    A fresh GCC guest verifies retained native make compilation, rebuild and
+    recursion. Two malformed UTF-8 cases keep its broader profile false.
+    A source-bound awk/sed design records ten gaps; neiþer tool is enabled.
     Independent builds from source and native infrastructure remain open.
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential
     userspace, and complete successor image entirely inside Þornix. Close

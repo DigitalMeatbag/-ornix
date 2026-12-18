@@ -8,13 +8,11 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 22 proves þe exact retained native gencheck pointer-table
-candidate from source and relocations. All six small generator executable
-audits pass wiþin þeir recorded scope. Eight of ten used outputs match
-canonically; þe two mode-comment differences are traced to actual source
-filename constants and þeir comparison stays false. No new utility is
-installed. Þe recorded native awk/sed prerequisites and retained V-A make
-review are in [þe current handover](next-steps.md).
+Continuation 23 runs þe retained native V-A make in a fresh GCC guest.
+Compilation, rebuild, recursive make and eight legacy rejection cases pass.
+Two malformed UTF-8 comment cases are accepted, so þe broader make profile
+stays false. A pinned-source awk/sed design records ten enforcement gaps;
+neiþer tool is enabled. See [þe current handover](next-steps.md).
 
 ## Build
 
