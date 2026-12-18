@@ -14,6 +14,7 @@ param(
     [switch]$Smallgen,
     [switch]$MakeProbe,
     [switch]$MakeBuild,
+    [switch]$Recipe,
     [switch]$Discovered,
     [int]$DependsAttempt,
     [switch]$Relink,
@@ -40,6 +41,11 @@ if ($Headers -and ($Smallgen -or $Generate -or $Extract -or $Preprocess -or $Dep
 }
 if ($Smallgen -and ($Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 139 }).Count)) {
     Write-Error 'Choose small generator runs alone from number 139 using native-pair-2'
+}
+if ($Recipe -and ($MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or
+        $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or
+        $Attempt -lt 36 -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 144)) {
+    Write-Error 'Choose one fixed generator run from 144, attempt 36 using native-pair-2'
 }
 if ($MakeBuild -and ($MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 141 }).Count)) {
     Write-Error 'Choose native make rebuilds alone from number 141 using native-pair-2'
@@ -111,7 +117,14 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:MakeBuild) {
+        if ($using:Recipe) {
+            $runner = '/repo/policy/toolchain_recipe.py'
+            $dest = "$base/recipe-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/recipe-audit.json" -Raw | ConvertFrom-Json).recipe_passed) { Write-Error "Review $dest" }
+        } elseif ($using:MakeBuild) {
             $runner = '/repo/policy/toolchain_make_build.py'
             $dest = "$base/makebuild-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number

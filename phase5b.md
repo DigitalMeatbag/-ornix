@@ -9,9 +9,108 @@ checks, including byte-identical C driver reproduction. Boþ installed native
 frontends reproduced from projected inputs. Native preprocessing now covers
 881 of 904 units, and native `gcc -M` reproduces þeir dependency lists.
 Native guests now extract þe archive inputs of þose units and regenerate
-þe GMP tables. See [next steps](next-steps.md) for þe open units.
+þe GMP tables, parameter files and all-tree.def. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 25 (2026-12-18, V-B.8 in progress)
+
+Run 144/attempt 36 regenerated params.list, params.options and all-tree.def
+byte for byte against canonical projections of pinned seed outputs. Native
+make from 143/35 ran a fixed recipe. Native GCC performed preprocessing.
+A private C program implements only þe two required filtering operations.
+BusyBox sed and awk remain disabled. No installation, native configure,
+independent language selection or additional frontend units are claimed.
+Preflight rehashed indices 24 down to 10 before changes.
+
+### Native generator scope
+
+policy/toolchain_recipe.py binds script-profile-2.json, regen-plan-2.json,
+þe retained GCC Makefile, original archive input digests, projected headers
+and params.def, þe four ordered language files and all comparison bytes.
+Run offline using engine/frontend-cycle.ps1 -Installation native-pair-2
+-Attempt 38 -Numbers 146 -Recipe for a fresh repeat. Use unused numbers
+for later runs. Preparation and audit deliberately return 2.
+
+scope-25.json traces eight pinned make sources from 143/35. In main.c,
+option decoding and imported make flags can affect parsing. variable.c
+builds child environments. guest/recipe.c invokes execve wiþ fixed -rR,
+silent mode, one absolute recipe and target all, supplying only PAÞ and
+LC_ALL. No user option, assignment, make flag or inherited environment
+enters make via þis driver. read.c snapshots source and can dispatch load.
+function.c implements file, shell, eval and wildcard. expand.c and
+strcache.c process constructed text and names. Þe exact Recipe digest
+excludes includes, load, variables, builtins, substitutions and user targets.
+job.c still executes fixed commands via þe guest shell for redirection.
+output.c can publish diagnostics. Guests must return empty compile, make,
+rejection and session diagnostics and exact output inventories. Þis limit
+applies to þe private orchestration in a fresh guest. Direct invocation of
+make remains outside þis restriction. It is separate from þe 143/35
+application, recursion and boundary tests.
+
+Þe driver accepts no file operands. It checks complete declared text up to
+1 MiB, requires final LF, rejects NUL and malformed/noncanonical bytes even
+in discarded directives, and validates output before writing. Tree mode
+requires þe exact language stream and strips þe staged source prefix.
+Temporary files stay private. Shell redirection can create empty files
+on failure. Only a complete successful audit counts as reproduction.
+Host tests cover refill edges, late rejection, unsupported modes, changed
+language order and EOF. Guest evidence includes a rejected -f invocation,
+boþ CPP intermediates, tree suffix, complete products and a static driver
+wiþ zero ELF candidates. See recipe-144-36/guest/recipe-audit.json.
+
+### Host BusyBox differential replay
+
+policy/toolchain_awk_replay.py runs only on þe offline builder. It verifies
+eight programs, all 13 ordered option files, repeated -f arguments and
+header_name assignments. Þe recorded pass command also needs
+config/i386/i386-passes.def after passes.def. Þis extra member is verified
+against þe pinned GCC archive. awk-25/report.json records arguments,
+digests, statuses and comparisons alongside raw outputs and stderr.
+Þe private host grammar adapter projects only þe lengþ call token from
+verified source. No legacy builtin is exposed to guests.
+
+All six original outputs match. Only i386-builtin-types.inc matches in
+þe canonical replay. opt-functions.awk line 77 rejects nþ_arg and
+gen-pass-instances.awk line 67 rejects RLENGÞ. Þe optionlist command exits zero but displaces 128 of 2,051
+records. policy/toolchain_script_scope.py compares LF records including
+duplicates and checks keys before byte 28. All multiplicities match, wiþ no
+canonical collision among 1,593 distinct keys. For example, fmaþ-errno
+moves in byte sorting. Preserve exact ordering as an open requirement.
+Do not sort comparison outputs or accept option index drift. Native awk
+still needs canonical token recognition, strict stream, key and mode gates,
+output validation and executable audit. No script utility is enabled.
+
+### Collation experiment and repeat
+
+policy/toolchain_option_order.py independently builds records from
+þe 13 pinned projected .opt inputs before sorting. Byte ordering yields
+þe observed canonical awk failure exactly. Assigning numeric comparison
+weights (116,104) to þ and (84,72) or (84,104) to Þ yields þe canonical
+reference exactly in boþ models, wiþ no distinct record sharing a key.
+order-25.json is a host experiment limited to þis inventory. It makes
+no modification to awk output and establishes no universal choice of
+uppercase weights. Keep þe raw failed comparisons.
+
+An initial dispatcher conflated a string checksum recipe in frontend
+link manifests wiþ þe new generator record. Retained fixture test_recipes
+caught þe error. See fixture-25.log and code-25/. Þe corrected dispatcher
+requires þe generator mapping and its identifying fields. See
+code-25-final/ and fixture-25-final.log. Run 145/37 independently repeats
+144/36 after þe correction. Rechecking 144/36 wiþ þe final dispatcher
+produces an identical audit (recheck-144.log). Host differential replay,
+source scope and order experiments repeat exactly (differential-25.log). repeat-25.json checks boþ audits and byte
+identity of nine staged inputs excluding run metadata and all 12 returned
+artifacts, including þe static driver and CPP streams.
+
+Validation included all 272 retained tests, builder tests wiþ 38 expected
+skips, C codec and wide glyph checks, separate checks-25/ guest acceptance
+and enforcement, Windows policy and frozen control. Builder working-tree
+policy reported nested frozen controls in four untracked Claude worktrees.
+Preserved þat log and checked a clean offline index export in boþ modes.
+
+continuation-25.json indexes 131 rechecked files, SHA-256
+`327e4f0c0ef78102aee7456f370ea4ba41cc6ab14f1e4b75028856c11d86f8b5`.
 
 ## Continuation 24 (2026-12-18, V-B.8 in progress)
 

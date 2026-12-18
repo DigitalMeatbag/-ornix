@@ -222,6 +222,12 @@ def prepare(base, run, tool='cc1', installed=None, index=None):
     package(base, run, source)
 
 
+def fixed_generator(source):
+    # Compiler links store a checksum command string under recipe.
+    recipe = source.get('recipe')
+    return isinstance(recipe, dict) and {'profile', 'make', 'canonical'} <= recipe.keys()
+
+
 def package(base, run, source):
     installed = source.get('installation', base + '/native-installed-1')
     image(run + '/inputs', installed + '/package', installed + '/guest/acceptance.json',
@@ -240,6 +246,8 @@ def package(base, run, source):
         stage = 'installed header verification'
     if 'smallgen' in source:
         stage = 'small generator compilation'
+    if fixed_generator(source):
+        stage = 'fixed generators'
     if 'makebuild' in source:
         stage = 'native make rebuild'
     if 'makeprobe' in source:
@@ -274,6 +282,9 @@ def commands(source):
         return steps(source)
     if 'smallgen' in source:
         from toolchain_smallgen import steps
+        return steps(source)
+    if fixed_generator(source):
+        from toolchain_recipe import steps
         return steps(source)
     if 'makebuild' in source:
         from toolchain_make_build import steps
