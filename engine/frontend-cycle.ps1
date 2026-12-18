@@ -10,6 +10,8 @@ param(
     [switch]$Depends,
     [switch]$Extract,
     [switch]$Generate,
+    [switch]$Headers,
+    [switch]$Smallgen,
     [switch]$Discovered,
     [int]$DependsAttempt,
     [switch]$Relink,
@@ -30,6 +32,12 @@ if ($Extract -and ($Preprocess -or $Depends -or $Installation -ne 'native-pair-2
 if ($Generate -and ($Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
         $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 137 }).Count)) {
     Write-Error 'Choose generator runs alone from number 137 using native-pair-2'
+}
+if ($Headers -and ($Smallgen -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 138 }).Count)) {
+    Write-Error 'Choose header runs alone from number 138 using native-pair-2'
+}
+if ($Smallgen -and ($Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 139 }).Count)) {
+    Write-Error 'Choose small generator runs alone from number 139 using native-pair-2'
 }
 if ($Discovered -and (!$Preprocess -or $DependsAttempt -lt 1)) {
     Write-Error 'Discovered lists require preprocessing and an audited dependency attempt'
@@ -88,7 +96,21 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:Generate) {
+        if ($using:Smallgen) {
+            $runner = '/repo/policy/toolchain_smallgen.py'
+            $dest = "$base/smallgen-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/smallgen-audit.json" -Raw | ConvertFrom-Json).smallgen_passed) { Write-Error "Review $dest" }
+        } elseif ($using:Headers) {
+            $runner = '/repo/policy/toolchain_headers.py'
+            $dest = "$base/headers-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/headers-audit.json" -Raw | ConvertFrom-Json).headers_passed) { Write-Error "Review $dest" }
+        } elseif ($using:Generate) {
             $runner = '/repo/policy/toolchain_generate.py'
             $dest = "$base/generate-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number
@@ -175,7 +197,7 @@ $failed = $group | Where-Object State -ne 'Completed'
 $group | Receive-Job -ErrorAction Continue
 $group | Remove-Job
 if ($failed) { Write-Error 'Review failed cycle jobs' }
-if (!$Preprocess -and !$Depends -and !$Extract -and !$Generate -and !$Links -and !$Support -and !$Relink -and $Numbers.Count -eq 20) {
+if (!$Preprocess -and !$Depends -and !$Extract -and !$Generate -and !$Headers -and !$Smallgen -and !$Links -and !$Support -and !$Relink -and $Numbers.Count -eq 20) {
     $runs = @(0..19 | ForEach-Object { "/$base/cycle-batch-$_-$Attempt" })
     if ([IO.File]::Exists("$repo/$index")) { Write-Error "Retained index $index" }
     docker run @mounts /repo/policy/toolchain_frontend_batches.py "/$base/frontend-sources-2" "/$index" @runs --consolidate

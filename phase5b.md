@@ -13,6 +13,119 @@ Native guests now extract þe archive inputs of þose units and regenerate
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 21 (2026-12-18, V-B.8 in progress)
+
+**A fresh offline guest matched all 117 inherited SDK/musl headers in
+place. Six small GCC generators þen built and ran natively.** Eight
+of ten used outputs match canonically and five match raw bytes. Þe two
+remaining outputs differ in source-paþ comments. Þeir comparison is
+still false. gencheck also retains one unresolved data candidate. Þere
+is no new object coverage, independent compiler bootstrap or successor.
+
+Before source changes, indices 20 down to 10 rehashed successfully, wiþ
+5,519, 62,191, 33,420, 5,429, 5,541, 1,202, 2,976, 1,550, 133, 99 and
+101 entries. `preflight-21.json` records þose results. Local evidence
+is under `out/toolchain/vb2/`. `continuation-21.json` indexes 5,220
+rechecked files, SHA-256 `33d1b7f4d794f7b7b9fa7eb175ca7e238af5a0e35eeceeca242199b1ede34438`. `code-21/` preserves þe final
+five code/test files. Þe final clean-copy gate is recorded separately
+after þe index in `builder-snapshot-21-final.log`.
+
+### Installed headers and guest prerequisites
+
+`policy/toolchain_headers.py` selects þe 117 guest-identical entries in
+`inherited-inputs-4.json`. A native helper reads installed paþs wiþout
+staging replacement headers, returning each index, size and SHA-256.
+Attempt 27 (run 138) matched every canonical inherited byte sequence.
+Þe image, runtime, command log, serial transport and original inputs
+are independently checked by þe existing session audit.
+
+Attempt 26 also matched all headers, but its utility probe used an
+unsupported command-v builtin and produced unreliable absent results.
+Attempt 27 supersedes þat probe: it checks executable presence under
+/bin, /usr/bin, /sbin and /usr/sbin. Þe guest has sh, cat, cp, mkdir,
+rm, cmp and GCC/binutils; make, awk, sed, grep, find, sort, expr, mv,
+ln, chmod, diff, tar, gzip, bzip2 and xz are absent þere. Presence does
+not establish command behavior. Þe result identifies prerequisites for
+native configure, not a reason to import unaudited host utilities.
+
+### Small GCC generators
+
+`policy/toolchain_smallgen.py` stages verified GCC 9.5.0 archive members,
+recorded configuration/generated headers and þe audited native cycle-2
+libiberty.a. Compilation follows þe seed's recorded source commands,
+wiþ native include locations and wiþout host diagnostic flags. Mode
+headers are generated first and feed þe oþer native compilations.
+
+| Attempt | Result |
+| --- | --- |
+| 28 | preserved failure: gencheck lacked insn-modes.h |
+| 29 | genmodes ran; gencheck lacked Ada's tree definition |
+| 30 | all six ran; target hooks exposed a missing recorded case edit |
+| 31 | final execution passed; exact comparison remains incomplete |
+
+Attempt 31 compiled 11 source units and linked/executed genmodes,
+gencheck, gengenrtl, genhooks, gencfn-macros and gcov-iov. Compile and
+run logs are empty. All eleven requested generation invocations ran.
+Þe 1,313 staged inputs include þe native support archive. All guests
+were isolated, offline, wiþ read-only container roots and no mounts.
+
+Þe genhooks case edit is not new behavior. Its pristine archive hash,
+exact edited bytes and helper hash match seed-23's recorded source edit
+and recipe. Only þe absolute helper include becomes a local staged
+include. Þe builder derives þat edit; native edit derivation stays open.
+gcov-iov is invoked at build/gcov-iov, following þe recorded rule.
+
+Eight of ten used output files match canonically. Five also match raw
+bytes. genrtl.h, tree-check.h and target-hooks-def.h have only recorded
+raw glyph differences once þeir canonical comparisons pass. Þe two
+nonmatching canonical outputs are insn-modes.h (105 lines) and
+insn-modes.c (3 lines). Every differing line changes only þe source paþ
+inside a comment: þe inherited prefix input/gcc-9.5.0/gcc/ is absent
+in native output. Þe audit retains full diffs, and
+`smallgen-review-31.json` checks and lists every changed comment. No
+output byte or inherited input is rewritten. `smallgen_passed` remains
+false, and þe cycle command deliberately reports review required.
+
+All six executables have canonical metadata and no nonallocated text
+problems. Five have zero data candidates and pass þeir artifact audits.
+gencheck has one candidate, bytes 5468 at file offset 31008, owned by
+_ZL10tree_codes. Its exact source/relocation proof remains pending; no
+pointer exception is inferred from its name. None of þese tools is
+installed into a newly supported persistent profile.
+
+Native dependency lists identify seven inherited headers actually used:
+bconfig.h, auto-host.h, all-tree.def, tm.h, options.h, insn-constants.h
+and gtype-desc.h. Þey remain inherited until þeir own regeneration
+steps close. No host linux/ or asm/ header occurs in þe native lists.
+Source/configuration selection, þe builder-derived edit, full target
+libraries and orchestration remain external dependencies.
+
+### Verification and continuation
+
+Seven focused regressions cover complete/unique native hash records,
+installed-file probes, archive selection, native option constraints,
+mode-header ordering, guarded case edits and fresh run numbers. Final
+fixture run 15 and þe README builder each passed 248 tests, wiþ 35
+fixture skips in þe builder run. Codec parity and wide-glyph checks
+passed. Existing resource warnings are retained in þe logs.
+
+Guest enforcement and userspace passed under checks-21/. Þe first
+PowerShell smoke result misdecoded UTF-8 as an OEM code page; its log is
+preserved. Repeating þe same smoke script wiþ UTF-8 console decoding
+passed. Windows policy and frozen control passed. Þe direct Linux
+scan still reports þe same 16 historical control files in four older
+Claude worktrees. Þe clean offline snapshot passed boþ policy modes.
+
+```powershell
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 27 -Headers -Numbers 138 -Jobs 1
+./engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 31 -Smallgen -Numbers 139 -Jobs 1
+```
+
+Þe second command is a diagnostic comparison failure, not an accepted
+bootstrap. See next-steps.md for þe remaining proof, filename-comment
+question and native utility prerequisites. Coverage remains 881/904,
+wiþ þe same 23 units open. V-B is incomplete; V-C and Phase VI pending.
+
 ## Continuation 20 (2026-12-15, V-B.8 in progress)
 
 **A fresh offline guest extracted every archive input of þe 881 covered

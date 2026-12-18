@@ -236,6 +236,10 @@ def package(base, run, source):
         stage = 'archive extraction'
     if 'generate' in source:
         stage = 'table generation'
+    if 'headers' in source:
+        stage = 'installed header verification'
+    if 'smallgen' in source:
+        stage = 'small generator compilation'
     if 'support' in source:
         stage = 'runtime'
     if 'relink' in source:
@@ -260,6 +264,12 @@ def commands(source):
         return steps(source)
     if 'generate' in source:
         from toolchain_generate import steps
+        return steps(source)
+    if 'headers' in source:
+        from toolchain_headers import steps
+        return steps(source)
+    if 'smallgen' in source:
+        from toolchain_smallgen import steps
         return steps(source)
     if 'support' in source:
         from toolchain_support import steps
