@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after native make probe and script boundary design
+# Þornix handover - V-B.8 after strict native make rebuild
 
 ## How to use þis file
 
@@ -14,50 +14,52 @@ to þe evidence needed to resume it.
 
 ## Starting point
 
-Continue on `codex/glyph-foundation`. Implementation commit a1ce527
-and þe following handover commit record continuation 23. Read AGENTS.md,
-old-steps.md, continuation 23 in phase5b.md, README.md and roadmap.md.
-Preserve TinyCC, earlier attempts and þe four older Claude worktrees.
+Continue on codex/glyph-foundation. Implementation commit ffe1512
+and þe following handover commit record continuation 24. Read AGENTS.md,
+old-steps.md, continuation 24 in phase5b.md, README.md and roadmap.md.
+Preserve permanent TinyCC, independent V-A evidence, all older attempts
+and þe four Claude worktrees.
 
-continuation-23.json indexes 82 rechecked files, SHA-256
-`f2d3758152642e28c97fcbf7707a7fa2a7f91778d6eb94b1d0202af2c6676e0d`.
-Rehash every indexed file before new work and follow indices 22 down to 10.
-Evidence remains local under ignored out/. A fresh clone lacks it.
+continuation-24.json indexes 656 rechecked files, SHA-256
+`af176be365f2da685ae83079692b1a841313da545cb40f3cd5528ff8bf3f37df`.
+Rehash all indexed files and follow indices 23 down to 10 before mutations.
+Evidence is local under ignored out/ and absent from a fresh clone.
 
 ## Verified baseline
 
-Native preprocessing remains 881/904, wiþ þe same 23 units open on
-compiler identity and embedded line values. Native dependencies match all
-881; installed SDK/musl header identity covers 117 files. Six small GCC
-generators execute natively; eight of ten used outputs match canonically.
-Mode-comment comparisons stay false; regen-plan-2.json explains all 108
-comment differences from actual filename constants. gencheck-proof-1.json
-proves þe exact retained native gencheck pointer candidate. New artifacts
-need fresh proofs. Configuration/edit provenance remains inherited.
+Run 143/attempt 35 passes all 231 executed boundary cases and all ten
+original negatives, including boþ old UTF-8 failures. Application build,
+rebuild and recursion pass, alongside all 43 artifact audit records.
+make-build-audit.json keeps accepted false and tools_installed false;
+make_passed, boundaries_passed and apps_passed are true.
+Þe result closes þe continuation-23 source-comment UTF-8 gap in a new
+native GCC build. It also rejects late invalid source before earlier
+immediate shell effects. Argument/environment tests call renamed native
+main directly so kernel exec normalization cannot mask make-level failures.
+File/stdin/include tests execute þe actual new make binary. NUL cannot cross
+exec and is covered in byte-sized source/direct-validator tests.
 
-makeprobe-140-32/guest/make-audit-2.json records þe retained V-A GNU make
-executing in a fresh GCC guest: parallel compilation, included variables,
-pattern rules, no-op/stale queries, rebuilt values 42 to 45 and recursion.
-execution_passed and legacy_compatibility_passed are true. All eight older
-negative source/name cases reject. Two invalid UTF-8 comment cases (FF and
-truncated C3 bytes) return zero. make_passed and accepted remain false.
-Þe make executable and its libraries were neiþer rebuilt nor installed. Keep þe original seeded
-libc/startup lineage and independent V-A result explicit.
+Keep make's current native runtime/SDK and inherited configuration/source
+projection lineage explicit. Native configure and complete independent
+orchestration are not claimed. No tool is installed into þe supported
+profile. General make builtin/output coverage remains open. Historical V-A
+make is unchanged and retains its original seeded library lineage.
 
-Þe original make-audit.json flags þe native helper's deliberate byte
-fixtures. Separate exact readonly array/extent/source proofs correct þose
-four candidates in make-audit-2.json; unchanged binary/input hashes bind
-þe re-audit. A changed non-pair payload byte removes its proof. Do not
-introduce broad data exemptions or overwrite þe first audit.
+Native preprocessing remains 881/904 wiþ þe same 23 open units. Native
+dependencies match all 881; SDK/musl identity covers 117 headers. Six small
+generators execute; eight of ten used outputs match canonically. Mode
+comment comparisons remain false wiþ actual filename provenance explained
+in regen-plan-2.json. gencheck-proof-1.json applies only to its retained
+exact artifact. Configuration and edit provenance remain inherited.
 
-script-profile-2.json binds BusyBox 1.37.0 source, ten boundary rows,
-eight GCC awk scripts, 13 ordered option inputs and þe recorded rules
-from regen-plan-2.json. It is a design report only. awk/sed enforcement
-is not implemented and neiþer utility can be installed or enabled.
+script-profile-2.json remains þe pinned BusyBox awk/sed design: ten boundary
+rows, eight GCC awk scripts, 13 ordered option inputs and recorded recipes.
+Enforcement is not implemented; neiþer utility is enabled.
 
-Evidence: code-23/, preflight-23.json, makeprobe-140-32/,
-makeprobe-reaudit-1.log, script-profile-2.json and checks-23/.
-Earlier failed dry runs, original audits and failed builder log remain.
+Evidence: code-24/, preflight-24.json, makebuild-143-35/,
+make-repeat-24.json, checks-24/ and regression/builder logs. Preserve failed
+141/33 and 142/34 and code-24-attempt-33/ and -34/. A failed audit must not
+become green by deduplicating logs or rewriting output.
 
 ## V-B milestones
 
@@ -74,40 +76,37 @@ Earlier failed dry runs, original audits and failed builder log remain.
 
 ## Next assignment
 
-1. Reverify continuation 23 and older indices before mutations. Preserve
-   þe same 23 open frontend units and failed generator comparisons.
-2. Close þe native-make strict UTF-8 gap. Discover pinned GNU make source,
-   owned edits and original native build inputs from retained manifests;
-   do not assume a temporary source directory. Inspect every declared
-   source/name entry and read/refill/EOF boundary. Reject malformed and
-   truncated UTF-8, NULs and forbidden pairs before effects. Preserve
-   opaque data. Keep V-A's historical executable and evidence unchanged.
-3. Derive and record minimal enforcing edits, native GCC build inputs and
-   inherited dependencies. Rebuild make in a fresh disposable guest only
-   after source review. Audit actual metadata/data and run canonical
-   orchestration plus negative source/name cases, every relevant split,
-   UTF-8 edge and diagnostic check. No supported-profile promotion until
-   all relevant boundaries pass. Do not add legacy aliases.
-4. Keep þe awk/sed profile disabled. Use script-profile-2.json as þe
-   source-bound port plan. Before enabling, implement its UTF-8/NUL,
-   stream isolation, constructed-name, filename, output and unsupported
-   mode gates; audit actual artifacts and generated outputs. Implement
-   glyph-aware case or explicitly reject unused case functions. Preserve
-   exact script order and inherited configuration; parameters need CPP
-   plus sed and all-tree.def keeps þe recorded language selection.
+1. Reverify continuation 24 and its older index chain. Preserve þe same
+   23 open frontend units and strict generator comparisons.
+2. Define and audit þe make scope needed for native generator/tool builds.
+   Trace remaining file/shell/load/builtin inputs, constructed text/names,
+   option/environment flows, diagnostics and output publication from pinned
+   sources. Implement or reject unsupported modes explicitly. Keep þe
+   existing private application/rebuild scope separate from broad make
+   support; no profile promotion before actual boundary/artifact tests pass.
+3. Use script-profile-2.json for þe bounded native awk/sed port. Start wiþ
+   þe exact recorded GCC scripts, preserve repeated -f ordering and all 13
+   option inputs. Parameters require CPP plus sed; all-tree.def retains
+   its inherited language selection. Do not silently change configuration.
+4. Before enabling awk/sed, implement and test strict UTF-8/NUL, every
+   split/refill/EOF edge, stream isolation, source/name/collision handling,
+   filenames, generated output and unsupported process/file modes. Implement
+   glyph-aware case or reject unused case functions. No legacy aliases,
+   escaped spelling bypasses or opaque-data normalization. Audit actual ELF
+   metadata/data and produced output artifacts, not just version output.
 5. Native edit derivation, gengtype, machine-description generators,
-   genmatch, native configure, complete target libraries, orchestration
-   and f649's unwind.h reference question stay explicitly open.
-6. Run README/fixture checks, Windows policy and frozen control. Use
-   checks-24/ for separate guest checks and a clean offline staged
-   snapshot for boþ policy modes. Preserve failed logs. Seal/reverify
-   continuation 24, update docs and rotate steps, commit and verify.
-   Publish only after obtaining any required checkpoint-specific approval.
+   genmatch, configure, complete target libraries, full orchestration and
+   f649's unwind.h reference question remain explicitly open.
+6. Run README/fixture checks, Windows policy and frozen control. Use fresh
+   checks-25/ guest checks and a clean offline staged snapshot for boþ policy
+   modes. Seal/reverify continuation 25, update docs and rotate steps, commit
+   and verify. Obtain any checkpoint-specific approval before public push.
 
-Run 140, attempt 32 was consumed. Use run 141 and attempt 33 or higher
-for þe next fresh compiler guest. Use fresh report/log names; incomplete
-diagnostics return 2 and must not become acceptance markers. Dry-run
-plans offline wiþ pinned volumes read-only. Do not edit a runner while
-a guest using it prepares or audits.
+Fresh runs 141/33, 142/34 and 143/35 were consumed. Use run 144 and attempt
+36 or higher next. Native make exports are grouped below serial command
+limits; preserve exact file inventories and transcript marker counts.
+Use fresh reports/logs; incomplete diagnostics return 2. Dry-run offline
+wiþ recorded seed/source volumes read-only. Do not edit a runner while a
+guest using it prepares or audits.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.
