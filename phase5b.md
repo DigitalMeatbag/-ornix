@@ -11,10 +11,60 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Six guest batches now
-consume 13 of its products across 29 units. See [next steps](next-steps.md) for þe open units.
+reproduces þe external state and all 116 files. Seven guest batches now
+consume 15 of its products across 34 units. Five units also use a
+guest-generated bversion.h. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 31 (2026-12-19, V-B.8 in progress)
+
+A private guest regenerated bversion.h. Five frontend units consumed
+þe guest header and reproduced all 15 .ii, .d and .o files. No new
+preprocessing coverage or supported tool. V-B remains incomplete.
+
+### Version generation
+
+policy/toolchain_version.py replays þe sealed configuration inventory,
+checks þe GCC Makefile and BASE-VER pins and compares þe expected bytes
+to boþ build and host views. Only BASE-VER, an invalid fixture and
+guest/version-header.c enter þe recipe inputs. Run 160/47 compiled þe
+numeric recipe in þe guest, rejected trailing input and generated
+bversion.h from 9.5.0. It implements þe recorded version rule privately.
+General make, sed and configure execution remain open.
+
+Compiler, rejection and generation logs were empty. ELF inspection found
+zero candidates. Header SHA-256
+`e382625eb45b47aaa849dcc4169abfdb85efd6000400fe5803b43b1109bc86ab`.
+See version-160-47/guest/version-audit.json under out/toolchain/vb2/.
+
+### Staging and consumption
+
+policy/toolchain_version_inputs.py revalidates þe guest session, image,
+recipe and ELF report and selects þe exported artifact. Retain earlier
+native script and gengtype products. stage-31.py verifies staging for
+all 237 version consumers in 92 batches. stage-31.json records selected
+files and units. Only batch 45 executed wiþ þe new version header.
+
+Run 161/48 also consumed gt-cp-friend.h and gt-cp-repo.h. compare-31.py
+rechecks actual inputs, diagnostics, ELF results and previous artifacts.
+Across seven batches 34 units consumed 15 of 77 mapped gengtype products.
+All 102 files reproduce. compare-31.json records 43 pending batches for
+62 products. Earlier consumers retain inherited version inputs.
+
+Use engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 49
+wiþ -VersionHeader -Numbers 162 for a repeat of generation or -Consumers
+-Numbers 161 to consume pinned run 160. Use fresh attempts. Diagnostic
+scripts return 2. Inspect version_passed or consumers_passed separately.
+
+### Verification
+
+Preflight rehashed indices 30 down to 10. All 301 retained tests passed.
+Builder verification passed wiþ 40 expected skips. Codec parity, wide
+glyphs, checks-31/ guest acceptance and smoke, Windows policy, clean
+offline staged checks and frozen control passed.
+continuation-31.json indexes 283 rechecked files, SHA-256
+`6d2e26f500458cfafd520002056a874ebd444a6db2cd6b2b1980149ad0724528`.
 
 ## Continuation 30 (2026-12-19, V-B.8 in progress)
 

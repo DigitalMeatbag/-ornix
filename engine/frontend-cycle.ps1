@@ -18,6 +18,7 @@ param(
     [switch]$AwkProbe,
     [switch]$Consumers,
     [switch]$Gtype,
+    [switch]$VersionHeader,
     [switch]$ExecuteGenerator,
     [switch]$Discovered,
     [int]$DependsAttempt,
@@ -46,6 +47,12 @@ if ($Headers -and ($Smallgen -or $Generate -or $Extract -or $Preprocess -or $Dep
 if ($Smallgen -and ($Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 139 }).Count)) {
     Write-Error 'Choose small generator runs alone from number 139 using native-pair-2'
 }
+if ($VersionHeader -and ($Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or
+        $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or
+        $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or
+        $Attempt -lt 47 -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 160)) {
+    Write-Error 'Choose one version header run from 160, attempt 47 using native-pair-2'
+}
 if ($ExecuteGenerator -and (!$Gtype -or $Numbers[0] -lt 153)) {
     Write-Error 'Use a fresh gengtype execution run from 153'
 }
@@ -57,9 +64,9 @@ if ($Gtype -and ($Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakePr
 if ($Consumers -and ($AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or
         $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
         $Support -or $Relink -or $Attempt -lt 40 -or !$Numbers.Count -or
-        @($Numbers | Where-Object { $_ -notin 148,149,154,155,156,157,158,159 -or ($_ -ge 158 -and $Attempt -lt 46) -or ($_ -ge 154 -and $Attempt -lt 45) }).Count -or
+        @($Numbers | Where-Object { $_ -notin 148,149,154,155,156,157,158,159,161 -or ($_ -eq 161 -and $Attempt -lt 48) -or ($_ -ge 158 -and $Attempt -lt 46) -or ($_ -ge 154 -and $Attempt -lt 45) }).Count -or
         @($Numbers | Sort-Object -Unique).Count -ne $Numbers.Count)) {
-    Write-Error 'Choose native consumer runs 148/149 from attempt 40 or 154-157 from attempt 45 or 158-159 from attempt 46 using native-pair-2'
+    Write-Error 'Choose native consumer runs 148/149 from attempt 40 or 154-157 from attempt 45 or 158-159 from attempt 46 or 161 from attempt 48 using native-pair-2'
 }
 if ($AwkProbe -and ($Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or
         $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or
@@ -141,7 +148,14 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:Gtype) {
+        if ($using:VersionHeader) {
+            $runner = '/repo/policy/toolchain_version.py'
+            $dest = "$base/version-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/version-audit.json" -Raw | ConvertFrom-Json).version_passed) { Write-Error "Review $dest" }
+        } elseif ($using:Gtype) {
             $runner = '/repo/policy/toolchain_gtype.py'
             $dest = "$base/gtype-$number-$attempt"
             $parameters = @("/$base", "/$dest", "$number")

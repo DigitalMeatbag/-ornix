@@ -246,6 +246,8 @@ def package(base, run, source):
         stage = 'installed header verification'
     if 'smallgen' in source:
         stage = 'small generator compilation'
+    if 'version_header' in source:
+        stage = 'private version header'
     if 'gtype' in source:
         stage = 'private gengtype ' + source['gtype']['mode']
     if 'awk_probe' in source:
@@ -287,6 +289,9 @@ def commands(source):
     if 'smallgen' in source:
         from toolchain_smallgen import steps
         return steps(source)
+    if 'version_header' in source:
+        from toolchain_version import steps
+        return steps()
     if 'gtype' in source:
         from toolchain_gtype import steps
         return steps(source)
