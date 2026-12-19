@@ -17,6 +17,8 @@ param(
     [switch]$Recipe,
     [switch]$AwkProbe,
     [switch]$Consumers,
+    [switch]$Gtype,
+    [switch]$ExecuteGenerator,
     [switch]$Discovered,
     [int]$DependsAttempt,
     [switch]$Relink,
@@ -43,6 +45,14 @@ if ($Headers -and ($Smallgen -or $Generate -or $Extract -or $Preprocess -or $Dep
 }
 if ($Smallgen -and ($Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 139 }).Count)) {
     Write-Error 'Choose small generator runs alone from number 139 using native-pair-2'
+}
+if ($ExecuteGenerator -and (!$Gtype -or $Numbers[0] -lt 153)) {
+    Write-Error 'Use a fresh gengtype execution run from 153'
+}
+if ($Gtype -and ($Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or
+        $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or
+        $Links -or $Support -or $Relink -or $Attempt -lt 41 -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 150)) {
+    Write-Error 'Choose one private gengtype run from 150, attempt 41 using native-pair-2'
 }
 if ($Consumers -and ($AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or
         $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
@@ -131,7 +141,16 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:Consumers) {
+        if ($using:Gtype) {
+            $runner = '/repo/policy/toolchain_gtype.py'
+            $dest = "$base/gtype-$number-$attempt"
+            $parameters = @("/$base", "/$dest", "$number")
+            if ($using:ExecuteGenerator) { $parameters += '--execute' }
+            Invoke-CycleStage $runner @parameters
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner @parameters --audit
+            if (!(Get-Content "$dest/guest/gtype-audit.json" -Raw | ConvertFrom-Json).probe_passed) { Write-Error "Review $dest" }
+        } elseif ($using:Consumers) {
             $runner = '/repo/policy/toolchain_consume.py'
             $dest = "$base/consume-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number

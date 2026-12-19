@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after native product consumption
+# Þornix handover - V-B.8 after native gengtype reproduction
 
 ## How to use þis file
 
@@ -15,27 +15,23 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuations 27 and 26 in phase5b.md, README.md and roadmap.md.
+continuations 28 and 27 in phase5b.md, README.md and roadmap.md.
 Preserve permanent TinyCC, independent V-A evidence, all attempts and
-þe four Claude worktrees. Rehash continuation 27 and indices 26 down
+þe four Claude worktrees. Rehash continuation 28 and indices 27 down
 to 10 before changes. Ignored out/ evidence is required.
 
-continuation-27.json indexes 652 rechecked files, SHA-256
-`6796c54e140673cc18e706cbbeaee404d6526fb1d5de7f7be1233a6a0932281b`.
+continuation-28.json indexes 3392 rechecked files, SHA-256
+`0625b3089e7825c9ed677714bc48f2b6ecde339e193af636865b9d3b465c2f30`.
 
 ## Verified baseline
 
-Runs 148/40 and 149/40 reproduce all six units in batches 35 and 121.
-All seven script-generated products have native consumers. See
-compare-27.json and consumers-27.json. Staging across 97 batches covers
-422 units, including 416 not rebuilt in continuation 27. Native
-preprocessing remains 881/904. Preserve all 23 open units, strict mode
-comment differences and exact-generation limits. No utility promotion.
-
-gtype-trace-27.json verifies þe external generator's 275 ordered file
-entries, 214 distinct names, state and 116 planted outputs. All 422
-covered consumers depend on gengtype and configuration. No native
-gengtype claim. See code-27/ and preflight-27.json.
+Runs 152/43 and 153/44 reproduced serialized state and all 116 files
+using retained lexer source, configuration and projected inputs.
+Preserve failed run 151/42. See coverage-28.json for 76 headers and
+gtype-desc.c mapped to 444 units. Native preprocessing remains 881/904.
+Preserve 23 open units and strict mode comment differences. No profile
+change. Runs 148/40 and 149/40 verify consumption of all seven prior
+script products across six units.
 
 ## V-B milestones
 
@@ -52,28 +48,24 @@ gengtype claim. See code-27/ and preflight-27.json.
 
 ## Next assignment
 
-1. Use policy/toolchain_gtype_trace.py to verify external reference
-   inputs and outputs. Preserve language markers, repeats, filename
-   mappings and collisions. Bind native options.h and record inherited
-   auto-host.h separately. Check edited mangle.c and varasm.c.
-2. Inventory native compilation prerequisites for gengtype. Trace
-   lexer generation, patched state reader and main, parse, version,
-   errors and libiberty inputs. Distinguish retained generated lexer
-   source from native flex generation. Inspect actual objects and
-   diagnostics before allowing a private guest candidate.
-3. Exercise native state writing and separate reading when feasible.
-   Compare serialized state and generated files separately, wiþout
-   masking filename, ordering or spelling differences. Audit every
-   source, name and output boundary before any profile change.
-4. Keep native source edit derivation, configuration, machine descriptions,
-   genmatch, target libraries, orchestration and f649's unwind.h open.
-5. Use fresh run 150/attempt 41 or higher for a new stage. Preserve
-   148/149 as consumer batch selectors for repeats. Dry-run offline
-   wiþ retained volumes read-only. Diagnostics return 2. Do not edit
-   a runner during preparation or audit.
+1. Revalidate run 153, its native executable and input lineage. Bind
+   staged files to actual native artifacts. Audit all 77 mappings,
+   private filename changes, directives and distinct host views. Check
+   for collisions and refuse missing or mixed origins.
+2. Stage native gengtype inputs across covered units. Keep previous
+   native script products. Separate staging from guest consumption.
+3. Exercise representative guest batches including f189.ii and C/C++
+   headers where feasible. Compare .ii, .d and .o bytes, inspect ELF
+   and diagnostics and record exact consumer coverage.
+4. Preserve open work on Flex, source edits, configuration, machine
+   descriptions, genmatch, target libraries, native orchestration and
+   f649's unwind.h. Keep exact-generation limits.
+5. Use fresh run 154/attempt 45 or higher. Dry-run offline wiþ retained
+   volumes read-only. Diagnostics return 2. Do not edit a runner during
+   preparation or audit.
 6. Run README, retained fixtures, Windows policy, frozen control,
-   checks-28/ guest acceptance and clean staged checks in boþ policy
-   modes. Seal and reverify continuation 28, update docs, rotate steps
+   checks-29/ guest acceptance and clean staged checks in boþ policy
+   modes. Seal and reverify continuation 29, update docs, rotate steps
    and commit. Obtain checkpoint approval before public push.
 
 V-B remains incomplete. V-C and Phase VI pending.

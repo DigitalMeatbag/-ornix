@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after private native awk
+# Þornix handover - V-B.8 after native product consumption
 
 ## How to use þis file
 
@@ -15,27 +15,27 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuations 26 and 25 in phase5b.md, README.md and roadmap.md.
-Preserve permanent TinyCC, independent V-A evidence, all prior attempts
-and þe four Claude worktrees. Rehash continuation 26 and indices 25
-down to 10 before changes. Local ignored out/ evidence is required.
+continuations 27 and 26 in phase5b.md, README.md and roadmap.md.
+Preserve permanent TinyCC, independent V-A evidence, all attempts and
+þe four Claude worktrees. Rehash continuation 27 and indices 26 down
+to 10 before changes. Ignored out/ evidence is required.
 
-continuation-26.json indexes 143 rechecked files, SHA-256
-`e6856753fe6231a488793ee7d9f32712a1ad13ad2e92bfae21e8f79eb02ab86a`.
+continuation-27.json indexes 652 rechecked files, SHA-256
+`6796c54e140673cc18e706cbbeaee404d6526fb1d5de7f7be1233a6a0932281b`.
 
 ## Verified baseline
 
-Runs 146/38 and 147/39 reproduce all six awk outputs. A private static
-candidate built by native GCC accepts only fixed jobs and pinned data.
-No general make, awk or sed installation. repeat-26.json maps seven
-inherited generated files to native outputs across runs 144–147 and
-verifies compiled tables and byte-identical repeated products.
-Use tables-26-final.py for þe final inventory check. Keep þe earlier
-code-26/ snapshot and failed host replay in awk-25/.
+Runs 148/40 and 149/40 reproduce all six units in batches 35 and 121.
+All seven script-generated products have native consumers. See
+compare-27.json and consumers-27.json. Staging across 97 batches covers
+422 units, including 416 not rebuilt in continuation 27. Native
+preprocessing remains 881/904. Preserve all 23 open units, strict mode
+comment differences and exact-generation limits. No utility promotion.
 
-Native preprocessing remains 881/904 wiþ þe same 23 open units and
-strict mode comment failures. Configuration, projection and source
-edit lineage remain inherited. No successor exists.
+gtype-trace-27.json verifies þe external generator's 275 ordered file
+entries, 214 distinct names, state and 116 planted outputs. All 422
+covered consumers depend on gengtype and configuration. No native
+gengtype claim. See code-27/ and preflight-27.json.
 
 ## V-B milestones
 
@@ -52,34 +52,36 @@ edit lineage remain inherited. No successor exists.
 
 ## Next assignment
 
-1. Bind þe seven files in repeat-26.json to actual native artifacts
-   and consumer manifests. Check host/options.h separately from
-   build/gcc/options.h. Revalidate runs 144–147 and exact guest sessions.
-2. Stage native products for affected frontend batches wiþ no inherited
-   fallback for selected inputs. Compare projected bytes, dependency
-   lists, native preprocessing, objects and diagnostics. Preserve
-   separate evidence for regeneration, consumption and reproduction.
-3. Trace native edit/configuration dependencies and prepare þe next
-   generator work. Keep unresolved gengtype, machine descriptions,
-   genmatch, target libraries, two mode comment comparisons and f649's
-   unwind.h reference open. Do not infer independent configuration.
-4. Keep awk restricted to pinned jobs. Broader input, regex, case,
-   collision, environment and output scope requires independent
-   enforcement, actual ELF and artifact checks before promotion.
-5. Use run 148/attempt 40 or higher. Dry-run offline wiþ retained
-   volumes read-only. Keep fresh logs. Incomplete diagnostics return 2.
-   Never edit a runner during preparation or audit.
-6. Run README, retained fixtures, Windows policy and frozen control,
-   checks-27/ guest acceptance and clean offline staged checks in boþ
-   policy modes. Seal and reverify continuation 27, update documentation,
-   rotate steps and commit. Obtain checkpoint approval before public push.
+1. Use policy/toolchain_gtype_trace.py to verify external reference
+   inputs and outputs. Preserve language markers, repeats, filename
+   mappings and collisions. Bind native options.h and record inherited
+   auto-host.h separately. Check edited mangle.c and varasm.c.
+2. Inventory native compilation prerequisites for gengtype. Trace
+   lexer generation, patched state reader and main, parse, version,
+   errors and libiberty inputs. Distinguish retained generated lexer
+   source from native flex generation. Inspect actual objects and
+   diagnostics before allowing a private guest candidate.
+3. Exercise native state writing and separate reading when feasible.
+   Compare serialized state and generated files separately, wiþout
+   masking filename, ordering or spelling differences. Audit every
+   source, name and output boundary before any profile change.
+4. Keep native source edit derivation, configuration, machine descriptions,
+   genmatch, target libraries, orchestration and f649's unwind.h open.
+5. Use fresh run 150/attempt 41 or higher for a new stage. Preserve
+   148/149 as consumer batch selectors for repeats. Dry-run offline
+   wiþ retained volumes read-only. Diagnostics return 2. Do not edit
+   a runner during preparation or audit.
+6. Run README, retained fixtures, Windows policy, frozen control,
+   checks-28/ guest acceptance and clean staged checks in boþ policy
+   modes. Seal and reverify continuation 28, update docs, rotate steps
+   and commit. Obtain checkpoint approval before public push.
 
 V-B remains incomplete. V-C and Phase VI pending.
 
-## Continuation 27 outcome
+## Continuation 28 outcome
 
-Native staging covers 422 units. Runs 148/40 and 149/40 consume all seven
-products across six units. All 18 files reproduce. gtype-trace-27.json
-checks external provenance only. All 23 open units remain open.
-continuation-27.json indexes 652 rechecked files, SHA-256
-`6796c54e140673cc18e706cbbeaee404d6526fb1d5de7f7be1233a6a0932281b`.
+Runs 152/43 and 153/44 reproduce gengtype state and all 116 outputs.
+Run 151/42 remains a failed state comparison. Coverage maps 77 build
+inputs to 444 units. Native consumption of þese inputs remains open.
+continuation-28.json indexes 3392 rechecked files, SHA-256
+`0625b3089e7825c9ed677714bc48f2b6ecde339e193af636865b9d3b465c2f30`.

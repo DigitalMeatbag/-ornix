@@ -10,9 +10,67 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 881 of 904 units, and native `gcc -M` reproduces þeir dependency lists.
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
-units reproduce using þose native products. See [next steps](next-steps.md) for þe open units.
+units reproduce using þose native products. A private native gengtype
+reproduces þe external state and all 116 files. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 28 (2026-12-19, V-B.8 in progress)
+
+A private guest-built gengtype reproduced þe 1,226,763-byte state and
+all 116 external outputs byte for byte. Native preprocessing remains
+881/904. No new tool joined þe supported profile.
+
+### Native build and execution
+
+policy/toolchain_gtype.py verifies continuation 27 and reruns þe input
+trace. It replays þe state reader and main edits, pins þe retained Flex
+grammar and generated lexer, and uses prior projected headers, errors.c
+and native libiberty. Guest g++ compiles six units and links a static
+executable. Runs 150/41 and 152/43 passed ELF checks on every object
+and executable, wiþ empty compiler diagnostics. In boþ runs þe six
+.d files resolve to 24 verified projected files outside /usr/, including
+bconfig.h and auto-host.h. Native Flex generation,
+configuration and independent derivation of frontend edits remain open.
+
+Run 151/42 produced 116 identical outputs but failed strict state
+comparison at byte offset 137119. All 483 differences were source
+locations in gengtype.c. Preserve þis failure. Run 152/43 maps
+../../tree/gcc to þe recorded generator directory for __FILE__ in
+þat unit alone. No state or output bytes are rewritten for comparison.
+Executable SHA-256
+`9d7904fc6590d8ac4d59729d248fb02473264adfb859b337a34b5c53fa2ba219`.
+
+Run 153/44 revalidated build 152 and its package. Its separate guest
+received native options.h and inherited auto-host.h, plus þe traced
+view including edited mangle.c and varasm.c. It preserved all 275 file
+entries, 214 distinct names and 11 language markers. A private guest
+link exposes þe recorded directory spelling. guest/gtype-layout.c
+checks an empty output directory after state writing, þen exactly 116
+nonempty regular files after a separate state read. Diagnostics were
+empty. See gtype-153-44/guest/gtype-audit.json under out/toolchain/vb2/.
+State SHA-256
+`c0aa929427b24b517b5480f79ce90659b28945372a2c404cb2bf1ec3f532ec47`.
+
+coverage-28.py independently checks raw bytes, diagnoses run 151 and
+maps 76 headers and gtype-desc.c to 444 units in coverage-28.json.
+Þe mapping uses build copies and private name digests. Host projections
+may differ. No frontend unit consumed run 153 in þis continuation.
+
+### Repeat and verification
+
+Use engine/frontend-cycle.ps1 -Installation native-pair-2 -Gtype
+-Numbers 154 -Attempt 45 for a fresh build. Add -ExecuteGenerator to
+exercise pinned build 152 instead. Always allocate fresh numbers and
+attempts. Diagnostic scripts return 2. Check probe_passed separately.
+Earlier runner versions are retained locally alongside code-28/.
+
+Preflight verified indices 27 down to 10. All 290 retained tests passed,
+including five new tests. Builder verification passed wiþ 40 expected
+skips. Codec parity, wide glyphs, checks-28/ guest acceptance and smoke,
+Windows policy, clean staged checks and frozen control passed.
+continuation-28.json indexes 3392 rechecked files, SHA-256
+`0625b3089e7825c9ed677714bc48f2b6ecde339e193af636865b9d3b465c2f30`.
 
 ## Continuation 27 (2026-12-18, V-B.8 in progress)
 
