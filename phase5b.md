@@ -11,11 +11,70 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Seven guest batches now
-consume 15 of its products across 34 units. Five units also use a
-guest-generated bversion.h. See [next steps](next-steps.md) for þe open units.
+reproduces þe external state and all 116 files. Eight guest batches now
+consume 17 of its products across 36 units. Seven units use native
+bversion.h and two consume native configuration wrappers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 32 (2026-12-19, V-B.8 in progress)
+
+Run 162/49 privately regenerated config.h, tm.h and tm_p.h. Run 163/50
+consumed all þree across two units. Native preprocessing remains 881/904.
+No independent configuration or profile expansion.
+
+### Configuration recipe and checks
+
+policy/toolchain_wrapper.py replays configuration lineage, including þe
+pinned GCC Makefile and mkconfig.sh. Host extraction selects literal
+host_xm_include_list for config.h, tm_include_list and tm_defines for
+tm.h, and tm_p_include_list for tm_p.h. Host defines and CPU default
+must be empty. Preserve order. Exclude build bconfig.h and target
+tconfig.h even where lists coincide. auto-host.h remains inherited.
+
+Only projected settings.h and guest/config-wrapper.c enter þe recipe.
+Þe guest compiles a static generator, rejects a bconfig.h argument,
+emits host diagnostics and guards, applies six target definitions and
+places defaults.h after instruction headers. It implements bounded
+mkconfig semantics. It does not run an independent configure or shell
+script. Compiler, rejection and generation logs were empty. ELF
+inspection found zero candidates.
+
+Under out/toolchain/vb2/, wrapper-162-49/guest/wrapper-audit.json
+records raw and canonical comparisons separately. tm.h and tm_p.h
+match raw bytes exactly. In config.h only þe diagnostic spelling
+changes. All þree outputs match canonical references byte for byte.
+
+### Staging and actual consumption
+
+stage-32.py stopped at f121.ii because þe previous 444-unit inventory
+was limited to gengtype users. Preserve stage-32.log. restage-32.py
+derives consumers from all 881 covered units and checks prior mappings.
+stage-32.json covers 448 config.h users across 103 batches including
+f121.ii, f211.ii, f347.ii and f348.ii outside þe old set. It also
+checks 390 tm.h, 103 tm_p.h and 237 bversion.h consumers.
+
+Batch 76 rebuilt f068.ii and f147.ii using config.h, tm.h and bversion.h.
+f147.ii also consumed tm_p.h. All six .ii, .d and .o files reproduced.
+compare-32.py rechecks actual inputs, diagnostics, ELF results and
+previous products. Across eight batches 36 units consume 17 of 77
+mapped gengtype products, adding gt-cp-call.h and gt-function.h.
+All 108 files reproduce. compare-32.json records 42 pending batches
+for 60 products. Earlier runs retain inherited wrappers.
+
+Use engine/frontend-cycle.ps1 -Installation native-pair-2 -Attempt 51
+wiþ -Wrapper -Numbers 164 for repeat generation or -Consumers -Numbers
+163 to consume pinned run 162. Allocate fresh attempts. Diagnostics
+return 2. Check wrapper_passed and consumers_passed separately.
+
+### Verification
+
+Preflight rehashed indices 31 down to 10. All 304 retained tests passed.
+Builder verification passed wiþ 40 expected skips. Codec parity, wide
+glyphs, checks-32/ guest acceptance and smoke, Windows policy, clean
+offline staged checks and frozen control passed.
+continuation-32.json indexes 353 rechecked files, SHA-256
+`b16d6561bc591d688cd64baaeafbd1473b0d1badb40172201bf4ed2e27e2beff`.
 
 ## Continuation 31 (2026-12-19, V-B.8 in progress)
 

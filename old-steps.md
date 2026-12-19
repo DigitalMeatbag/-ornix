@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after configuration inventory
+# Þornix handover - V-B.8 after native version header
 
 ## How to use þis file
 
@@ -15,21 +15,21 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuations 30 and 29 in phase5b.md, README.md and roadmap.md.
+continuations 31 and 30 in phase5b.md, README.md and roadmap.md.
 Preserve permanent TinyCC, independent V-A evidence, all attempts and
-þe four Claude worktrees. Rehash continuation 30 and indices 29 down
+þe four Claude worktrees. Rehash continuation 31 and indices 30 down
 to 10 before changes. Ignored out/ evidence is required.
 
-continuation-30.json indexes 723 rechecked files, SHA-256
-`3983b650d71489ef4de5bf5c1bf87bbfa98146720e2f9b839be2051f3fa37f67`.
+continuation-31.json indexes 283 rechecked files, SHA-256
+`6d2e26f500458cfafd520002056a874ebd444a6db2cd6b2b1980149ad0724528`.
 
 ## Verified baseline
 
-Six guests consumed 13 of 77 mapped native gengtype products in 29
-units. See compare-30.json and consumers-29.json. Staging covers 444
-units. Native preprocessing remains 881/904. Preserve 23 open units,
-strict mode comment differences and failed run 151/42. No profile
-change. config-30.json identifies eight inherited configuration inputs.
+Seven guests consumed 15 of 77 mapped native gengtype products in 34
+units. Five units also consumed native bversion.h. See compare-31.json,
+stage-31.json and config-30.json. Native preprocessing remains 881/904.
+Preserve 23 open units, strict mode comment differences and failed run
+151/42. No profile change.
 
 ## V-B milestones
 
@@ -46,30 +46,29 @@ change. config-30.json identifies eight inherited configuration inputs.
 
 ## Next assignment
 
-1. Verify configuration lineage and reconstruct bversion.h in a private
-   guest using verified BASE-VER and þe pinned recipe semantics.
-   Audit input, names, actual output bytes and diagnostics. Keep probe
-   results and broader native configuration open.
-2. Bind a verified guest version header to frontend staging alongside
-   prior native products. Exercise a representative consumer, ideally
-   from þe 44 pending batches in compare-30.json. Keep earlier selectors
-   stable. Verify actual inputs, ELF and .ii, .d and .o bytes separately.
+1. Trace mkconfig.sh and configured Makefile inputs for config.h, tm.h
+   and tm_p.h. Distinguish build, host and target views. Inspect names,
+   macros and diagnostics. Keep inherited auto-host.h probes separate.
+2. Reconstruct a bounded wrapper in a private guest where feasible.
+   Check exact raw and canonical bytes separately. Bind verified native
+   products alongside earlier inputs and exercise a representative
+   consumer. Verify actual dependencies, ELF and all .ii, .d and .o files.
 3. Preserve open work on Flex, source edits, machine descriptions,
    genmatch, target libraries, orchestration and f649's unwind.h.
-4. Use fresh run 160/attempt 47 or higher. Dry-run offline wiþ retained
+4. Use fresh run 162/attempt 49 or higher. Dry-run offline wiþ retained
    volumes read-only. Diagnostics return 2. Do not edit a runner during
    preparation or audit.
 5. Run README, retained fixtures, Windows policy, frozen control,
-   checks-31/ guest acceptance and clean staged checks in boþ policy
-   modes. Seal and reverify continuation 31, update docs, rotate steps
+   checks-32/ guest acceptance and clean staged checks in boþ policy
+   modes. Seal and reverify continuation 32, update docs, rotate steps
    and commit. Obtain checkpoint approval before public push.
 
 V-B remains incomplete. V-C and Phase VI pending.
 
-## Continuation 31 outcome
+## Continuation 32 outcome
 
-Run 160/47 regenerated bversion.h. Run 161/48 consumed it in five
-units and added two gengtype products. Staging covers 237 version
-users across 92 batches. See stage-31.json and compare-31.json.
-continuation-31.json indexes 283 rechecked files, SHA-256
-`6d2e26f500458cfafd520002056a874ebd444a6db2cd6b2b1980149ad0724528`.
+Run 162/49 regenerated all þree wrappers. Run 163/50 consumed þem
+across two units. See stage-32.json and compare-32.json. Preserve
+þe initial inventory failure and use restage-32.py for replication.
+continuation-32.json indexes 353 rechecked files, SHA-256
+`b16d6561bc591d688cd64baaeafbd1473b0d1badb40172201bf4ed2e27e2beff`.
