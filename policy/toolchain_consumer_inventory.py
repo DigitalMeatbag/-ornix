@@ -8,10 +8,18 @@ import toolchain_preprocess as tp
 INHERITED = '9f9b44dec8b39f638ff9d246fa8bf194c897cb4054aac6d9686f63b290483bc7'
 
 
-def inventory(base, dest):
+def inventory(base, dest, mode='scripts'):
     if os.access(dest, os.F_OK):
         raise ValueError('Retained inventory')
-    native = products(base)
+    if mode == 'combined':
+        from toolchain_gtype_inputs import combined, INDEX as generation
+        native = combined(base)
+        pins = manifest(base, 'continuation-28.json', generation)['sha256']
+        coverage = manifest(base, 'coverage-28.json', pins['coverage-28.json'])
+    elif mode == 'scripts':
+        native = products(base)
+    else:
+        raise ValueError('Unknown inventory mode')
     root, required = consumers(base, native)
     deps = manifest(base, 'depends-compare-1.json', DEPENDS)
     prior = manifest(base, 'preprocess-compare-6.json', COMPARE)
@@ -20,7 +28,7 @@ def inventory(base, dest):
     units = {row['file']: row for row in external['units']}
     affected = {k for k, v in required.items() if v}
     covered = set(prior['products'])
-    if len(covered) != 881 or covered != set(deps['units']) or len(affected) != 445:
+    if len(covered) != 881 or covered != set(deps['units']) or (mode == 'scripts' and len(affected) != 445):
         raise ValueError('Changed consumer scope')
     selected = affected & covered
     batches = {}
@@ -58,9 +66,15 @@ def inventory(base, dest):
             if users:
                 routes.setdefault(producer or 'source edits', {})[name] = users
     for relative, item in native.items():
-        users = routes['awk or shell generation'][root + '/' + relative]
+        generator = item['artifact'].split('/')[0] == 'gtype-153-44'
+        route = 'gengtype' if generator else 'awk or shell generation'
+        users = routes[route][root + '/' + relative]
+        if generator and users != coverage['rows'][item['name']]['consumers']:
+            raise ValueError('Changed generator consumers')
         if users != sorted(k for k in selected if item['name'] in required[k]):
             raise ValueError('Unresolved consumer route')
+    if mode == 'combined' and (sorted(selected) != coverage['covered'] or len(selected) != 444):
+        raise ValueError('Incomplete combined coverage')
     save(dest, dict(accepted=False, scope='In-memory staging only', index=INDEX, discovery=DEPENDS,
                     prior=COMPARE, inherited=INHERITED, batches=batches, staged=staged, routes=routes,
                     open_units={k: required[k] for k in sorted(affected - covered)}))

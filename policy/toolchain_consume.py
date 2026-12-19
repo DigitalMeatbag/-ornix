@@ -13,7 +13,7 @@ import toolchain_discovered as discovery
 INDEX = 'e6856753fe6231a488793ee7d9f32712a1ad13ad2e92bfae21e8f79eb02ab86a'
 COMPARE = 'd57d3d70b0653d820c6785306745ac8a80d5c0dc3a9a205a65602e9f482269e7'
 DEPENDS = 'd4736183c555255ca299a5a30a30ab4d5e769f1ec048a85bdeacc6b0cf1f4ec8'
-BATCH = {148: 35, 149: 121}
+BATCH = {148: 35, 149: 121, 154: 91, 155: 33, 156: 83, 157: 78}
 
 
 def manifest(base, relative, expected):
@@ -124,11 +124,18 @@ def stage(base, batch, native, root, required, deps):
         raise ValueError('Changed discovery audit')
     source['consumption'] = bind(source, files, root, native, required)
     source['consumption']['batch'] = batch
+    if len(native) > 7:
+        from toolchain_gtype_inputs import INDEX as generator_index
+        source['consumption']['generator_index'] = generator_index
     return source, files
 
 
 def plan(base, number):
-    native = products(base)
+    if number >= 154:
+        from toolchain_gtype_inputs import combined
+        native = combined(base)
+    else:
+        native = products(base)
     root, required = consumers(base, native)
     return stage(base, BATCH[number], native, root, required, manifest(base, 'depends-compare-1.json', DEPENDS))
 

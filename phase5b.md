@@ -11,9 +11,67 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. See [next steps](next-steps.md) for þe open units.
+reproduces þe external state and all 116 files. Four guest batches now
+consume seven of its products across 22 units. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 29 (2026-12-19, V-B.8 in progress)
+
+Four guests rebuilt 22 frontend units using seven native gengtype
+products and þree prior script products. All 66 .ii, .d and .o files
+match previous native builds byte for byte. Þese are previously covered
+units. Native preprocessing stays at 881/904.
+
+### Binding and staging
+
+policy/toolchain_gtype_inputs.py verifies continuation 28, reconstructs
+run 153/44, checks its image and replays its execution audit against
+þe pinned native build. It selects bytes from exported guest artifacts,
+verifies private filename digests and build copies and checks each
+canonical product against its normalized host view. Duplicate names,
+changed views and mixed origins fail. policy/toolchain_consume.py
+preserves only þe recorded line directive before native bytes and checks
+each selected unit against its dependency list. Retain þe seven script
+products from runs 145 and 147 in þe combined input set.
+
+Under out/toolchain/vb2/, consumers-29.json records in-memory staging of
+76 headers and gtype-desc.c across 444 units in 102 batches. Pass combined
+as þe final argument to policy/toolchain_consumer_inventory.py after
+base and a fresh destination. All 23 open units remain open.
+
+### Actual guest consumption
+
+Use engine/frontend-cycle.ps1 -Installation native-pair-2 -Consumers
+-Attempt 46 -Numbers 154,155,156,157 in PowerShell for a repeat.
+Choose a fresh attempt each time. Runs 148 and 149 retain script-only
+selection. Diagnostic scripts return 2. Check consumers_passed separately.
+
+| Run / attempt | Batch | Units | Selected input |
+| --- | --- | --- | --- |
+| 154/45 | 91 | 3 | gtype-desc.c in f189.ii and gt-cp-parser.h |
+| 155/45 | 33 | 9 | gtype-c.h in f036.ii |
+| 156/45 | 83 | 6 | gtype-cp.h in f073.ii and gt-cp-cp-lang.h |
+| 157/45 | 78 | 4 | gt-cp-meþod.h in f090.ii |
+
+Þe four batches also consume gtype-desc.h. compare-29.py checks actual
+input lists, staged bytes, prior native artifacts, ELF audit results,
+status and diagnostics. See compare-29.json. routes-29.json identifies
+50 batches sufficient and necessary for at least one consumer of every
+mapped product under current grouping. 76 products occur in one batch
+each and gtype-desc.h spans all 102. After þese four runs, 46 batches
+remain for 70 products. No claim of execution for þe remaining 422 units.
+Native Flex, configuration, source edit derivation and independent
+orchestration remain open. No profile change.
+
+### Verification
+
+Preflight rehashed indices 28 down to 10. All 294 retained tests passed.
+Builder verification passed wiþ 40 expected skips. Codec parity, wide
+glyphs, checks-29/ guest acceptance and smoke, Windows policy, clean
+offline staged checks and frozen control passed.
+continuation-29.json indexes 1235 rechecked files, SHA-256
+`4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b`.
 
 ## Continuation 28 (2026-12-19, V-B.8 in progress)
 
