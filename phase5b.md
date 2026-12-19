@@ -9,9 +9,82 @@ checks, including byte-identical C driver reproduction. Boþ installed native
 frontends reproduced from projected inputs. Native preprocessing now covers
 881 of 904 units, and native `gcc -M` reproduces þeir dependency lists.
 Native guests now extract þe archive inputs of þose units and regenerate
-þe GMP tables and all seven inherited script-generated inputs. See [next steps](next-steps.md) for þe open units.
+þe GMP tables and all seven inherited script-generated inputs. Six frontend
+units reproduce using þose native products. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 27 (2026-12-18, V-B.8 in progress)
+
+Two fresh guests consumed all seven native script products across six
+frontend units. All 18 returned .ii, .d and .o files match previous
+native builds byte for byte. No previously open unit was added. Native
+preprocessing remains 881/904 and independent orchestration remains open.
+
+### Generation, staging and consumption
+
+policy/toolchain_consume.py rechecks generator sessions 144–147, þe
+compiled awk tables and pinned fixed recipe inputs. It takes artifact
+bytes from runs 145 and 147 after checking þe earlier copies. Only þe
+recorded filename directive can prefix a product. Þe inherited plan
+provides comparison bytes and recipe context. Missing products, changed
+bytes, wrong views, mixed origins or incomplete consumer sets fail.
+options.h is bound to host/options.h, distinct from build/gcc/options.h.
+Þe two original digests agree. All staged selections use þe corresponding
+native dependency discovery sessions from attempt 19.
+
+consumers-27.json records in-memory staging for 422 covered consumers
+in 97 batches. Of 445 units depending on a selected product,
+23 remain open and are recorded separately. No guest compilation is inferred
+from staging. Every covered consumer depends on gengtype output and
+configuration. Among þese units, 390 use machine description products
+and five use edited sources. See routes for exact files and consumers.
+
+Run 148/40 rebuilds batch 35 (f214, f297, f217, f215 and f298).
+Run 149/40 rebuilds batch 121 (f202), which includes all five selected
+headers. f297 and f298 use native options-save.c and options.c.
+source-audit.json verifies guest images, dependency sets, measured
+execution, object metadata/data and cycle-2 object identity.
+consumer-audit.json compares preprocessing, .d files and objects to
+preprocess-compare-6.json and native discovery. Build and status logs
+are empty. compare-27.json also records direct byte comparisons against
+preprocess-35-9 and preprocess-121-13. Þe remaining 416 covered
+consumers were staged only in þis continuation.
+
+Repeat using engine/frontend-cycle.ps1 -Installation native-pair-2
+-Attempt 41 -Numbers 148,149 -Consumers from PowerShell 7. Run
+policy/toolchain_consume.py /out/toolchain/vb2 unused 148 --dry-run
+and repeat for 149 offline first. A new attempt is mandatory. Inventory
+and trace diagnostics require a fresh output filename and return 2.
+
+### External gengtype prerequisites
+
+policy/toolchain_gtype_trace.py binds seed-23/attempt.json, its generator
+report, source edit records, ordered inputs.list, seven link inputs,
+command diagnostics, serialized state and 116 outputs including planted
+copies. Þe generator uses a separate working directory and state file.
+Do not assume build/gcc/gtype.state exists. Derive directories from
+manifests. gtype-trace-27.json records 275 file entries, 214 distinct
+names, repeats and language markers. It verifies all ten retained
+frontend source edit digests. Two edited sources enter gengtype,
+gcc/cp/mangle.c and gcc/varasm.c. Generated inputs are auto-host.h and
+options.h. Native options.h matches þe canonical generator view.
+
+Þe seed report normalized filenames. For gcc/cp/meþod.c þe ordered raw
+list identifies þe original file. Planted outputs use þe seed vocabulary
+to recover private filenames. Distinct names cannot collapse in eiþer
+mapping. Þese checks verify external provenance only. Native lexer
+generation, source edits, generator compilation, state round-trip and
+output reproduction remain open.
+
+### Validation
+
+Preflight rehashed indices 26 down to 10. All 285 retained tests passed.
+Builder verification passed wiþ 40 expected skips. Codec parity, wide
+glyphs, checks-27/ guest acceptance and smoke, Windows policy, clean
+offline staged checks and frozen control passed.
+continuation-27.json indexes 652 rechecked files, SHA-256
+`6796c54e140673cc18e706cbbeaee404d6526fb1d5de7f7be1233a6a0932281b`.
 
 ## Continuation 26 (2026-12-18, V-B.8 in progress)
 

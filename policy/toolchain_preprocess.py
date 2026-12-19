@@ -410,9 +410,9 @@ def bases_proof(base, data):
     return strip_record(prove_member_table(data, candidate, claim))
 
 
-def audit(base, run, number):
+def audit(base, run, number, planner=None):
     source, outputs = session(base, run)
-    expected, inputs = plan(base, number)
+    expected, inputs = (planner or plan)(base, number)
     if source != expected:
         raise ValueError('Changed preprocessing recipe')
     check_image(run, source, inputs)

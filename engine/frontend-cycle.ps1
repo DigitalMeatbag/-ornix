@@ -16,6 +16,7 @@ param(
     [switch]$MakeBuild,
     [switch]$Recipe,
     [switch]$AwkProbe,
+    [switch]$Consumers,
     [switch]$Discovered,
     [int]$DependsAttempt,
     [switch]$Relink,
@@ -42,6 +43,13 @@ if ($Headers -and ($Smallgen -or $Generate -or $Extract -or $Preprocess -or $Dep
 }
 if ($Smallgen -and ($Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 139 }).Count)) {
     Write-Error 'Choose small generator runs alone from number 139 using native-pair-2'
+}
+if ($Consumers -and ($AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or
+        $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
+        $Support -or $Relink -or $Attempt -lt 40 -or !$Numbers.Count -or
+        @($Numbers | Where-Object { $_ -notin 148,149 }).Count -or
+        @($Numbers | Sort-Object -Unique).Count -ne $Numbers.Count)) {
+    Write-Error 'Choose native consumer runs 148 or 149 and a fresh attempt from 40 using native-pair-2'
 }
 if ($AwkProbe -and ($Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or
         $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or
@@ -123,7 +131,14 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:AwkProbe) {
+        if ($using:Consumers) {
+            $runner = '/repo/policy/toolchain_consume.py'
+            $dest = "$base/consume-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/consumer-audit.json" -Raw | ConvertFrom-Json).consumers_passed) { Write-Error "Review $dest" }
+        } elseif ($using:AwkProbe) {
             $runner = '/repo/policy/toolchain_awk.py'
             $dest = "$base/awkprobe-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number

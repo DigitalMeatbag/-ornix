@@ -1,0 +1,180 @@
+"""Rebuild consumers of pinned native script products from verified guest sessions."""
+import argparse
+import os
+import re
+from toolchain_as import digest, load, read_bytes, save, sha
+from toolchain_cc1 import package, session
+from toolchain_extract import put
+from toolchain_awk_tables import tables
+from toolchain_recipe import pinned, prepare_inputs
+import toolchain_preprocess as tp
+import toolchain_discovered as discovery
+
+INDEX = 'e6856753fe6231a488793ee7d9f32712a1ad13ad2e92bfae21e8f79eb02ab86a'
+COMPARE = 'd57d3d70b0653d820c6785306745ac8a80d5c0dc3a9a205a65602e9f482269e7'
+DEPENDS = 'd4736183c555255ca299a5a30a30ab4d5e769f1ec048a85bdeacc6b0cf1f4ec8'
+BATCH = {148: 35, 149: 121}
+
+
+def manifest(base, relative, expected):
+    file = base + '/' + relative
+    pinned(file, expected)
+    return load(file)
+
+
+def products(base):
+    pins = manifest(base, 'continuation-26.json', INDEX)['sha256']
+    repeat = manifest(base, 'repeat-26.json', pins['repeat-26.json'])
+    prior = manifest(base, 'continuation-25.json', pins['continuation-25.json'])['sha256']
+    results = {}
+    for n in (144, 145, 146, 147):
+        folder = ('recipe' if n < 146 else 'awkprobe') + '-%d-%d' % (n, n - 108)
+        run = base + '/' + folder
+        key = folder + '/guest/acceptance.json'
+        index = prior if n < 146 else pins
+        pinned(base + '/' + key, index[key])
+        if n < 146:
+            source, outputs = session(base, run)
+            expected, files, refs = prepare_inputs(base, n)
+            report = folder + '/guest/recipe-audit.json'
+            audit = manifest(base, report, prior[report])
+            if (source != expected or not audit['recipe_passed'] or audit['session_sha256'] != prior[key]
+                    or any(outputs[k] != v for k, v in refs.items())):
+                raise ValueError('Changed fixed recipe session')
+            tp.check_image(run, source, files)
+        else:
+            checked = tables(base, run, n)
+            if any(repeat[k] != v for k, v in checked.items()):
+                raise ValueError('Changed awk session')
+        results[n] = folder, index
+    data = {}
+    for name, item in repeat['coverage'].items():
+        first, second = item['runs']
+        for n in (first, second):
+            folder, index = results[n]
+            key = folder + '/guest/artifacts/' + name
+            raw = pinned(base + '/' + key, index[key])
+            tp.checked(name, raw, item['native'])
+            if n == first:
+                reference = raw
+            elif reference != raw:
+                raise ValueError('Native outputs differ')
+        if item['file'] in data or item['native'] != item['canonical']:
+            raise ValueError('Ambiguous native output')
+        data[item['file']] = dict(name=name, artifact=key, data=raw, original=item['original'])
+    if len(data) != 7:
+        raise ValueError('Missing native products')
+    return data
+
+
+def project(original, native):
+    prefix = original[:-len(native)] if native else b''
+    if not native or (prefix and not re.fullmatch(rb'#line 1 "[^"\n]+"\n', prefix)):
+        raise ValueError('Unexpected projection prefix')
+    if prefix + native != original:
+        raise ValueError('Different native projection')
+    return prefix + native
+
+
+def bind(source, files, root, native, required):
+    targets = {}
+    for row in source['projections']:
+        origins = {r.get('original') for r in row['origins']}
+        for relative, product in native.items():
+            file = root + '/' + relative
+            if file not in origins:
+                continue
+            name = row['file']
+            if (origins != {file} or name in targets or
+                    any(o['original_sha256'] != product['original'] for o in row['origins'])):
+                raise ValueError('Conflicting input lineage')
+            data = project(files[name], product['data'])
+            files[name] = tp.checked(name, data, row['sha256'])
+            targets[name] = dict(product=product['name'], artifact=product['artifact'],
+                                 native_sha256=sha(product['data']), prefix_bytes=len(data)-len(product['data']),
+                                 projected_sha256=sha(data))
+    used = {}
+    for key, item in source['preprocess'].items():
+        names = set(item['dependencies']) | {item['source']}
+        used[key] = sorted(targets[n]['product'] for n in names if n in targets)
+        if used[key] != required[key]:
+            raise ValueError('Incomplete native selection ' + key)
+    if not targets or set(targets) != {n for item in source['preprocess'].values()
+                                       for n in item['dependencies'] + [item['source']] if n in targets}:
+        raise ValueError('Unused selection')
+    return dict(index=INDEX, targets=targets, used=used)
+
+
+def consumers(base, native):
+    external = manifest(base, 'external-inputs-1.json', tp.PINS['external-inputs-1.json'])
+    key = 'frontend-inputs-1/resolution.json'
+    root = manifest(base, key, tp.PINS[key])['root']
+    mapping = {root + '/' + k: v['name'] for k, v in native.items()}
+    required = {}
+    for unit in external['units']:
+        names = set(unit['dependencies']) | {unit['source']}
+        required[unit['file']] = sorted(mapping[f] for f in names if f in mapping)
+    return root, required
+
+
+def stage(base, batch, native, root, required, deps):
+    source, files = discovery.plan(base, batch, 19)
+    origin = source['discovered']
+    if origin['audit_sha256'] != deps['sessions'][origin['run']]['audit_sha256']:
+        raise ValueError('Changed discovery audit')
+    source['consumption'] = bind(source, files, root, native, required)
+    source['consumption']['batch'] = batch
+    return source, files
+
+
+def plan(base, number):
+    native = products(base)
+    root, required = consumers(base, native)
+    return stage(base, BATCH[number], native, root, required, manifest(base, 'depends-compare-1.json', DEPENDS))
+
+
+def audit(base, run, number):
+    tp.audit(base, run, number, planner=plan)
+    prior = manifest(base, 'preprocess-compare-6.json', COMPARE)['products']
+    deps = manifest(base, 'depends-compare-1.json', DEPENDS)['units']
+    report = load(run + '/guest/source-audit.json')
+    source = load(run + '/inputs/projections.json')
+    rows = {}
+    for key, record in report['objects'].items():
+        stem = key.split('.')[0]
+        ref = prior[key]
+        folder = run + '/guest/artifacts/'
+        matches = {n: digest(folder + n) == ref[k + '_sha256'] for n, k in
+                   [(key, 'preprocessing'), (stem + '.o', 'object'), (stem + '.d', 'dependencies')]}
+        matches['discovery'] = deps[key]['matched'] and deps[key]['rule_sha256'] == ref['dependencies_sha256']
+        rows[key] = dict(used=source['consumption']['used'][key], matches=matches, references=ref['runs'])
+    passed = report['source_passed'] and all(all(row['matches'].values()) for row in rows.values())
+    dest = run + '/guest/consumer-audit.json'
+    if os.access(dest, os.F_OK):
+        raise ValueError('Retained consumer report')
+    save(dest, dict(accepted=False, consumers_passed=passed, units=rows, comparison=COMPARE,
+                    discovery=DEPENDS, session_sha256=report['session_sha256']))
+    print('CONSUMERS_PASSED', passed)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('base')
+    p.add_argument('run')
+    p.add_argument('number', type=int, choices=BATCH)
+    p.add_argument('--audit', action='store_true')
+    p.add_argument('--dry-run', action='store_true')
+    a = p.parse_args()
+    if a.audit:
+        audit(a.base, a.run, a.number)
+    else:
+        source, files = plan(a.base, a.number)
+        if a.dry_run:
+            print(source['consumption'], tp.steps(source))
+        else:
+            os.mkdir(a.run)
+            for name, data in files.items():
+                put(a.run + '/inputs/' + name, data)
+            save(a.run + '/inputs/projections.json', source)
+            package(a.base, a.run, source)
+    raise SystemExit(2)
