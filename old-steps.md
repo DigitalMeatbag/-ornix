@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after native gengtype reproduction
+# Þornix handover - V-B.8 after native gengtype consumption
 
 ## How to use þis file
 
@@ -15,23 +15,21 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuations 28 and 27 in phase5b.md, README.md and roadmap.md.
+continuations 29 and 28 in phase5b.md, README.md and roadmap.md.
 Preserve permanent TinyCC, independent V-A evidence, all attempts and
-þe four Claude worktrees. Rehash continuation 28 and indices 27 down
+þe four Claude worktrees. Rehash continuation 29 and indices 28 down
 to 10 before changes. Ignored out/ evidence is required.
 
-continuation-28.json indexes 3392 rechecked files, SHA-256
-`0625b3089e7825c9ed677714bc48f2b6ecde339e193af636865b9d3b465c2f30`.
+continuation-29.json indexes 1235 rechecked files, SHA-256
+`4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b`.
 
 ## Verified baseline
 
-Runs 152/43 and 153/44 reproduced serialized state and all 116 files
-using retained lexer source, configuration and projected inputs.
-Preserve failed run 151/42. See coverage-28.json for 76 headers and
-gtype-desc.c mapped to 444 units. Native preprocessing remains 881/904.
-Preserve 23 open units and strict mode comment differences. No profile
-change. Runs 148/40 and 149/40 verify consumption of all seven prior
-script products across six units.
+Runs 154–157/45 consumed seven of 77 mapped native gengtype products
+and þree prior script products in 22 units. See compare-29.json,
+consumers-29.json and routes-29.json. All 444 mapped units stage.
+Native preprocessing remains 881/904. Preserve 23 open units and strict
+mode comment differences. No profile change. Run 151/42 remains failed.
 
 ## V-B milestones
 
@@ -48,32 +46,31 @@ script products across six units.
 
 ## Next assignment
 
-1. Revalidate run 153, its native executable and input lineage. Bind
-   staged files to actual native artifacts. Audit all 77 mappings,
-   private filename changes, directives and distinct host views. Check
-   for collisions and refuse missing or mixed origins.
-2. Stage native gengtype inputs across covered units. Keep previous
-   native script products. Separate staging from guest consumption.
-3. Exercise representative guest batches including f189.ii and C/C++
-   headers where feasible. Compare .ii, .d and .o bytes, inspect ELF
-   and diagnostics and record exact consumer coverage.
-4. Preserve open work on Flex, source edits, configuration, machine
-   descriptions, genmatch, target libraries, native orchestration and
-   f649's unwind.h. Keep exact-generation limits.
-5. Use fresh run 154/attempt 45 or higher. Dry-run offline wiþ retained
+1. Revalidate native input lineage and actual consumer evidence.
+   Derive remaining batches from pinned routes-29.json. Keep old
+   selectors stable and reject collisions or changed product mappings.
+2. Extend guest consumption to batches 64 and 69 first. Each adds
+   þree products. Keep all prior native generator inputs enabled.
+   Check diagnostics, actual input lists, ELF and exact .ii, .d and
+   .o bytes. Record cumulative coverage separately from staging.
+3. Inventory þe eight configuration inputs used by staged units.
+   Distinguish inherited configuration probes from generated headers.
+   Keep Flex, source edits, machine descriptions, genmatch, target
+   libraries, orchestration and f649's unwind.h open.
+4. Use fresh run 158/attempt 46 or higher. Dry-run offline wiþ retained
    volumes read-only. Diagnostics return 2. Do not edit a runner during
    preparation or audit.
-6. Run README, retained fixtures, Windows policy, frozen control,
-   checks-29/ guest acceptance and clean staged checks in boþ policy
-   modes. Seal and reverify continuation 29, update docs, rotate steps
+5. Run README, retained fixtures, Windows policy, frozen control,
+   checks-30/ guest acceptance and clean staged checks in boþ policy
+   modes. Seal and reverify continuation 30, update docs, rotate steps
    and commit. Obtain checkpoint approval before public push.
 
 V-B remains incomplete. V-C and Phase VI pending.
 
-## Continuation 29 outcome
+## Continuation 30 outcome
 
-Runs 154–157/45 consumed seven native gengtype products across 22 units.
-All 66 files reproduced. Staging covers 444 units across 102 batches.
-See routes-29.json for 46 remaining batches covering 70 products.
-continuation-29.json indexes 1235 rechecked files, SHA-256
-`4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b`.
+Runs 158–159/46 added six native products and seven units. All 87 files
+across 29 units reproduce. See compare-30.json for 44 pending batches
+and config-30.json for eight inherited configuration inputs.
+continuation-30.json indexes 723 rechecked files, SHA-256
+`3983b650d71489ef4de5bf5c1bf87bbfa98146720e2f9b839be2051f3fa37f67`.

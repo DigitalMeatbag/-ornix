@@ -57,9 +57,9 @@ if ($Gtype -and ($Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakePr
 if ($Consumers -and ($AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or
         $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
         $Support -or $Relink -or $Attempt -lt 40 -or !$Numbers.Count -or
-        @($Numbers | Where-Object { $_ -notin 148,149,154,155,156,157 -or ($_ -ge 154 -and $Attempt -lt 45) }).Count -or
+        @($Numbers | Where-Object { $_ -notin 148,149,154,155,156,157,158,159 -or ($_ -ge 158 -and $Attempt -lt 46) -or ($_ -ge 154 -and $Attempt -lt 45) }).Count -or
         @($Numbers | Sort-Object -Unique).Count -ne $Numbers.Count)) {
-    Write-Error 'Choose native consumer runs 148/149 from attempt 40 or 154-157 from attempt 45 using native-pair-2'
+    Write-Error 'Choose native consumer runs 148/149 from attempt 40 or 154-157 from attempt 45 or 158-159 from attempt 46 using native-pair-2'
 }
 if ($AwkProbe -and ($Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or
         $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or

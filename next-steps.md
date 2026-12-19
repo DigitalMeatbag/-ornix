@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after native gengtype consumption
+# Þornix handover - V-B.8 after configuration inventory
 
 ## How to use þis file
 
@@ -15,21 +15,21 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuations 29 and 28 in phase5b.md, README.md and roadmap.md.
+continuations 30 and 29 in phase5b.md, README.md and roadmap.md.
 Preserve permanent TinyCC, independent V-A evidence, all attempts and
-þe four Claude worktrees. Rehash continuation 29 and indices 28 down
+þe four Claude worktrees. Rehash continuation 30 and indices 29 down
 to 10 before changes. Ignored out/ evidence is required.
 
-continuation-29.json indexes 1235 rechecked files, SHA-256
-`4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b`.
+continuation-30.json indexes 723 rechecked files, SHA-256
+`3983b650d71489ef4de5bf5c1bf87bbfa98146720e2f9b839be2051f3fa37f67`.
 
 ## Verified baseline
 
-Runs 154–157/45 consumed seven of 77 mapped native gengtype products
-and þree prior script products in 22 units. See compare-29.json,
-consumers-29.json and routes-29.json. All 444 mapped units stage.
-Native preprocessing remains 881/904. Preserve 23 open units and strict
-mode comment differences. No profile change. Run 151/42 remains failed.
+Six guests consumed 13 of 77 mapped native gengtype products in 29
+units. See compare-30.json and consumers-29.json. Staging covers 444
+units. Native preprocessing remains 881/904. Preserve 23 open units,
+strict mode comment differences and failed run 151/42. No profile
+change. config-30.json identifies eight inherited configuration inputs.
 
 ## V-B milestones
 
@@ -46,23 +46,22 @@ mode comment differences. No profile change. Run 151/42 remains failed.
 
 ## Next assignment
 
-1. Revalidate native input lineage and actual consumer evidence.
-   Derive remaining batches from pinned routes-29.json. Keep old
-   selectors stable and reject collisions or changed product mappings.
-2. Extend guest consumption to batches 64 and 69 first. Each adds
-   þree products. Keep all prior native generator inputs enabled.
-   Check diagnostics, actual input lists, ELF and exact .ii, .d and
-   .o bytes. Record cumulative coverage separately from staging.
-3. Inventory þe eight configuration inputs used by staged units.
-   Distinguish inherited configuration probes from generated headers.
-   Keep Flex, source edits, machine descriptions, genmatch, target
-   libraries, orchestration and f649's unwind.h open.
-4. Use fresh run 158/attempt 46 or higher. Dry-run offline wiþ retained
+1. Verify configuration lineage and reconstruct bversion.h in a private
+   guest using verified BASE-VER and þe pinned recipe semantics.
+   Audit input, names, actual output bytes and diagnostics. Keep probe
+   results and broader native configuration open.
+2. Bind a verified guest version header to frontend staging alongside
+   prior native products. Exercise a representative consumer, ideally
+   from þe 44 pending batches in compare-30.json. Keep earlier selectors
+   stable. Verify actual inputs, ELF and .ii, .d and .o bytes separately.
+3. Preserve open work on Flex, source edits, machine descriptions,
+   genmatch, target libraries, orchestration and f649's unwind.h.
+4. Use fresh run 160/attempt 47 or higher. Dry-run offline wiþ retained
    volumes read-only. Diagnostics return 2. Do not edit a runner during
    preparation or audit.
 5. Run README, retained fixtures, Windows policy, frozen control,
-   checks-30/ guest acceptance and clean staged checks in boþ policy
-   modes. Seal and reverify continuation 30, update docs, rotate steps
+   checks-31/ guest acceptance and clean staged checks in boþ policy
+   modes. Seal and reverify continuation 31, update docs, rotate steps
    and commit. Obtain checkpoint approval before public push.
 
 V-B remains incomplete. V-C and Phase VI pending.

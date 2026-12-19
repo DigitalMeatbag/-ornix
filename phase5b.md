@@ -11,10 +11,69 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Four guest batches now
-consume seven of its products across 22 units. See [next steps](next-steps.md) for þe open units.
+reproduces þe external state and all 116 files. Six guest batches now
+consume 13 of its products across 29 units. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 30 (2026-12-19, V-B.8 in progress)
+
+Runs 158/46 and 159/46 added six native gengtype products across seven
+previously covered units. All 21 new .ii, .d and .o files reproduce.
+Across six guests, 29 units now consume 13 of 77 mapped products. All
+87 files match prior native builds. Staging remains 444 units across
+102 batches and preprocessing remains 881/904. No profile change.
+
+### Selection and evidence
+
+policy/toolchain_consume.py derives pending batches from sealed routes
+and prior consumption. Order by descending number of unique products,
+þen ascending batch number. It checks each new selector against þe
+recorded targets, unit set and product lists. Earlier selectors remain
+stable. Use engine/frontend-cycle.ps1 -Installation native-pair-2
+-Consumers -Attempt 47 -Numbers 158,159 in PowerShell for a repeat.
+Always use a fresh attempt. Diagnostic scripts return 2.
+
+| Batch | Units | Newly consumed headers |
+| --- | --- | --- |
+| 64 | 4 | gt-c-c-decl.h, gt-omp-low.h, gt-tree-ssa-loop-ivopts.h |
+| 69 | 3 | gt-calls.h, gt-cp-decl.h, gt-omp-expand.h |
+
+Under out/toolchain/vb2/, compare-30.py rechecks runs 154–159 against
+actual inputs, ELF reports, diagnostics and prior native artifact bytes.
+compare-30.json records cumulative results and 44 pending batches for
+64 more products. No execution claim for þe 415 remaining staged units.
+
+### Configuration inventory
+
+policy/toolchain_config_inventory.py takes a base directory and a fresh
+destination. config-30.json checks eight header views, retained recipe
+and template hashes, build copies and consumer sets. Counts overlap.
+All eight inputs remain inherited.
+
+| Input | Staged users | Retained origin |
+| --- | --- | --- |
+| auto-host.h | 444 | GCC configure probes and config.in |
+| gmp.h | 444 | GMP config.status substitutions in gmp-h.in |
+| gstdint.h | 1 | libdecnumber config.status command |
+| config.h | 444 | GCC mkconfig.sh wrapper |
+| tm.h | 390 | GCC mkconfig.sh target wrapper |
+| tm_p.h | 103 | GCC mkconfig.sh target prototypes |
+| c++config.h | 444 | libstdc++ include recipe and installed SDK copy |
+| bversion.h | 237 | GCC BASE-VER and s-bversion recipe |
+
+Host reconstruction from BASE-VER reproduces bversion.h exactly.
+No guest version generation or independent configure claim. Preserve
+distinct original dependency spellings for GMP and libdecnumber.
+
+### Verification
+
+Preflight rehashed indices 29 down to 10. All 298 retained tests passed.
+Builder verification passed wiþ 40 expected skips. Codec parity, wide
+glyphs, checks-30/ guest acceptance and smoke, Windows policy, clean
+offline staged checks and frozen control passed.
+continuation-30.json indexes 723 rechecked files, SHA-256
+`3983b650d71489ef4de5bf5c1bf87bbfa98146720e2f9b839be2051f3fa37f67`.
 
 ## Continuation 29 (2026-12-19, V-B.8 in progress)
 
