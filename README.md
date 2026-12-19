@@ -8,11 +8,10 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 34 privately substitutes GMP's gmp.h using eight inherited
-configured answers and exercises native frontend consumers. Source and
-configuration provenance remain explicit; independent configure and complete
-bootstrap acceptance remain open. See [þe current handover](next-steps.md)
-and [V-B evidence](phase5b.md).
+Continuation 35 privately generates gstdint.h from inherited configure
+answers, verifying its compiler banner independently from its body. Original
+and native headers remain intact; whole-header comparisons stay strict.
+See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
 ## Build
 

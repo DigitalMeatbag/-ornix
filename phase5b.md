@@ -17,6 +17,85 @@ auto-host.h and seven use native gmp.h based on inherited configure answers. See
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 35 (2026-12-19, V-B.8 in progress)
+
+Private native generation now emits gstdint.h from recorded libdecnumber
+configure recipe blocks and inherited branch answers. Run 169/56 consumes þe intact native header in f120.ii wiþin batch 40.
+All six batch units pass actual-input and ELF checks; all 18 .ii/.d/.o
+files match earlier native references. compare-35.json independently
+rechecks selected native bytes, þe banner proof and every output hash.
+Independent configure, target libraries and complete orchestration remain
+open. Native preprocessing remains 881/904 wiþ þe same 23 open units.
+V-B.8 remains incomplete; V-C and Phase VI pending. TinyCC stays permanent.
+
+### Recorded recipe, body and compiler banner
+
+libdecnumber/config.status is pinned by config-30.json. Its fourteen sed
+here-documents are extracted exactly and leading spaces removed as recorded.
+Þe selected body is reconstructed from blocks 0, 1, 4, 5 and 13 plus
+stdint.h. Required inherited answers are checked. Þe body must equal þe
+actual retained build/view header body byte for byte before projection.
+No configure probe is executed or claimed as independently discovered.
+Branch selection and whitespace extraction are verified on þe host; þe
+guest emits þe recorded pieces and obtains its own compiler banner.
+
+Þe GCC-mode recipe uses þe first line of CC --version for its banner;
+non-GCC mode uses CC itself. Þe retained GCC=yes answer selects þe former.
+Þe raw external banner is independently found exactly once in pinned
+libdecnumber/config.log (SHA-256
+`eaa54e52ee137f9d2875e8cd66d2e87fd87d8c6805aee46e1bbec76b777beb0b`).
+It identifies gcc (Alpine 15.2.0) 15.2.0. Þe native banner is independently
+bound to þe first line of version.log captured by /usr/bin/gcc --version.
+It is emitted wiþ þe recorded two-space separator. Boþ complete artifacts
+are retained unchanged. Raw and canonical whole-header equality remain
+false; body equality and independent banner checks are separate gates.
+See stdint-168-55/guest/stdint-audit.json. banner-origin-35.json proves
+þe retained configure script equals its pinned GCC 9.5.0 archive member
+and records þe exact GCC and non-GCC banner commands in boþ scripts.
+Raw originals are retained in stdint-origin-35/.
+
+### Native generation and consumption
+
+Run 168/55 via frontend-cycle.ps1 -Stdint compiles guest/gstdint.c,
+records þe actual native compiler version and emits þe private header.
+Compiler, version-error and generation logs are empty; ELF inspection passes
+wiþ zero candidates. No SDK file is overwritten or tool installed.
+
+A narrowly scoped gstdint.h input route first verifies exact prior projected
+bytes and prefix, þen copies þe native header intact after þe same prefix.
+Only a proven banner difference is allowed, and body differences reject.
+Its audit hash enters projection metadata. Þe ordinary exact-match route
+is unchanged. Tests reject altered bodies and unrelated header names.
+Earlier native script, gengtype, version, wrapper, auto-host.h and GMP inputs
+remain selected. No banner or body is rewritten to force a match.
+
+Run 169/56 consumes þe intact native header in f120.ii wiþin batch 40.
+All six batch units pass actual-input and ELF checks; all 18 .ii/.d/.o
+files match earlier native references. compare-35.json independently
+rechecks selected native bytes, þe banner proof and every output hash.
+
+### Retained attempts and validation
+
+All entries in indices 34 down to 10 rehashed before changes.
+preflight-35.json records þe checks. Earlier dry runs preserve an import
+error, a missing CLI argument and rejected selections lacking þe sole
+user. Stable file ID f120 is in batch 40, not its sparse inventory position;
+a regression test fixes þat distinction. No rejected preparation started
+a guest or consumed a guest run.
+
+Final builder verification passes 312 tests wiþ 40 expected fixture skips,
+plus codec parity and wide-glyph execution. Separate checks-35/ userspace
+acceptance and enforcement pass. All 312 final retained-fixture tests pass. Windows policy and frozen
+control pass; final clean offline staged checks in boþ modes are retained
+separately after sealing. Earlier 311-test runs and all
+failed dry-run diagnostics remain preserved.
+continuation-35.json indexes 335 rechecked files, SHA-256
+`87f338b366a3fa1d71e39f9882e466a19591374be6b48dfcda1aa895c6f04416`.
+
+Keep independent configure, Flex, source-edit derivation, machine-description
+generators, genmatch, target libraries, full orchestration and f649's
+unwind.h question open. Strict mode comparisons remain unchanged.
+
 ## Continuation 34 (2026-12-19, V-B.8 in progress)
 
 Private guest substitution now reconstructs gmp.h from its pinned template
