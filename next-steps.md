@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after fixed native generators
+# Þornix handover - V-B.8 after private native awk
 
 ## How to use þis file
 
@@ -15,27 +15,27 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuations 25 and 24 in phase5b.md, README.md and roadmap.md.
-Preserve TinyCC permanently, independent V-A evidence, all attempts and
-þe four Claude worktrees. Rehash continuation 25 and follow indices 24
+continuations 26 and 25 in phase5b.md, README.md and roadmap.md.
+Preserve permanent TinyCC, independent V-A evidence, all prior attempts
+and þe four Claude worktrees. Rehash continuation 26 and indices 25
 down to 10 before changes. Local ignored out/ evidence is required.
 
-continuation-25.json indexes 131 rechecked files, SHA-256
-`327e4f0c0ef78102aee7456f370ea4ba41cc6ab14f1e4b75028856c11d86f8b5`.
+continuation-26.json indexes 143 rechecked files, SHA-256
+`e6856753fe6231a488793ee7d9f32712a1ad13ad2e92bfae21e8f79eb02ab86a`.
 
 ## Verified baseline
 
-Runs 144/36 and 145/37 use 143/35 make and native GCC to regenerate params.list,
-params.options and all-tree.def exactly against canonical references.
-Fixed private filters, inherited configuration and language selection
-remain explicit. No general make or sed support. See scope-25.json,
-recipe-144-36/, recipe-145-37/, repeat-25.json, code-25-final/ and checks-25/. Native preprocessing remains
-881/904, wiþ þe same 23 open units and strict mode comment failures.
-Never extrapolate exact-generation proofs. No successor exists.
+Runs 146/38 and 147/39 reproduce all six awk outputs. A private static
+candidate built by native GCC accepts only fixed jobs and pinned data.
+No general make, awk or sed installation. repeat-26.json maps seven
+inherited generated files to native outputs across runs 144–147 and
+verifies compiled tables and byte-identical repeated products.
+Use tables-26-final.py for þe final inventory check. Keep þe earlier
+code-26/ snapshot and failed host replay in awk-25/.
 
-Host BusyBox replay in awk-25/ matches all six original outputs and
-one canonical product. Retain all failures. See script-profile-2.json,
-regen-plan-2.json and continuation 25 for ordered inputs and diagnostics.
+Native preprocessing remains 881/904 wiþ þe same 23 open units and
+strict mode comment failures. Configuration, projection and source
+edit lineage remain inherited. No successor exists.
 
 ## V-B milestones
 
@@ -52,26 +52,26 @@ regen-plan-2.json and continuation 25 for ordered inputs and diagnostics.
 
 ## Next assignment
 
-1. Resolve canonical awk ordering wiþout changing inherited option indices.
-   Use order-25.json to test a scoped opt-gaþer.awk comparator. Check
-   duplicate keys and collisions. Do not mask drift by reordering outputs.
-2. Audit pinned BusyBox identifier scanning, builtins, RLENGÞ, nþ_arg
-   and wiþ_arg. Implement canonical recognition in a private candidate.
-   Reproduce all six outputs from þe eight scripts, 13 ordered option
-   inputs, repeated -f, -v and boþ passes.def and i386-passes.def.
-3. Keep utilities disabled until strict UTF-8/NUL, refill/EOF boundaries,
-   stream isolation, source/name collisions, constructed keys, filename
-   and output gates, unsupported process/file modes and case behavior
-   pass. Audit actual ELF metadata/data, diagnostics and products.
-4. Preserve inherited configuration, exact comparisons and remaining
-   work on native edits, gengtype, machine descriptions, genmatch,
-   configure, target libraries, orchestration and f649's unwind.h.
-5. Use run 146/attempt 38 or higher. Dry-run offline wiþ retained sources
-   and Phase IV seed read-only. Incomplete diagnostics return 2. Keep
-   fresh logs and never edit a runner during preparation or audit.
-6. Run README and retained fixture checks, Windows policy, frozen control,
-   checks-26/ guest tests and clean offline staged checks in boþ modes.
-   Seal and reverify continuation 26, update docs, rotate steps and commit.
-   Obtain checkpoint approval before public push.
+1. Bind þe seven files in repeat-26.json to actual native artifacts
+   and consumer manifests. Check host/options.h separately from
+   build/gcc/options.h. Revalidate runs 144–147 and exact guest sessions.
+2. Stage native products for affected frontend batches wiþ no inherited
+   fallback for selected inputs. Compare projected bytes, dependency
+   lists, native preprocessing, objects and diagnostics. Preserve
+   separate evidence for regeneration, consumption and reproduction.
+3. Trace native edit/configuration dependencies and prepare þe next
+   generator work. Keep unresolved gengtype, machine descriptions,
+   genmatch, target libraries, two mode comment comparisons and f649's
+   unwind.h reference open. Do not infer independent configuration.
+4. Keep awk restricted to pinned jobs. Broader input, regex, case,
+   collision, environment and output scope requires independent
+   enforcement, actual ELF and artifact checks before promotion.
+5. Use run 148/attempt 40 or higher. Dry-run offline wiþ retained
+   volumes read-only. Keep fresh logs. Incomplete diagnostics return 2.
+   Never edit a runner during preparation or audit.
+6. Run README, retained fixtures, Windows policy and frozen control,
+   checks-27/ guest acceptance and clean offline staged checks in boþ
+   policy modes. Seal and reverify continuation 27, update documentation,
+   rotate steps and commit. Obtain checkpoint approval before public push.
 
 V-B remains incomplete. V-C and Phase VI pending.

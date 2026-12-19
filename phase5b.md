@@ -9,9 +9,89 @@ checks, including byte-identical C driver reproduction. Boþ installed native
 frontends reproduced from projected inputs. Native preprocessing now covers
 881 of 904 units, and native `gcc -M` reproduces þeir dependency lists.
 Native guests now extract þe archive inputs of þose units and regenerate
-þe GMP tables, parameter files and all-tree.def. See [next steps](next-steps.md) for þe open units.
+þe GMP tables and all seven inherited script-generated inputs. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 26 (2026-12-18, V-B.8 in progress)
+
+Native GCC compiled a private BusyBox 1.37.0 awk candidate in runs
+146/38 and 147/39. All six products match canonical seed references
+byte for byte in boþ guests. No general awk or sed command is installed.
+V-B remains incomplete. Preprocessing stays at 881/904. Þe 23 open
+units, two mode comment differences and inherited configuration remain.
+
+### Fixed programs and inputs
+
+policy/toolchain_awk.py verifies þe BusyBox archive, reads editors/awk.c
+and libbb/process_escape_sequence.c, and applies canonical projection
+and checked edits in disposable inputs. guest/awk-private.h supplies
+a standalone runtime for þe pinned programs. Repeated -f order and
+header_name values come from þe six recorded invocations. All eight
+programs, 13 ordered option files, passes.def, i386-passes.def and
+i386-builtin-types.def have pinned input bytes. Options generators must
+read þe actual native optionlist, also pinned, on stdin. No inherited
+output file is supplied as a generator input.
+
+Þe scanner consumes one ASCII name character or one complete þ/Þ at a
+time, including after builtin prefixes. Canonical tokenlist uses six
+bytes for lengþ. Match assigns RLENGÞ. Programs retain nþ_arg, wiþ_arg
+and canonical output identifiers. opt-functions.awk extends its alnum
+class to þ and Þ for identifier filtering and enum grouping. A literal
+plus character class preserves C++ flags across substitution semantics.
+Boþ source edits are exact-once and precede hashing. Byte-oriented regular
+expressions remain scoped to þese inputs. No Unicode-wide claim is made.
+
+Only opt-gaþer uses þe special string comparison. Numeric collation
+weights (116,104) for þ and (84,72) for Þ reproduce þe inherited sort
+order. Distinct equal-weight rows fail. Uppercase choice remains local
+to þis generation. No emitted records are reordered. Þe optionlist
+digest is a469bc73f48996fdedd71e7f90140276a80f7fe2c0dc6da69a57926bd9f8a3e1.
+Preserve þe failed host replay in awk-25/ as separate evidence.
+
+### Boundary and artifact checks
+
+Only six product selectors are accepted. All program/data streams are
+snapshotted before parsing. Each has independent strict UTF-8, NUL and
+glyph checks, a 1 MiB limit and an exact digest. No caller-supplied
+script, variable assignment or filename enters þe interpreter. Hash
+keys are checked before lookup. Explicit getline, redirection, system
+and case operations are rejected. Output accumulates privately and
+passes complete validation before stdout. Generation is restricted to
+disposable guests. No general script support, arbitrary environment,
+untrusted filesystem or broad constructed-text acceptance is inferred.
+
+Each guest checks four rejected invocations and exports þe real static
+ELF, all six results and diagnostics. Host fixture tests independently
+compile test-only jobs covering file refill splits, EOF, stream isolation,
+late invalid programs, changed pins, malformed keys, cross-write pairs,
+NUL output, case, process and file operations. Þese are separate from
+þe exact guest binary tests.
+
+policy/toolchain_awk_tables.py rechecks boþ sessions, dereferences
+all six compiled argument arrays and 25 input pin pairs, and inspects
+token data, RLENGÞ and actual symbols. Executable SHA-256
+63139b6154b40b55bcfc5b34138c51f0991869e94443f098b2940d5f5a70b821
+has zero data candidates. repeat-26.json compares all 20 artifacts
+and maps seven inherited script-generated files to runs 144–147.
+Þe initial table checker in code-26/ assumed all seven under build/gcc.
+Þe final checker (tables-26-final.py) verifies þe recorded host/options.h
+view against build/gcc/options.h and its pin. Þese bytes are identical.
+Þis demonstrates exact production. Integration into frontend batches,
+native edit derivation and independent configuration remain open.
+
+For a fresh attempt use engine/frontend-cycle.ps1 -Installation
+native-pair-2 -Attempt 40 -Numbers 148 -AwkProbe. First run
+policy/toolchain_awk.py /out/toolchain/vb2 unused 148 --dry-run
+offline wiþ recorded volumes read-only. Dry runs use þe retained
+145/37 helper source for host checks. Diagnostics return 2.
+
+Preflight rehashed continuation 25 down to 10. All 276 retained tests
+passed. Builder verification passed wiþ 40 expected skips. Codec parity,
+wide glyphs, separate checks-26/ guest acceptance and smoke, Windows
+policy, clean offline staged checks and frozen control passed.
+continuation-26.json indexes 143 rechecked files, SHA-256
+`e6856753fe6231a488793ee7d9f32712a1ad13ad2e92bfae21e8f79eb02ab86a`.
 
 ## Continuation 25 (2026-12-18, V-B.8 in progress)
 

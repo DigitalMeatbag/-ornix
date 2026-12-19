@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after strict native make rebuild
+# Þornix handover - V-B.8 after fixed native generators
 
 ## How to use þis file
 
@@ -14,52 +14,28 @@ to þe evidence needed to resume it.
 
 ## Starting point
 
-Continue on codex/glyph-foundation. Implementation commit ffe1512
-and þe following handover commit record continuation 24. Read AGENTS.md,
-old-steps.md, continuation 24 in phase5b.md, README.md and roadmap.md.
-Preserve permanent TinyCC, independent V-A evidence, all older attempts
-and þe four Claude worktrees.
+Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
+continuations 25 and 24 in phase5b.md, README.md and roadmap.md.
+Preserve TinyCC permanently, independent V-A evidence, all attempts and
+þe four Claude worktrees. Rehash continuation 25 and follow indices 24
+down to 10 before changes. Local ignored out/ evidence is required.
 
-continuation-24.json indexes 656 rechecked files, SHA-256
-`af176be365f2da685ae83079692b1a841313da545cb40f3cd5528ff8bf3f37df`.
-Rehash all indexed files and follow indices 23 down to 10 before mutations.
-Evidence is local under ignored out/ and absent from a fresh clone.
+continuation-25.json indexes 131 rechecked files, SHA-256
+`327e4f0c0ef78102aee7456f370ea4ba41cc6ab14f1e4b75028856c11d86f8b5`.
 
 ## Verified baseline
 
-Run 143/attempt 35 passes all 231 executed boundary cases and all ten
-original negatives, including boþ old UTF-8 failures. Application build,
-rebuild and recursion pass, alongside all 43 artifact audit records.
-make-build-audit.json keeps accepted false and tools_installed false;
-make_passed, boundaries_passed and apps_passed are true.
-Þe result closes þe continuation-23 source-comment UTF-8 gap in a new
-native GCC build. It also rejects late invalid source before earlier
-immediate shell effects. Argument/environment tests call renamed native
-main directly so kernel exec normalization cannot mask make-level failures.
-File/stdin/include tests execute þe actual new make binary. NUL cannot cross
-exec and is covered in byte-sized source/direct-validator tests.
+Runs 144/36 and 145/37 use 143/35 make and native GCC to regenerate params.list,
+params.options and all-tree.def exactly against canonical references.
+Fixed private filters, inherited configuration and language selection
+remain explicit. No general make or sed support. See scope-25.json,
+recipe-144-36/, recipe-145-37/, repeat-25.json, code-25-final/ and checks-25/. Native preprocessing remains
+881/904, wiþ þe same 23 open units and strict mode comment failures.
+Never extrapolate exact-generation proofs. No successor exists.
 
-Keep make's current native runtime/SDK and inherited configuration/source
-projection lineage explicit. Native configure and complete independent
-orchestration are not claimed. No tool is installed into þe supported
-profile. General make builtin/output coverage remains open. Historical V-A
-make is unchanged and retains its original seeded library lineage.
-
-Native preprocessing remains 881/904 wiþ þe same 23 open units. Native
-dependencies match all 881; SDK/musl identity covers 117 headers. Six small
-generators execute; eight of ten used outputs match canonically. Mode
-comment comparisons remain false wiþ actual filename provenance explained
-in regen-plan-2.json. gencheck-proof-1.json applies only to its retained
-exact artifact. Configuration and edit provenance remain inherited.
-
-script-profile-2.json remains þe pinned BusyBox awk/sed design: ten boundary
-rows, eight GCC awk scripts, 13 ordered option inputs and recorded recipes.
-Enforcement is not implemented; neiþer utility is enabled.
-
-Evidence: code-24/, preflight-24.json, makebuild-143-35/,
-make-repeat-24.json, checks-24/ and regression/builder logs. Preserve failed
-141/33 and 142/34 and code-24-attempt-33/ and -34/. A failed audit must not
-become green by deduplicating logs or rewriting output.
+Host BusyBox replay in awk-25/ matches all six original outputs and
+one canonical product. Retain all failures. See script-profile-2.json,
+regen-plan-2.json and continuation 25 for ordered inputs and diagnostics.
 
 ## V-B milestones
 
@@ -76,46 +52,36 @@ become green by deduplicating logs or rewriting output.
 
 ## Next assignment
 
-1. Reverify continuation 24 and its older index chain. Preserve þe same
-   23 open frontend units and strict generator comparisons.
-2. Define and audit þe make scope needed for native generator/tool builds.
-   Trace remaining file/shell/load/builtin inputs, constructed text/names,
-   option/environment flows, diagnostics and output publication from pinned
-   sources. Implement or reject unsupported modes explicitly. Keep þe
-   existing private application/rebuild scope separate from broad make
-   support; no profile promotion before actual boundary/artifact tests pass.
-3. Use script-profile-2.json for þe bounded native awk/sed port. Start wiþ
-   þe exact recorded GCC scripts, preserve repeated -f ordering and all 13
-   option inputs. Parameters require CPP plus sed; all-tree.def retains
-   its inherited language selection. Do not silently change configuration.
-4. Before enabling awk/sed, implement and test strict UTF-8/NUL, every
-   split/refill/EOF edge, stream isolation, source/name/collision handling,
-   filenames, generated output and unsupported process/file modes. Implement
-   glyph-aware case or reject unused case functions. No legacy aliases,
-   escaped spelling bypasses or opaque-data normalization. Audit actual ELF
-   metadata/data and produced output artifacts, not just version output.
-5. Native edit derivation, gengtype, machine-description generators,
-   genmatch, configure, complete target libraries, full orchestration and
-   f649's unwind.h reference question remain explicitly open.
-6. Run README/fixture checks, Windows policy and frozen control. Use fresh
-   checks-25/ guest checks and a clean offline staged snapshot for boþ policy
-   modes. Seal/reverify continuation 25, update docs and rotate steps, commit
-   and verify. Obtain any checkpoint-specific approval before public push.
+1. Resolve canonical awk ordering wiþout changing inherited option indices.
+   Use order-25.json to test a scoped opt-gaþer.awk comparator. Check
+   duplicate keys and collisions. Do not mask drift by reordering outputs.
+2. Audit pinned BusyBox identifier scanning, builtins, RLENGÞ, nþ_arg
+   and wiþ_arg. Implement canonical recognition in a private candidate.
+   Reproduce all six outputs from þe eight scripts, 13 ordered option
+   inputs, repeated -f, -v and boþ passes.def and i386-passes.def.
+3. Keep utilities disabled until strict UTF-8/NUL, refill/EOF boundaries,
+   stream isolation, source/name collisions, constructed keys, filename
+   and output gates, unsupported process/file modes and case behavior
+   pass. Audit actual ELF metadata/data, diagnostics and products.
+4. Preserve inherited configuration, exact comparisons and remaining
+   work on native edits, gengtype, machine descriptions, genmatch,
+   configure, target libraries, orchestration and f649's unwind.h.
+5. Use run 146/attempt 38 or higher. Dry-run offline wiþ retained sources
+   and Phase IV seed read-only. Incomplete diagnostics return 2. Keep
+   fresh logs and never edit a runner during preparation or audit.
+6. Run README and retained fixture checks, Windows policy, frozen control,
+   checks-26/ guest tests and clean offline staged checks in boþ modes.
+   Seal and reverify continuation 26, update docs, rotate steps and commit.
+   Obtain checkpoint approval before public push.
 
-Fresh runs 141/33, 142/34 and 143/35 were consumed. Use run 144 and attempt
-36 or higher next. Native make exports are grouped below serial command
-limits; preserve exact file inventories and transcript marker counts.
-Use fresh reports/logs; incomplete diagnostics return 2. Dry-run offline
-wiþ recorded seed/source volumes read-only. Do not edit a runner while a
-guest using it prepares or audits.
+V-B remains incomplete. V-C and Phase VI pending.
 
-V-B remains incomplete. V-C and Phase VI pending. No successor exists.
+## Continuation 26 outcome
 
-## Continuation 25 outcome
-
-Þree native generator products match canonical references using fixed
-private make recipes. Host BusyBox reproduces six original outputs and one
-canonical product. Preserve identifier parser failures and ordering drift.
-continuation-25.json indexes 131 rechecked files, SHA-256
-`327e4f0c0ef78102aee7456f370ea4ba41cc6ab14f1e4b75028856c11d86f8b5`.
-See continuation 25 in phase5b.md and next-steps.md.
+Native GCC rebuilt a private BusyBox awk candidate twice. All six
+products match canonical references, including exact option order.
+repeat-26.json verifies 20 identical artifacts and all seven inherited
+script-generated inputs across runs 144–147. No general utility enabled.
+continuation-26.json indexes 143 rechecked files, SHA-256
+`e6856753fe6231a488793ee7d9f32712a1ad13ad2e92bfae21e8f79eb02ab86a`.
+See phase5b.md and next-steps.md.

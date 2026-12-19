@@ -15,6 +15,7 @@ param(
     [switch]$MakeProbe,
     [switch]$MakeBuild,
     [switch]$Recipe,
+    [switch]$AwkProbe,
     [switch]$Discovered,
     [int]$DependsAttempt,
     [switch]$Relink,
@@ -41,6 +42,11 @@ if ($Headers -and ($Smallgen -or $Generate -or $Extract -or $Preprocess -or $Dep
 }
 if ($Smallgen -and ($Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 139 }).Count)) {
     Write-Error 'Choose small generator runs alone from number 139 using native-pair-2'
+}
+if ($AwkProbe -and ($Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or
+        $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or
+        $Relink -or $Attempt -lt 38 -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 146)) {
+    Write-Error 'Choose one private awk run from 146, attempt 38 using native-pair-2'
 }
 if ($Recipe -and ($MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or
         $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or
@@ -117,7 +123,14 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:Recipe) {
+        if ($using:AwkProbe) {
+            $runner = '/repo/policy/toolchain_awk.py'
+            $dest = "$base/awkprobe-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/awk-audit.json" -Raw | ConvertFrom-Json).probe_passed) { Write-Error "Review $dest" }
+        } elseif ($using:Recipe) {
             $runner = '/repo/policy/toolchain_recipe.py'
             $dest = "$base/recipe-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number

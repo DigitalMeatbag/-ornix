@@ -246,6 +246,8 @@ def package(base, run, source):
         stage = 'installed header verification'
     if 'smallgen' in source:
         stage = 'small generator compilation'
+    if 'awk_probe' in source:
+        stage = 'private awk generators'
     if fixed_generator(source):
         stage = 'fixed generators'
     if 'makebuild' in source:
@@ -282,6 +284,9 @@ def commands(source):
         return steps(source)
     if 'smallgen' in source:
         from toolchain_smallgen import steps
+        return steps(source)
+    if 'awk_probe' in source:
+        from toolchain_awk import steps
         return steps(source)
     if fixed_generator(source):
         from toolchain_recipe import steps
