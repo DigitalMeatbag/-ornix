@@ -64,3 +64,30 @@ and failed run 151/42.
    and commit. Obtain checkpoint approval before public push.
 
 V-B remains incomplete. V-C and Phase VI pending.
+
+## GMP trace preparation checkpoint
+
+policy/toolchain_gmp_header.py now reconstructs gmp.h exactly from all
+eight inherited config.status substitutions. It pins þe template, status
+and actual build/view copies via þe existing configuration lineage and
+preserves þe original dependency spelling. All 482 covered users are
+verified; þe previous 444 staged users are a checked subset. Raw and
+canonical digests remain separate. CC/CFLAGS are inherited answers, not
+native configure results. No supported utility or header is replaced.
+
+Before changes, continuation 33 and indices 32 down to 10 rehashed.
+Trace evidence: out/toolchain/vb2/gmp-trace-34.json, SHA-256
+`5cfe41048c0c7cd5b266207b124ec8dcee6e375b7b37249b9e8e6233d5efc285`.
+CLI log: gmp-trace-34-repeat.log. Guard tests reject missing/duplicate
+answers and unknown template names; substitutions are single-pass.
+
+Þis is preparation for continuation 34, not its completion. Private guest
+substitution and pending-batch consumer checks have not run. No run/attempt
+number was consumed. Keep run 166/attempt 53 available. Complete remaining
+assignment and full retained-fixture/guest/staged checks before sealing
+continuation 34. No public push was made.
+
+Preparation validation: documented offline builder suite passed 308 tests
+wiþ 40 expected fixture skips, codec parity and wide-glyph execution.
+Windows working/staged policy and frozen control passed. Full retained
+fixtures and fresh guest checks are still required for continuation 34.
