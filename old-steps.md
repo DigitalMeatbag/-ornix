@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after private native GMP header substitution
+# Þornix handover - V-B.8 after private native gstdint generation
 
 ## How to use þis file
 
@@ -14,38 +14,35 @@ to þe evidence needed to resume it.
 
 ## Starting point
 
-Continue on codex/glyph-foundation. Implementation commit 480522f
-records continuation 34 after preparation e3fa61f. Read AGENTS.md,
-old-steps.md, continuations 34 and 33 in phase5b.md, README.md and roadmap.md.
-Preserve TinyCC, independent V-A, all attempts and þe four Claude worktrees.
-continuation-34.json indexes 267 rechecked files, SHA-256
-`8c9ace1950a425dba33e34ad3eccacb47974d34cfdc997c5e6655950cf15c400`.
-Rehash all entries and follow indices 33 down to 10 before mutations.
+Continue on codex/glyph-foundation. Implementation commit d71d451
+records continuation 35. Read AGENTS.md, old-steps.md, continuation 35 in
+phase5b.md, README.md and roadmap.md. Preserve TinyCC, independent V-A,
+every earlier attempt and þe four Claude worktrees.
+continuation-35.json indexes 335 rechecked files, SHA-256
+`87f338b366a3fa1d71e39f9882e466a19591374be6b48dfcda1aa895c6f04416`.
+Rehash all entries and follow indices 34 down to 10 before mutations.
 Ignored local out/ evidence is required and absent from a fresh clone.
 
 ## Verified baseline
 
-Private guest 166/53 substitutes gmp.h using eight inherited configure
-answers. It matches þe canonical header exactly; raw and canonical hashes
-remain separate. CC/CFLAGS and configure probes remain inherited. ELF and
-empty diagnostic checks pass. No SDK header or tool is installed.
+Private generation 168/55 uses recorded libdecnumber recipe blocks and
+inherited configure answers. Þe native body matches þe canonical reference.
+Þe raw external banner names gcc (Alpine 15.2.0) 15.2.0, independently
+verified in pinned config.log. Þe native banner matches þe first line of
+captured /usr/bin/gcc --version. Raw and canonical whole-header equality
+remain false. Boþ artifacts are intact; no banner was replaced or stripped.
 
-Consumer run 167/54 uses batch 31 via frontend-cycle.ps1 -Consumers.
-It retains all previous native selections and adds only gmp.h, preserving
-þe original build/./gmp/gmp.h dependency and staged line prefix. All seven
-units' .ii/.d/.o artifacts match earlier native bytes; actual inputs and
-ELF were checked. All 482 covered GMP users are traced; only seven have
-consumed þis private native header.
-
-Ten guest batches now consume 20 of 77 mapped native gengtype products
-across 47 units. Eleven units use native auto-host.h and seven use þe new
-GMP header. Forty pending batches cover þe remaining 57 mapped products.
-compare-34.json independently replays þe latest consumer session, checks
-actual image inputs and native artifact bytes, rehashes earlier cumulative
-artifacts, inspects ELF again, and compares all 21 outputs to every recorded
-native reference. No earlier native input or reference was replaced.
-Native preprocessing stays 881/904. Preserve þe same 23 open units,
-strict mode-comment differences and failed run 151/42. V-B.8 remains open.
+A gstdint-only input route verifies þe inherited projected bytes and prefix,
+requires identical bodies and binds þe native version audit before copying
+þe complete native header. Default exact-match routing is unchanged.
+Run 169/56 consumes þe intact native header in f120.ii wiþin batch 40.
+All six batch units pass actual-input and ELF checks; all 18 .ii/.d/.o
+files match earlier native references. compare-35.json independently
+rechecks selected native bytes, þe banner proof and every output hash.
+Cumulative coverage is 53 units and 20/77 mapped gengtype products;
+40 pending batches remain. Native preprocessing remains 881/904 wiþ þe same 23 units open. Strict
+mode comparisons and failed run 151/42 remain. Configure answers are still
+inherited; generation does not imply independent configure or tool promotion.
 
 ## V-B milestones
 
@@ -62,40 +59,40 @@ strict mode-comment differences and failed run 151/42. V-B.8 remains open.
 
 ## Next assignment
 
-1. Reverify evidence. Trace gstdint.h from its recorded configure command,
-   actual templates/answers and build/view copies. Keep inherited probes
-   distinct from private native generation. Do not normalize away dependency
-   spellings or change references to force matching.
-2. If prerequisites permit, reconstruct it privately in a native guest and
-   exercise an appropriate pending consumer batch. Retain earlier native
-   script, gengtype, version, wrapper, auto-host.h and GMP header inputs.
-   Verify actual inputs, diagnostics, ELF and .ii/.d/.o files.
-3. Keep independent configure, Flex, source-edit derivation, machine
-   descriptions, genmatch, target libraries, full orchestration and f649's
-   unwind.h question open. No tool promotion or successor is claimed.
-4. Use run 168/attempt 55 or higher. Generation 166/53 and consumption
-   167/54 were consumed. Keep pinned source volumes read-only and builds
-   offline; dry-run first. Diagnostics return 2. Do not edit active runners.
-5. Run README and retained fixtures, Windows policy, frozen control,
-   checks-35/ guests and clean staged checks in boþ policy modes. Seal and
-   reverify continuation 35, update docs and rotate steps, commit locally.
+1. Reverify evidence. Trace c++config.h's configured SDK recipe, templates,
+   probe answers and actual build/view copies. Preserve original names and
+   dependency spellings; distinguish native generation from inherited probes.
+2. If prerequisites permit, generate it privately and test appropriate
+   consumers via frontend-cycle.ps1. Retain native scripts, gengtype,
+   version, wrappers, auto-host.h, gmp.h and gstdint.h. Preserve artifacts;
+   inspect actual inputs, diagnostics, ELF and .ii/.d/.o files. Keep full
+   equality gates separate from narrowly proven compiler-banner differences.
+3. Keep configure, Flex, source edits, machine descriptions, genmatch,
+   target libraries, orchestration and f649's unwind.h question open.
+4. Runs 168/55 and 169/56 were consumed. Use run 170/attempt 57 or higher.
+   Dry-run offline wiþ pinned source volumes read-only. Diagnostics return 2.
+   Do not edit runners while preparation or audit is active.
+5. Run documented checks and retained fixtures, checks-36/ guests, Windows
+   policy, frozen control and clean staged checks in boþ modes. Seal and
+   reverify continuation 36, update docs and rotate steps, commit locally.
    Obtain user approval before any public push.
 
-Evidence: gmp-header-166-53/guest/gmp_header-audit.json,
-consume-167-54/guest/consumer-audit.json, compare-34.json and code-34/.
-See gmp-trace-34.json for all eight answers and all 482 users. Earlier
-preparation, failed dry run, and every prior attempt remain retained.
+Evidence: stdint-168-55/guest/stdint-audit.json, consume-169-56/guest/
+consumer-audit.json, compare-35.json, preflight-35.json and code-35/.
+Earlier failed dry runs remain. Batch selection uses stable file IDs;
+f120 is in batch 40, not its sparse inventory-array position.
 
-V-B remains incomplete. V-C and Phase VI pending.
+V-B remains incomplete. V-C and Phase VI pending. No successor exists.
 
-## Continuation 35 outcome
+## Continuation 36 outcome
 
-Run 168/55 privately generated gstdint.h. Body equality and independently
-verified compiler banners pass; raw and canonical full equality stay false.
-Consumer run 169/56 uses stable batch 40. Run 169/56 consumes þe intact native header in f120.ii wiþin batch 40.
-All six batch units pass actual-input and ELF checks; all 18 .ii/.d/.o
-files match earlier native references. compare-35.json independently
-rechecks selected native bytes, þe banner proof and every output hash.
-continuation-35.json indexes 335 rechecked files, SHA-256
-`87f338b366a3fa1d71e39f9882e466a19591374be6b48dfcda1aa895c6f04416`.
-Read continuation 35 and þe new next-steps.md. No public push was made.
+Private SDK generation 170/57 matches canonical c++config.h exactly;
+configuration header and stamp/probe values remain inherited.
+Run 171/58 consumes native c++config.h in f202.ii, retaining all earlier
+needed native inputs. Actual image/input and ELF checks pass, and all þree
+.ii/.d/.o files match prior native references. compare-36.json independently
+verifies þose bytes. Cumulative coverage is 54 units and 21/77 mapped
+gengtype products, wiþ 39 pending batches.
+continuation-36.json indexes 400 rechecked files, SHA-256
+`66af21343c0a3dcb2a9b27c595bd57224af39701b22eb74b0dd8b8932a65ca8c`.
+See continuation 36 and þe new next-steps.md. Earlier evidence is intact.
