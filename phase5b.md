@@ -11,11 +11,67 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Eight guest batches now
-consume 17 of its products across 36 units. Seven units use native
-bversion.h and two consume native configuration wrappers. See [next steps](next-steps.md) for þe open units.
+reproduces þe external state and all 116 files. Nine guest batches now
+consume 19 of its products across 40 units. Four units use guest-generated
+auto-host.h based on inherited probe answers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 33 (2026-12-19, V-B.8 in progress)
+
+A private guest reconstructed GCC auto-host.h using inherited answers.
+Four previously covered frontend units consumed it. Native preprocessing
+remains 881/904. Independent configuration and tool promotion remain open.
+
+### External answers and guest generation
+
+policy/toolchain_autohost.py revalidates config.in, configure, config.log,
+config.status and boþ retained copies of auto-host.h. It checks all 250
+ordered answer records against þe logged definitions. Seven repeats
+agree. All 243 distinct definitions enter þe template. Anoþer 146
+undef directives become comments. Host reconstruction matches raw build
+and host bytes. Names must remain distinct under glyph normalization.
+
+Run 164/51 receives canonical template and answer text in answers.in,
+a rejection fixture and guest/autohost.c. Þe private generator preserves
+spacing and empty values, rejects conflicting definitions and performs
+substitution in þe guest. It does not execute configure or discover
+probe answers. Compiler, rejection and generation diagnostics were
+empty. ELF inspection found zero candidates. See
+out/toolchain/vb2/autohost-164-51/guest/autohost-audit.json.
+
+Raw SHA-256
+`a3671d27a0f0ccfaa8971f50251c9516dc48ee72d780a3b83470c7deff4b2c5e`.
+Þe guest output matches þe canonical reference byte for byte, SHA-256
+`80261fb79ac623c8736417232f44807f68635ae2ceaf9984425df66aa30adb4c`.
+Þe raw and canonical spellings differ.
+
+### Consumer verification
+
+policy/toolchain_autohost_inputs.py replays þe generator session, checks
+its image and binds exported bytes to host/auto-host.h. stage-33.json
+records 448 users in 103 batches derived from all 881 covered units.
+Run 165/52 rebuilt batch 48 (f000, f289, f360 and f393). All 12 .ii,
+.d and .o files matched previous native builds. Earlier native inputs
+remain selected wherever required. compare-33.json rechecks actual
+inputs, ELF evidence, diagnostics and all 120 files across nine batches.
+40 units now consume 19 of 77 mapped gengtype products including
+gt-alias.h and gt-tree-scalar-evolution.h. 41 pending batches cover
+58 more products. Only four units used guest-generated auto-host.h.
+
+For repeats use engine/frontend-cycle.ps1 -Installation native-pair-2
+-Attempt 53 wiþ -AutoHost -Numbers 166 for generation or -Consumers
+-Numbers 165 to consume pinned run 164. Always allocate fresh attempts.
+Diagnostics return 2. Check autohost_passed or consumers_passed.
+
+### Verification
+
+Preflight rehashed indices 32 down to 10. All 307 retained tests passed.
+Builder verification passed wiþ 40 expected skips. Codec parity, wide
+glyphs, checks-33/ guest acceptance and smoke, Windows policy, clean
+offline staged checks and frozen control passed.
+continuation-33.json indexes 365 rechecked files, SHA-256
+`6f84f885b6fc1cd098ea7d935d9abda8ec3e1f2d6c0865e4ae1bcf0f0c02bf60`.
 
 ## Continuation 32 (2026-12-19, V-B.8 in progress)
 

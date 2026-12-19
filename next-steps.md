@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after native configuration wrappers
+# Þornix handover - V-B.8 after native auto-host.h substitution
 
 ## How to use þis file
 
@@ -15,21 +15,21 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuations 32 and 31 in phase5b.md, README.md and roadmap.md.
+continuations 33 and 32 in phase5b.md, README.md and roadmap.md.
 Preserve permanent TinyCC, independent V-A evidence, all attempts and
-þe four Claude worktrees. Rehash continuation 32 and indices 31 down
+þe four Claude worktrees. Rehash continuation 33 and indices 32 down
 to 10 before changes. Ignored out/ evidence is required.
 
-continuation-32.json indexes 353 rechecked files, SHA-256
-`b16d6561bc591d688cd64baaeafbd1473b0d1badb40172201bf4ed2e27e2beff`.
+continuation-33.json indexes 365 rechecked files, SHA-256
+`6f84f885b6fc1cd098ea7d935d9abda8ec3e1f2d6c0865e4ae1bcf0f0c02bf60`.
 
 ## Verified baseline
 
-Eight guests consumed 17 of 77 mapped native gengtype products in 36
-units. Seven units used native bversion.h and two consumed native
-wrappers. See compare-32.json, stage-32.json and config-30.json.
-Native preprocessing remains 881/904. Preserve 23 open units,
-strict mode comment differences and failed run 151/42.
+Nine guests consumed 19 of 77 mapped native gengtype products in 40
+units. Four units used guest-generated auto-host.h wiþ external answers.
+See compare-33.json, stage-33.json and config-30.json. Native preprocessing
+remains 881/904. Preserve 23 open units, strict mode comment differences
+and failed run 151/42.
 
 ## V-B milestones
 
@@ -46,21 +46,21 @@ strict mode comment differences and failed run 151/42.
 
 ## Next assignment
 
-1. Trace auto-host.h from config.in, configure results, config.status
-   and actual build and host copies. Derive consumers from all covered
-   units. Separate external probe answers from template substitution.
-2. Test bounded private reconstruction where feasible. Compare raw
-   and canonical bytes separately. Preserve native wrappers and prior
-   products. Exercise a representative pending consumer and verify
-   actual inputs, diagnostics, ELF and .ii, .d and .o files.
+1. Trace gmp.h from gmp-h.in, configured answers and actual build
+   copies. Check all eight substitution names and preserve original
+   dependency spellings. Verify 482 users across covered units. Keep
+   inherited compiler flags and configure probes distinct from generation.
+2. Attempt private guest substitution. Compare raw and canonical bytes
+   separately. Retain all prior native inputs. Exercise a pending batch
+   and verify actual inputs, diagnostics, ELF and .ii, .d and .o files.
 3. Keep independent configure, Flex, source edits, machine descriptions,
    genmatch, target libraries, orchestration and f649's unwind.h open.
-4. Use fresh run 164/attempt 51 or higher. Dry-run offline wiþ retained
+4. Use fresh run 166/attempt 53 or higher. Dry-run offline wiþ retained
    volumes read-only. Diagnostics return 2. Do not edit a runner during
    preparation or audit.
 5. Run README, retained fixtures, Windows policy, frozen control,
-   checks-33/ guest acceptance and clean staged checks in boþ policy
-   modes. Seal and reverify continuation 33, update docs, rotate steps
+   checks-34/ guest acceptance and clean staged checks in boþ policy
+   modes. Seal and reverify continuation 34, update docs, rotate steps
    and commit. Obtain checkpoint approval before public push.
 
 V-B remains incomplete. V-C and Phase VI pending.

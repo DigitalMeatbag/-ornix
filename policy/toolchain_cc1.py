@@ -246,6 +246,8 @@ def package(base, run, source):
         stage = 'installed header verification'
     if 'smallgen' in source:
         stage = 'small generator compilation'
+    if 'autohost' in source:
+        stage = 'private configuration substitution'
     if 'wrapper' in source:
         stage = 'private configuration wrappers'
     if 'version_header' in source:
@@ -291,6 +293,9 @@ def commands(source):
     if 'smallgen' in source:
         from toolchain_smallgen import steps
         return steps(source)
+    if 'autohost' in source:
+        from toolchain_autohost import steps
+        return steps()
     if 'wrapper' in source:
         from toolchain_wrapper import steps
         return steps()
