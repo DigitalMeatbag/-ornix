@@ -11,9 +11,10 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Ten guest batches now
-consume 20 of its products across 47 units. Eleven units use guest-generated
-auto-host.h and seven use native gmp.h based on inherited configure answers. See [next steps](next-steps.md) for þe open units.
+reproduces þe external state and all 116 files. Eleven guest batches now
+consume 20 of its products across 53 units. 17 units use guest-generated
+auto-host.h, 13 use native gmp.h and one uses native gstdint.h, based on
+inherited configure answers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
