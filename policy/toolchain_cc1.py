@@ -246,6 +246,8 @@ def package(base, run, source):
         stage = 'installed header verification'
     if 'smallgen' in source:
         stage = 'small generator compilation'
+    if 'gmp_header' in source:
+        stage = 'private GMP substitution'
     if 'autohost' in source:
         stage = 'private configuration substitution'
     if 'wrapper' in source:
@@ -293,6 +295,9 @@ def commands(source):
     if 'smallgen' in source:
         from toolchain_smallgen import steps
         return steps(source)
+    if 'gmp_header' in source:
+        from toolchain_gmp_guest import steps
+        return steps()
     if 'autohost' in source:
         from toolchain_autohost import steps
         return steps()

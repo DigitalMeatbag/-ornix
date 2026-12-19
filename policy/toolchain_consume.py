@@ -13,7 +13,7 @@ import toolchain_discovered as discovery
 INDEX = 'e6856753fe6231a488793ee7d9f32712a1ad13ad2e92bfae21e8f79eb02ab86a'
 COMPARE = 'd57d3d70b0653d820c6785306745ac8a80d5c0dc3a9a205a65602e9f482269e7'
 DEPENDS = 'd4736183c555255ca299a5a30a30ab4d5e769f1ec048a85bdeacc6b0cf1f4ec8'
-BATCH = {148: 35, 149: 121, 154: 91, 155: 33, 156: 83, 157: 78, 158: 64, 159: 69, 161: 45, 163: 76, 165: 48}
+BATCH = {148: 35, 149: 121, 154: 91, 155: 33, 156: 83, 157: 78, 158: 64, 159: 69, 161: 45, 163: 76, 165: 48, 167: 31}
 ROUTES_INDEX = '4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b'
 
 
@@ -167,18 +167,23 @@ def plan(base, number):
         native = combined(base)
     else:
         native = products(base)
-    if number in (161, 163, 165):
+    if number in (161, 163, 165, 167):
         from toolchain_version_inputs import add_version, check_selection
         add_version(base, native)
-    if number in (163, 165):
+    if number in (163, 165, 167):
         from toolchain_wrapper_inputs import add_wrappers, check_wrappers
         add_wrappers(base, native)
-    if number == 165:
+    if number in (165, 167):
         from toolchain_autohost_inputs import add_autohost, check_autohost
         add_autohost(base, native)
+    if number == 167:
+        from toolchain_gmp_inputs import add_gmp,check_gmp
+        add_gmp(base,native)
     root, required = consumers(base, native)
     source, files = stage(base, BATCH[number], native, root, required, manifest(base, 'depends-compare-1.json', DEPENDS))
-    if number == 161:
+    if number == 167:
+        check_gmp(base,source)
+    elif number == 161:
         check_selection(base, source)
     elif number == 163:
         check_wrappers(base, source)

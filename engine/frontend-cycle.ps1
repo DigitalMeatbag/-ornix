@@ -21,6 +21,7 @@ param(
     [switch]$VersionHeader,
     [switch]$Wrapper,
     [switch]$AutoHost,
+    [switch]$GmpHeader,
     [switch]$ExecuteGenerator,
     [switch]$Discovered,
     [int]$DependsAttempt,
@@ -48,6 +49,9 @@ if ($Headers -and ($Smallgen -or $Generate -or $Extract -or $Preprocess -or $Dep
 }
 if ($Smallgen -and ($Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or !$PSBoundParameters.ContainsKey('Numbers') -or @($Numbers | Where-Object { $_ -lt 139 }).Count)) {
     Write-Error 'Choose small generator runs alone from number 139 using native-pair-2'
+}
+if ($GmpHeader -and ($AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 166 -or $Attempt -lt 53)) {
+    Write-Error 'Choose one GMP substitution run from 166, attempt 53 using native-pair-2'
 }
 if ($AutoHost -and ($Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or
         $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or
@@ -78,7 +82,7 @@ if ($Gtype -and ($Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakePr
 if ($Consumers -and ($AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or
         $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
         $Support -or $Relink -or $Attempt -lt 40 -or !$Numbers.Count -or
-        @($Numbers | Where-Object { $_ -notin 148,149,154,155,156,157,158,159,161,163,165 -or ($_ -eq 165 -and $Attempt -lt 52) -or ($_ -eq 163 -and $Attempt -lt 50) -or ($_ -eq 161 -and $Attempt -lt 48) -or ($_ -ge 158 -and $Attempt -lt 46) -or ($_ -ge 154 -and $Attempt -lt 45) }).Count -or
+        @($Numbers | Where-Object { $_ -notin 148,149,154,155,156,157,158,159,161,163,165,167 -or ($_ -eq 167 -and $Attempt -lt 54) -or ($_ -eq 165 -and $Attempt -lt 52) -or ($_ -eq 163 -and $Attempt -lt 50) -or ($_ -eq 161 -and $Attempt -lt 48) -or ($_ -ge 158 -and $Attempt -lt 46) -or ($_ -ge 154 -and $Attempt -lt 45) }).Count -or
         @($Numbers | Sort-Object -Unique).Count -ne $Numbers.Count)) {
     Write-Error 'Choose native consumer runs 148/149 from attempt 40 or 154-157 from attempt 45 or 158-159 from attempt 46 or 161 from attempt 48 or 163 from attempt 50 or 165 from attempt 52 using native-pair-2'
 }
@@ -162,7 +166,14 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:AutoHost) {
+        if ($using:GmpHeader) {
+            $runner = '/repo/policy/toolchain_gmp_guest.py'
+            $dest = "$base/gmp-header-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/gmp_header-audit.json" -Raw | ConvertFrom-Json).gmp_header_passed) { Write-Error "Review $dest" }
+        } elseif ($using:AutoHost) {
             $runner = '/repo/policy/toolchain_autohost.py'
             $dest = "$base/autohost-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number

@@ -8,11 +8,11 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 24 rebuilds GNU make natively wiþ strict UTF-8 source/name
-gates, complete-stream validation before parsing and expanded boundary tests.
-Its configuration and source projection remain inherited; no new supported
-utility installation or complete bootstrap is claimed. See
-[þe current handover](next-steps.md) for verified evidence and open work.
+Continuation 34 privately substitutes GMP's gmp.h using eight inherited
+configured answers and exercises native frontend consumers. Source and
+configuration provenance remain explicit; independent configure and complete
+bootstrap acceptance remain open. See [þe current handover](next-steps.md)
+and [V-B evidence](phase5b.md).
 
 ## Build
 

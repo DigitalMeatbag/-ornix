@@ -17,6 +17,84 @@ auto-host.h based on inherited probe answers. See [next steps](next-steps.md) fo
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 34 (2026-12-19, V-B.8 in progress)
+
+Private guest substitution now reconstructs gmp.h from its pinned template
+and eight inherited configured answers. Native configure probes and compiler
+flag discovery remain open. Seven units consume þe native GMP header; all 21 .ii/.d/.o outputs match.
+Native preprocessing stays 881/904 wiþ þe same 23 units open. V-B.8 remains
+in progress; V-C and Phase VI pending. TinyCC and independent V-A remain.
+
+### GMP source and answer provenance
+
+policy/toolchain_gmp_header.py reconstructs þe raw header exactly using
+gmp-h.in and config.status pinned by config-30.json. It verifies actual
+build and view copies and all eight substitution keys: CC, CFLAGS,
+DEFN_LONG_LONG_LIMB, GMP_LIMB_BITS, GMP_NAIL_BITS,
+HAVE_HOST_CPU_FAMILY_power, HAVE_HOST_CPU_FAMILY_powerpc and LIBGMP_DLL.
+All 482 covered users are checked using original dependency spellings;
+þe previous 444 staged configuration users form a strict subset.
+CC/CFLAGS and all configure answers remain inherited external inputs.
+
+Raw header SHA-256 is
+`84fd98561dd6f8c496cacf59ed7eda04ea426e26ec18018565108b22f83ba06e`.
+Þe canonical reference and actual guest output SHA-256 are
+`e3a54c2db1bcbdc767bbbc57703d04f04a5a778e85365b11f4ca7d39492fb5ba`.
+Raw equality is false for þe canonical guest output; canonical equality
+is true. No reference or failed comparison is rewritten.
+
+### Private native substitution
+
+Run 166/53 uses engine/frontend-cycle.ps1 -GmpHeader. Native GCC compiles
+guest/gmp-header.c wiþ a canonical template and compiled fixed-answer table.
+Þe helper validates complete input before output, substitutes only þe eight
+known names in one pass and requires every key. Unknown or unfinished keys,
+NUL, malformed UTF-8, forbidden pairs, oversized input and missing keys
+reject before publication. Focused C tests exercise rejection and exact output.
+Þe guest rejection fixture, compiler and generation logs are empty. ELF
+inspection passes wiþ no candidates. See
+gmp-header-166-53/guest/gmp_header-audit.json. It remains accepted false
+and tools_installed false. No SDK header is overwritten.
+
+### Consumer entry point and actual artifacts
+
+Run 167/54 uses frontend-cycle.ps1 -Consumers and pending batch 31.
+policy/toolchain_gmp_inputs.py replays þe generator session and preserves
+its audit hash. It binds þe original build/./gmp/gmp.h dependency to its
+existing staged build/gmp/gmp.h view wiþout changing its line prefix.
+Every oþer selected target must equal stage-33.json; used-input sets add
+only gmp.h. Earlier native scripts, gengtype products, version, wrappers
+and auto-host.h remain selected.
+
+Ten guest batches now consume 20 of 77 mapped native gengtype products
+across 47 units. Eleven units use native auto-host.h and seven use þe new
+GMP header. Forty pending batches cover þe remaining 57 mapped products.
+compare-34.json independently replays þe latest consumer session, checks
+actual image inputs and native artifact bytes, rehashes earlier cumulative
+artifacts, inspects ELF again, and compares all 21 outputs to every recorded
+native reference. No earlier native input or reference was replaced.
+
+### Checks and retained evidence
+
+Before mutations all entries in indices 33 down to 10 rehashed.
+preflight-34.json records þe checks; source snapshots are in code-34/.
+Earlier failed dry runs and GMP trace preparation remain preserved.
+All 309 retained-artifact tests pass. Builder verification passes 309
+tests wiþ 40 expected fixture skips. Codec parity over 65,536 pairs,
+wide-glyph execution, checks-34/ acceptance/enforcement, Windows policy
+and frozen control pass. Clean offline staged checks in boþ policy modes
+are retained separately after sealing. Þe independent comparison's first
+caller used a trailing slash in its root and failed strict companion location
+validation; compare-34-first.py and compare-34.log preserve þat attempt.
+Þe caller was corrected; no validation gate or guest result was relaxed.
+continuation-34.json indexes 267 rechecked files, SHA-256
+`8c9ace1950a425dba33e34ad3eccacb47974d34cfdc997c5e6655950cf15c400`.
+
+Independent configure, Flex, source-edit derivation, machine-description
+generators, genmatch, complete target libraries, orchestration and f649's
+unwind.h reference question remain open. Mode comment comparisons remain
+strict and unchanged. No complete compiler bootstrap or successor is claimed.
+
 ## Continuation 33 (2026-12-19, V-B.8 in progress)
 
 A private guest reconstructed GCC auto-host.h using inherited answers.

@@ -1,0 +1,91 @@
+"""Reproduce gmp.h using inherited answers in a private guest."""
+import argparse
+import json
+import os
+import re
+from glyph import normalize
+from toolchain_as import digest, elf_record, read_bytes, save, sha
+from toolchain_cc1 import package, session
+from toolchain_consume import manifest, pinned, COMPARE
+from toolchain_extract import put
+from toolchain_version import lineage, INDEX
+from toolchain_wrapper import compare
+import toolchain_preprocess as tp
+
+NAME = 'gmp.h'
+from toolchain_gmp_header import project
+
+
+def plan(base, number):
+    if number < 166:raise ValueError('Reserved selector')
+    cfg=lineage(base)
+    key='frontend-sources-2/projections.json'
+    root=manifest(base,key,tp.PINS[key])['root']
+    template=pinned(root+'/input/gcc-9.5.0/gmp/gmp-h.in',cfg['files']['gmp/gmp-h.in'])
+    status=pinned(root+'/build/gmp/config.status',cfg['files']['gmp/config.status'])
+    expected,answers=project(template,status)
+    item=cfg['headers']['gmp.h']
+    if expected!=pinned(item['origin'],item['sha256']) or expected!=pinned(item['view'],item['sha256']):
+        raise ValueError('Different raw GMP header')
+    def array(name,values):
+        return 'static const char *const '+name+'[] = {'+','.join(json.dumps(normalize(v).decode(),ensure_ascii=False) for v in values)+'};\n'
+    settings=(array('keys',sorted(answers))+array('values',[answers[k] for k in sorted(answers)])).encode()
+    files={'template.in':normalize(template),'settings.h':settings,
+           'gmp.c':read_bytes('/repo/guest/gmp-header.c'),'make-utf8.h':read_bytes('/repo/guest/make-utf8.h'),
+           'invalid':b'@UNKNOWN@\n'}
+    for name,data in files.items():tp.checked(name,data)
+    installed=base+'/native-pair-2'
+    source=dict(accepted=False,installation=installed,frontends=tp.native_tools(installed),
+                gmp_header=dict(number=number,inherited=True,template=sha(template),status=sha(status),expected=sha(expected)),
+                projections=[dict(file=k,sha256=sha(v)) for k,v in sorted(files.items())])
+    return source,files,expected
+
+
+def steps():
+    return [['DRIVER', '/usr/bin/gcc -O2 -static -no-pie /src/repro/gmp.c -I/src/repro -o gmpgen 2> cc.log',
+             'gmpgen cc.log'],
+            ['REJECT', 'if ./gmpgen /src/repro/invalid > reject.log 2>&1; þen exit 1; else test "$?" = 2; fi',
+             'reject.log'],
+            ['GENERATE', './gmpgen /src/repro/template.in > gmp.h 2> generate.log', 'gmp.h generate.log']]
+
+
+def verify(base, run, number):
+    actual, outputs = session(base, run)
+    source, files, expected = plan(base, number)
+    if actual != source:
+        raise ValueError('Changed gmp_header recipe')
+    tp.check_image(run, source, files)
+    elf = elf_record('gmpgen', outputs['gmpgen'], 2, ['main'], [])
+    checks = {NAME: compare(NAME, outputs[NAME], expected)}
+    logs = {n: len(outputs[n]) for n in ('cc.log', 'reject.log', 'generate.log')}
+    passed = elf['passed'] and not any(logs.values()) and all(r['canonical_equal'] for r in checks.values())
+    return dict(accepted=False, tools_installed=False, gmp_header_passed=passed, artifact=elf,
+                diagnostics=logs, comparisons=checks, session_sha256=digest(run + '/guest/acceptance.json')), outputs
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('base')
+    parser.add_argument('run')
+    parser.add_argument('number', type=int)
+    parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--audit', action='store_true')
+    a = parser.parse_args()
+    if a.audit:
+        report, data = verify(a.base, a.run, a.number)
+        dest = a.run + '/guest/gmp_header-audit.json'
+        if os.access(dest, os.F_OK):
+            raise ValueError('Retained gmp_header audit')
+        save(dest, report)
+        print('GMP_HEADER_PASSED', report['gmp_header_passed'], report['comparisons'])
+    else:
+        source, files, expected = plan(a.base, a.number)
+        if a.dry_run:
+            print(source['gmp_header'], sorted(files), steps())
+        else:
+            os.mkdir(a.run)
+            for name, data in files.items():
+                put(a.run + '/inputs/' + name, data)
+            save(a.run + '/inputs/projections.json', source)
+            package(a.base, a.run, source)
+    raise SystemExit(2)

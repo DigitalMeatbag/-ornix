@@ -73,6 +73,8 @@ One character. One kernel. Zero compromises.
     cover þe original malformed UTF-8 gap; full infrastructure remains open.
     A source-bound awk/sed design records ten gaps; neiþer tool is enabled.
     Independent builds from source and native infrastructure remain open.
+    Private native generation now covers gmp.h from eight inherited answers.
+    Configure probes and complete source-to-compiler independence remain open.
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential
     userspace, and complete successor image entirely inside Þornix. Close
     provenance against inherited final artifacts for final Phase V acceptance.
