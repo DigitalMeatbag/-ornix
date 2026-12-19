@@ -1,0 +1,103 @@
+"""Reproduce gmp.h using inherited answers in a private guest."""
+import argparse
+import json
+import os
+import re
+from glyph import normalize
+from toolchain_as import digest, elf_record, read_bytes, save, sha
+from toolchain_cc1 import package, session
+from toolchain_consume import manifest, pinned, COMPARE
+from toolchain_extract import put
+from toolchain_version import lineage, INDEX
+from toolchain_wrapper import compare
+import toolchain_preprocess as tp
+
+NAME = 'c++config.h'
+
+
+def plan(base,number):
+    if number<170:raise ValueError('Reserved selector')
+    cfg=lineage(base);key='frontend-sources-2/projections.json'
+    root=manifest(base,key,tp.PINS[key])['root'];sub='x86_64-pc-linux-musl/libstdc++-v3/include/'
+    folder=root+'/build/'+sub
+    make=pinned(folder+'Makefile',cfg['files'][sub+'Makefile'])
+    template=pinned(root+'/input/gcc-9.5.0/libstdc++-v3/include/bits/c++config',cfg['files']['libstdc++-v3/include/bits/c++config'])
+    stamps={n:read_bytes(folder+'stamp-'+n).strip() for n in ['namespace-version','visibility','extern-template','dual-abi','cxx11-abi','allocator-new','float128']}
+    date=read_bytes(root+'/input/gcc-9.5.0/gcc/DATESTAMP').strip()
+    release=read_bytes(root+'/input/gcc-9.5.0/gcc/BASE-VER').strip().split(b'.')[0]
+    config=read_bytes(folder+'../config.h')
+    pairs=[(b'define __GLIBCXX__',b'define __GLIBCXX__ '+date),(b'define _GLIBCXX_RELEASE',b'define _GLIBCXX_RELEASE '+release)]
+    for name,stamp in [('INLINE_VERSION','namespace-version'),('HAVE_ATTRIBUTE_VISIBILITY','visibility'),('EXTERN_TEMPLATE','extern-template'),('USE_DUAL_ABI','dual-abi'),('USE_CXX11_ABI','cxx11-abi'),('USE_ALLOCATOR_NEW','allocator-new')]:
+        old=('define _GLIBCXX_'+name).encode();end=b'\n' if name=='EXTERN_TEMPLATE' else b''
+        pairs.append((old+end,b' '+old+b' '+stamps[stamp]+end))
+    pairs.append((b'define _GLIBCXX_USE_FLOAT128',stamps['float128']))
+    if re.search(rb'^[\t ]*#[\t ]*define[\t ]+_GLIBCXX_LONG_DOUBLE_COMPAT[\t ]+1[\t ]*$',config,re.M):
+        pairs.append((b'#undef _GLIBCXX_LONG_DOUBLE_COMPAT\n',b'#define _GLIBCXX_LONG_DOUBLE_COMPAT 1\n'))
+    changes=[(n,b'_GLIBCXX_'+(n[1:] if n[:1]==b'_' else n)) for n in [b'HAVE_',b'PACKAGE',b'VERSION',b'WORDS_',b'LT_OBJDIR',b'STDC_HEADERS',b'_DARWIN_USE_64_BIT_INODE',b'_FILE_OFFSET_BITS',b'_LARGE_FILES',b'ICONV_CONST']]
+    first=template
+    for old,new in pairs:first=first.replace(old,new)
+    second=config
+    for old,new in changes:second=second.replace(old,new)
+    second=b''.join(l for l in second.splitlines(keepends=True) if not re.search(rb'[\t ]_GLIBCXX_LONG_DOUBLE_COMPAT[\t ]',l))
+    expected=first+second+b'\n#endif // _GLIBCXX_CXX_CONFIG_H\n'
+    item=cfg['headers']['c++config.h']
+    if expected!=pinned(item['origin'],item['sha256']) or expected!=pinned(item['view'],item['sha256']):raise ValueError('SDK reconstruction differs')
+    def array(n,items):return 'static const char *const '+n+'[] = {'+','.join(json.dumps(normalize(v).decode(),ensure_ascii=False) for v in items)+'};\n'
+    settings=(array('keys',[a for a,b in pairs])+array('values',[b for a,b in pairs])+array('config_keys',[a for a,b in changes])+array('config_values',[b for a,b in changes])+'#define COUNT '+str(len(pairs))+'\n#define CONFIG_COUNT '+str(len(changes))+'\n').encode()
+    files={'settings.h':settings,'template.in':normalize(template),'config.in':normalize(config),'gmp.c':read_bytes('/repo/guest/cxxconfig.c'),'make-utf8.h':read_bytes('/repo/guest/make-utf8.h')}
+    for name,data in files.items():tp.checked(name,data)
+    installed=base+'/native-pair-2'
+    source=dict(accepted=False,installation=installed,frontends=tp.native_tools(installed),
+                cxxconfig=dict(number=number,inherited=True,make=sha(make),config=sha(config),stamps={k:sha(v) for k,v in stamps.items()},expected=sha(expected)),
+                projections=[dict(file=k,sha256=sha(v)) for k,v in sorted(files.items())])
+    return source,files,expected
+
+
+def steps():
+    return [['DRIVER', '/usr/bin/gcc -O2 -static -no-pie /src/repro/gmp.c -I/src/repro -o gmpgen 2> cc.log',
+             'gmpgen cc.log'],
+            ['REJECT', 'if ./gmpgen invalid > reject.log 2>&1; þen exit 1; else test "$?" = 2; fi',
+             'reject.log'],
+            ['GENERATE', './gmpgen > c++config.h 2> generate.log', 'c++config.h generate.log']]
+
+
+def verify(base, run, number):
+    actual, outputs = session(base, run)
+    source, files, expected = plan(base, number)
+    if actual != source:
+        raise ValueError('Changed cxxconfig recipe')
+    tp.check_image(run, source, files)
+    elf = elf_record('gmpgen', outputs['gmpgen'], 2, ['main'], [])
+    checks = {NAME: compare(NAME, outputs[NAME], expected)}
+    logs = {n: len(outputs[n]) for n in ('cc.log', 'reject.log', 'generate.log')}
+    passed = elf['passed'] and not any(logs.values()) and all(r['canonical_equal'] for r in checks.values())
+    return dict(accepted=False, tools_installed=False, cxxconfig_passed=passed, artifact=elf,
+                diagnostics=logs, comparisons=checks, session_sha256=digest(run + '/guest/acceptance.json')), outputs
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('base')
+    parser.add_argument('run')
+    parser.add_argument('number', type=int)
+    parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--audit', action='store_true')
+    a = parser.parse_args()
+    if a.audit:
+        report, data = verify(a.base, a.run, a.number)
+        dest = a.run + '/guest/cxxconfig-audit.json'
+        if os.access(dest, os.F_OK):
+            raise ValueError('Retained cxxconfig audit')
+        save(dest, report)
+        print('CXXCONFIG_PASSED', report['cxxconfig_passed'], report['comparisons'])
+    else:
+        source, files, expected = plan(a.base, a.number)
+        if a.dry_run:
+            print(source['cxxconfig'], sorted(files), steps())
+        else:
+            os.mkdir(a.run)
+            for name, data in files.items():
+                put(a.run + '/inputs/' + name, data)
+            save(a.run + '/inputs/projections.json', source)
+            package(a.base, a.run, source)
+    raise SystemExit(2)

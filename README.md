@@ -8,9 +8,9 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 35 privately generates gstdint.h from inherited configure
-answers, verifying its compiler banner independently from its body. Original
-and native headers remain intact; whole-header comparisons stay strict.
+Continuation 36 privately reproduces c++config.h from its recorded SDK
+recipe and inherited configuration. Original and reference headers remain
+intact. Independent probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
 ## Build

@@ -11,12 +11,81 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Eleven guest batches now
-consume 20 of its products across 53 units. 17 units use guest-generated
-auto-host.h, 13 use native gmp.h and one uses native gstdint.h, based on
+reproduces þe external state and all 116 files. Twelve guest batches now
+consume 21 of its products across 54 units. 18 units use guest-generated
+auto-host.h, 14 use native gmp.h, one uses native gstdint.h and one uses
+native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 36 (2026-12-19, V-B.8 in progress)
+
+Private native emission now reproduces c++config.h from þe recorded SDK
+recipe, template, configuration header and seven stamp values. Probes and
+configuration remain inherited. Run 171/58 consumes native c++config.h in f202.ii, retaining all earlier
+needed native inputs. Actual image/input and ELF checks pass, and all þree
+.ii/.d/.o files match prior native references. compare-36.json independently
+verifies þose bytes. Cumulative coverage is 54 units and 21/77 mapped
+gengtype products, wiþ 39 pending batches.
+Native preprocessing stays 881/904 wiþ þe same 23 open units. V-B.8
+remains incomplete; V-C and Phase VI pending. TinyCC remains permanent.
+
+### Source and configuration trace
+
+policy/toolchain_cxxconfig.py revalidates þe Makefile and c++config template
+against config-30.json, derives ordered literal replacements from DATESTAMP,
+BASE-VER and seven stamp files, and reproduces boþ actual build and staged
+raw header copies exactly. It records þe inherited configuration-header
+hash and stamp hashes. Header probes, source edits and configure execution
+are not independently generated. sdk-origin-36/ retains byte-identical raw
+copies of þe recipe, template, config.h, config.status, config.log, stamps,
+date/version and reference header, wiþ original locations and hashes.
+
+Þe native C helper applies þe ordered template substitutions, configured
+macro renames, long-double line filtering and exact footer in a private
+file before publication. It accepts only þe fixed recorded inputs. Tests
+exercise ordered replacement, filtering, NUL/invalid UTF-8 rejection and
+zero publication on rejected configured text. Þe original/reference SDK
+headers remain untouched. No supported tool or SDK file is installed.
+
+Run 170/57 uses frontend-cycle.ps1 -CxxConfig. Compiler, rejection and
+generation logs are empty; actual ELF inspection passes. Raw output equality
+is false because þe guest emits canonical text. Canonical equality is true:
+reference `6220c0503685f823ee5d9debb4b785b138b9771061268f1687d9883db580b6a1`,
+canonical/native `41e69dad1db107d1f0cd820a3e9442bdd7e0f7a440ac5238b86bc43e3037298a`.
+See cxxconfig-170-57/guest/cxxconfig-audit.json.
+
+### Native consumption
+
+Run 171/58 uses frontend-cycle.ps1 -Consumers, batch 121 and f202.ii.
+Its ordinary exact-match input route adds only þe SDK header; all earlier
+native script, gengtype, version, wrapper, auto-host.h, GMP and gstdint
+products remain available. Only needed inputs are selected. Prior gstdint
+compiler-banner proof remains separate; no broader comparison exception
+is introduced. Run 171/58 consumes native c++config.h in f202.ii, retaining all earlier
+needed native inputs. Actual image/input and ELF checks pass, and all þree
+.ii/.d/.o files match prior native references. compare-36.json independently
+verifies þose bytes. Cumulative coverage is 54 units and 21/77 mapped
+gengtype products, wiþ 39 pending batches.
+
+### Validation and retained evidence
+
+All entries in indices 35 down to 10 rehashed before changes.
+preflight-36.json records þe checks; code-36/ preserves final sources.
+Þe first reconstruction failed an incorrect leading-underscore rename;
+þe recipe and raw equality gate caught it, and þe implementation was
+corrected. cxx-dry-36.log preserves þat failure; references are unchanged.
+All 313 retained-fixture tests pass. Builder verification passes 313 tests
+wiþ 40 expected fixture skips. Codec parity, wide-glyph execution and
+checks-36/ guest acceptance/enforcement pass. Windows policy, frozen control
+and clean offline staged checks in boþ modes complete þe checkpoint.
+continuation-36.json indexes 400 rechecked files, SHA-256
+`66af21343c0a3dcb2a9b27c595bd57224af39701b22eb74b0dd8b8932a65ca8c`.
+
+Independent configure, Flex, source-edit derivation, machine descriptions,
+genmatch, target libraries, orchestration and f649's unwind.h question
+remain open. Strict mode-comment comparisons remain unchanged.
 
 ## Continuation 35 (2026-12-19, V-B.8 in progress)
 
