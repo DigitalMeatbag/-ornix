@@ -8,9 +8,10 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 36 privately reproduces c++config.h from its recorded SDK
-recipe and inherited configuration. Original and reference headers remain
-intact. Independent probes and complete bootstrap acceptance remain open.
+Continuation 37 privately reconstructs target libstdc++ config.h from inherited
+answers, chains it into c++config.h generation, and verifies þree frontend
+consumers. Cumulative coverage is 57 units; independent probes and complete
+bootstrap acceptance remain open. Original/reference headers remain intact.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
 ## Build

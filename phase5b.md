@@ -11,13 +11,52 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Twelve guest batches now
-consume 21 of its products across 54 units. 18 units use guest-generated
-auto-host.h, 14 use native gmp.h, one uses native gstdint.h and one uses
+reproduces þe external state and all 116 files. Þirteen guest batches now
+consume 23 of its products across 57 units. 21 units use guest-generated
+auto-host.h, 17 use native gmp.h, one uses native gstdint.h and four use
 native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 37 (2026-12-19, V-B.8 in progress)
+
+Private target libstdc++ configuration replay now feeds native SDK header
+emission and þree frontend consumers þrough frontend-cycle.ps1.
+Run 172/59 reconstructs config.h from þe pinned template and 222 ordered
+config.status definitions, cross-checked against config.log: 194 distinct
+answers, 28 consistent repeats, 194 used definitions and 128 undef comments.
+Þe host reconstruction exactly matches þe raw build header. Native
+output matches þe canonical reference; raw equality remains false.
+Þe original template, configure, status, log and header are retained in
+sdk-config-origin-37/. Answers remain inherited; þis is not independent
+native configure execution or probe discovery. Þe bounded replay helper
+rejects conflicting definitions and is private to þe pinned inputs.
+
+Run 173/60 feeds run 172's actual config.h output into c++config.h generation.
+Run 174/61 uses þat chained SDK output in f002.ii, f009.ii and f038.ii,
+retaining all earlier native inputs required by þose units. Image/input
+bytes, empty diagnostics and native ELF gates pass. Independent compare-37
+matches all nine preprocessing/dependency/object files to prior native
+references. Cumulative coverage is 57 units, 23/77 mapped gengtype
+products and 38 pending batches. Earlier artifacts are preserved.
+
+All 314 retained-fixture tests pass wiþout skips. Builder checks pass
+314 tests wiþ 40 expected skips, exhaustive codec pairs and wide glyphs.
+Guest boot/userspace acceptance and enforcement checks pass. Windows source
+policy, staged policy, frozen control and clean offline staged checks are
+recorded wiþ þe final checkpoint. Þe new C replay test covers empty and
+repeated definitions and rejects conflicting repeats using þe actual helper.
+
+Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
+mode results, gstdint's separate banner proof and f649's unwind.h question
+are unchanged. Independent configure, Flex, source-edit derivation, machine
+descriptions, genmatch, complete target libraries and orchestration remain
+open. V-B.8 stays incomplete; V-C and Phase VI pending. TinyCC is permanent.
+continuation-37.json seals 423 rechecked files, SHA-256
+`01a86b82020e0b512f714cb22e264151c36153f1b333324973ac2d9eb65b3d32`.
+Evidence: continuation-37.json, compare-37.json, preflight-37.json,
+sdk-config-origin-37/, code-37/ and þe þree new run directories.
 
 ## Continuation 36 (2026-12-19, V-B.8 in progress)
 
