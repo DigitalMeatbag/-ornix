@@ -45,11 +45,18 @@ def plan(base,number):
     def array(n,items):return 'static const char *const '+n+'[] = {'+','.join(json.dumps(normalize(v).decode(),ensure_ascii=False) for v in items)+'};\n'
     settings=(array('keys',[a for a,b in pairs])+array('values',[b for a,b in pairs])+array('config_keys',[a for a,b in changes])+array('config_values',[b for a,b in changes])+'#define COUNT '+str(len(pairs))+'\n#define CONFIG_COUNT '+str(len(changes))+'\n').encode()
     files={'settings.h':settings,'template.in':normalize(template),'config.in':normalize(config),'gmp.c':read_bytes('/repo/guest/cxxconfig.c'),'make-utf8.h':read_bytes('/repo/guest/make-utf8.h')}
+    native_config=None
+    if number>=173:
+        from toolchain_sdkconfig_inputs import config_input
+        native,native_config=config_input(base)
+        if native!=files['config.in']:raise ValueError('Native configuration differs')
+        files['config.in']=native
     for name,data in files.items():tp.checked(name,data)
     installed=base+'/native-pair-2'
     source=dict(accepted=False,installation=installed,frontends=tp.native_tools(installed),
-                cxxconfig=dict(number=number,inherited=True,make=sha(make),config=sha(config),stamps={k:sha(v) for k,v in stamps.items()},expected=sha(expected)),
+                cxxconfig=dict(number=number,inherited=True,native_config=native_config,make=sha(make),config=sha(config),stamps={k:sha(v) for k,v in stamps.items()},expected=sha(expected)),
                 projections=[dict(file=k,sha256=sha(v)) for k,v in sorted(files.items())])
+    if native_config is None:source['cxxconfig'].pop('native_config')
     return source,files,expected
 
 

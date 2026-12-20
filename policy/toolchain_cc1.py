@@ -246,6 +246,8 @@ def package(base, run, source):
         stage = 'installed header verification'
     if 'smallgen' in source:
         stage = 'small generator compilation'
+    if 'sdkconfig' in source:
+        stage = 'private SDK configuration replay'
     if 'cxxconfig' in source:
         stage = 'private SDK header generation'
     if 'stdint' in source:
@@ -299,6 +301,9 @@ def commands(source):
     if 'smallgen' in source:
         from toolchain_smallgen import steps
         return steps(source)
+    if 'sdkconfig' in source:
+        from toolchain_sdkconfig import steps
+        return steps()
     if 'cxxconfig' in source:
         from toolchain_cxxconfig import steps
         return steps()
