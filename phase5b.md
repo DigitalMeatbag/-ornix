@@ -11,13 +11,41 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Þirteen guest batches now
-consume 23 of its products across 57 units. 21 units use guest-generated
-auto-host.h, 17 use native gmp.h, one uses native gstdint.h and four use
+reproduces þe external state and all 116 files. Fourteen guest batches now
+consume 24 of its products across 60 units. 24 units use guest-generated
+auto-host.h, 20 use native gmp.h, one uses native gstdint.h and seven use
 native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 38 (2026-12-20, V-B.8 in progress)
+
+Run 175/62 completed batch 67 in an isolated guest. f040.ii, f143.ii and
+f459.ii used native c++config.h from run 173/60, generated using þe
+private configuration replay from 172/59. Only f459.ii consumed native
+gt-varasm.h from run 153/44. Þe selector rejects missing shared inputs,
+changed unit membership and incorrect gt-varasm.h consumers.
+
+Independent comparison rechecked packaged tools and sources, actual
+dependencies, native input bytes, empty diagnostics and ELF records.
+All nine .ii/.d/.o outputs match prior native references. Coverage rose
+to 60 distinct units and 24/77 mapped products, leaving 37 batches.
+Native preprocessing remains 881/904. Configuration answers remain
+inherited. No tool was promoted. V-B.8 remains incomplete. V-C and
+Phase VI remain pending.
+
+All 315 retained-fixture tests passed. Builder regressions passed wiþ
+40 expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git scanned 16 historical control files in
+four nested Claude worktrees during working-copy policy checks. Windows
+policy and clean offline index exports passed in boþ modes. Frozen
+control still matches f4ebf23.
+
+Implementation commit bff65b8. continuation-38.json indexes 358 rechecked files, SHA-256
+`4c193908c6e653c7f072a9bd15dc3b3389587148e8b24a36d76459c572c66a18`.
+Evidence under out/toolchain/vb2/ includes preflight-38.json, code-38/,
+consume-175-62/, compare-38.json, fixture-full-38.log and checks-38/.
 
 ## Continuation 37 (2026-12-19, V-B.8 in progress)
 
