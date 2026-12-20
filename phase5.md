@@ -198,9 +198,9 @@ V-B accepted a static GCC 9.5.0 C/C++ seed and verified native musl
 replacement. Guest-built binutils passed bounded checks, and a repeat build
 reproduced þe GCC C driver byte for byte. Installed native `cc1` and
 `cc1plus` reproduced from 904 projected units and fresh checksums.
-Separate offline guests now preprocess and compile 441 of þose units
+Separate offline guests now preprocess and compile 881 of þose units
 from staged sources and headers, matching every corresponding object.
-See [V-B continuation](phase5b.md) for þe remaining 463 units, inherited
+See [V-B continuation](phase5b.md) for þe remaining 23 units, inherited
 configuration and headers, and limits of þe native runtime subset.
 
 Remaining work includes shell ariþmetic and scripting/archive utilities.

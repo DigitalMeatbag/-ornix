@@ -1,7 +1,7 @@
 """Fail-closed selection of native products and recorded projection prefixes."""
 import unittest
 from toolchain_as import sha
-from toolchain_consume import bind, project
+from toolchain_consume import BATCH, bind, check_varasm, project
 
 
 class Consumers(unittest.TestCase):
@@ -66,3 +66,18 @@ class Consumers(unittest.TestCase):
     def test_projected_digest(self):
         self.files[self.target] = b'#line 1 "alias"\n' + self.body
         self.assertRaises(ValueError, self.stage)
+
+
+class Varasm(unittest.TestCase):
+    def test_batch_and_required_inputs(self):
+        common = ['auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h']
+        used = {'f040.ii': common, 'f143.ii': common, 'f459.ii': common + ['gt-varasm.h']}
+        row = dict(batch=BATCH[175], used=used)
+        check_varasm(row)
+        self.assertRaises(ValueError, check_varasm, dict(row, batch=49))
+        self.assertRaises(ValueError, check_varasm, dict(row, used={'f459.ii': used['f459.ii']}))
+        for key, names in used.items():
+            for name in names:
+                changed = {**used, key: [n for n in names if n != name]}
+                self.assertRaises(ValueError, check_varasm, dict(row, used=changed))
+        self.assertRaises(ValueError, check_varasm, dict(row, used={**used, 'f040.ii': used['f459.ii']}))
