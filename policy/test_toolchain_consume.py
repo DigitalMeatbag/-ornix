@@ -1,7 +1,7 @@
 """Fail-closed selection of native products and recorded projection prefixes."""
 import unittest
 from toolchain_as import sha
-from toolchain_consume import BATCH, bind, check_varasm, project
+from toolchain_consume import BATCH, bind, check_sdk_batch, check_varasm, project
 
 
 class Consumers(unittest.TestCase):
@@ -81,3 +81,19 @@ class Varasm(unittest.TestCase):
                 changed = {**used, key: [n for n in names if n != name]}
                 self.assertRaises(ValueError, check_varasm, dict(row, used=changed))
         self.assertRaises(ValueError, check_varasm, dict(row, used={**used, 'f040.ii': used['f459.ii']}))
+
+    def test_caller_save_batch(self):
+        common = ['auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h']
+        used = {'f041.ii': common + ['gt-caller-save.h'], 'f246.ii': common, 'f266.ii': common}
+        row = dict(batch=BATCH[176], used=used)
+        check_sdk_batch(176, row)
+        self.assertRaises(ValueError, check_sdk_batch, 176, dict(row, batch=67))
+        self.assertRaises(ValueError, check_sdk_batch, 175, row)
+        for key, names in used.items():
+            missing = {k: v for k, v in used.items() if k != key}
+            self.assertRaises(ValueError, check_sdk_batch, 176, dict(row, used=missing))
+            for name in names:
+                changed = {**used, key: [n for n in names if n != name]}
+                self.assertRaises(ValueError, check_sdk_batch, 176, dict(row, used=changed))
+        extra = {**used, 'f266.ii': used['f041.ii']}
+        self.assertRaises(ValueError, check_sdk_batch, 176, dict(row, used=extra))
