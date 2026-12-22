@@ -68,7 +68,7 @@ class Consumers(unittest.TestCase):
         self.assertRaises(ValueError, self.stage)
 
 
-class Varasm(unittest.TestCase):
+class SdkConsumers(unittest.TestCase):
     def test_batch_and_required_inputs(self):
         common = ['auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h']
         used = {'f040.ii': common, 'f143.ii': common, 'f459.ii': common + ['gt-varasm.h']}
@@ -83,17 +83,26 @@ class Varasm(unittest.TestCase):
         self.assertRaises(ValueError, check_varasm, dict(row, used={**used, 'f040.ii': used['f459.ii']}))
 
     def test_caller_save_batch(self):
+        self.check_batch(176, 68, 'gt-caller-save.h', 'f041.ii', 'f246.ii', 'f266.ii')
+
+    def test_cp_class_batch(self):
+        self.check_batch(177, 79, 'gt-cp-class.h', 'f069.ii', 'f379.ii', 'f458.ii')
+
+    def check_batch(self, number, batch, product, consumer, *peers):
         common = ['auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h']
-        used = {'f041.ii': common + ['gt-caller-save.h'], 'f246.ii': common, 'f266.ii': common}
-        row = dict(batch=BATCH[176], used=used)
-        check_sdk_batch(176, row)
-        self.assertRaises(ValueError, check_sdk_batch, 176, dict(row, batch=67))
+        used = {key: common for key in peers}
+        used[consumer] = common + [product]
+        self.assertEqual(BATCH[number], batch)
+        row = dict(batch=batch, used=used)
+        check_sdk_batch(number, row)
+        self.assertRaises(ValueError, check_sdk_batch, number, dict(row, batch=67))
         self.assertRaises(ValueError, check_sdk_batch, 175, row)
         for key, names in used.items():
             missing = {k: v for k, v in used.items() if k != key}
-            self.assertRaises(ValueError, check_sdk_batch, 176, dict(row, used=missing))
+            self.assertRaises(ValueError, check_sdk_batch, number, dict(row, used=missing))
             for name in names:
                 changed = {**used, key: [n for n in names if n != name]}
-                self.assertRaises(ValueError, check_sdk_batch, 176, dict(row, used=changed))
-        extra = {**used, 'f266.ii': used['f041.ii']}
-        self.assertRaises(ValueError, check_sdk_batch, 176, dict(row, used=extra))
+                self.assertRaises(ValueError, check_sdk_batch, number, dict(row, used=changed))
+        for peer in peers:
+            extra = {**used, peer: used[consumer]}
+            self.assertRaises(ValueError, check_sdk_batch, number, dict(row, used=extra))
