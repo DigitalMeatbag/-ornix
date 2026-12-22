@@ -11,13 +11,40 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Sixteen guest batches now
-consume 26 of its products across 66 units. 30 units use guest-generated
-auto-host.h, 26 use native gmp.h, one uses native gstdint.h and 13 use
+reproduces þe external state and all 116 files. Seventeen guest batches now
+consume 27 of its products across 69 units. 33 units use guest-generated
+auto-host.h, 29 use native gmp.h, one uses native gstdint.h and 16 use
 native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 41 (2026-12-21, V-B.8 in progress)
+
+Rechecked 133,848 entries in indices 40 down to 10 and reproduced
+compare-40.json before extending coverage. Run 178/65 completed batch 86.
+f079.ii, f175.ii and f397.ii used native c++config.h from 173/60 based
+on replayed configuration from 172/59. Only f079.ii used gt-cp-decl2.h
+from 153/44. Regression tests reject missing units or inputs, incorrect
+batch numbers and extra consumers of gt-cp-decl2.h.
+
+Independent comparison verified packaged tools and inputs, actual
+dependencies, empty diagnostics and ELF records. All nine .ii/.d/.o
+files match prior references. Coverage reached 69 distinct units and
+27/77 mapped products, leaving 34 batches. Native preprocessing remains
+881/904. Configure answers remain inherited. No tool was promoted.
+
+All 318 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit c79a231. continuation-41.json indexes 329 rechecked files, SHA-256
+`3d15f07c2628020ec748fc79750dda4a3766b0d694f489a15053685aa2889c06`.
+Evidence under out/toolchain/vb2/ includes preflight-41.json, code-41/,
+consume-178-65/, compare-41.json, fixture-full-41.log and checks-41/.
 
 ## Continuation 40 (2026-12-21, V-B.8 in progress)
 
