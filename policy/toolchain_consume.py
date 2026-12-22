@@ -13,7 +13,7 @@ import toolchain_discovered as discovery
 INDEX = 'e6856753fe6231a488793ee7d9f32712a1ad13ad2e92bfae21e8f79eb02ab86a'
 COMPARE = 'd57d3d70b0653d820c6785306745ac8a80d5c0dc3a9a205a65602e9f482269e7'
 DEPENDS = 'd4736183c555255ca299a5a30a30ab4d5e769f1ec048a85bdeacc6b0cf1f4ec8'
-BATCH = {148: 35, 149: 121, 154: 91, 155: 33, 156: 83, 157: 78, 158: 64, 159: 69, 161: 45, 163: 76, 165: 48, 167: 31, 169: 40, 171: 121, 174: 49, 175: 67, 176: 68, 177: 79}
+BATCH = {148: 35, 149: 121, 154: 91, 155: 33, 156: 83, 157: 78, 158: 64, 159: 69, 161: 45, 163: 76, 165: 48, 167: 31, 169: 40, 171: 121, 174: 49, 175: 67, 176: 68, 177: 79, 178: 86}
 ROUTES_INDEX = '4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b'
 
 
@@ -178,6 +178,7 @@ def check_sdk_batch(number, consumption):
         175: (67, 'gt-varasm.h', 'f459.ii', ('f040.ii', 'f143.ii')),
         176: (68, 'gt-caller-save.h', 'f041.ii', ('f246.ii', 'f266.ii')),
         177: (79, 'gt-cp-class.h', 'f069.ii', ('f379.ii', 'f458.ii')),
+        178: (86, 'gt-cp-decl2.h', 'f079.ii', ('f175.ii', 'f397.ii')),
     }[number]
     used = consumption['used']
     required = {'auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h'}
@@ -221,7 +222,7 @@ def plan(base, number):
         add_native_sdk(base,native)
     root, required = consumers(base, native)
     source, files = stage(base, batch, native, root, required, manifest(base, 'depends-compare-1.json', DEPENDS))
-    if number in (175, 176, 177):
+    if number in (175, 176, 177, 178):
         check_sdk_batch(number, source['consumption'])
     elif number == 167:
         check_gmp(base,source)
