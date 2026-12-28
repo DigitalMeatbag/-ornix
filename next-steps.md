@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after batch 113
+# Þornix handover - V-B.8 after batch 55
 
 ## How to use þis file
 
@@ -15,22 +15,22 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 43 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 44 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit 38e5556 records continuation 43.
-continuation-43.json indexes 326 rechecked files, SHA-256
-`d1cbfdde4d799ebf0a2a8863481188de104af62d22cf5a19d5ece77ab494ce97`.
-Rehash continuation-43.json entries and follow indices 42 down to 10
+Implementation commit f6758c3 records continuation 44.
+continuation-44.json indexes 328 rechecked files, SHA-256
+`5d252b615a365e2152dba37bfe120c3a5e334e9631ac766e36817ce5bc403ccc`.
+Rehash continuation-44.json entries and follow indices 43 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Run 180/67 completed batch 113. All þree units (f366.ii, f426.ii and f441.ii)
+Run 181/68 completed batch 55. All four units (f011.ii, f050.ii, f085.ii and f256.ii)
 used þe chained SDK header from sdkconfig-172-59 -> cxxconfig-173-60.
-Only f366.ii used gt-trans-mem.h from gtype-153-44. All nine .ii/.d/.o
+Only f085.ii used gt-cp-init.h from gtype-153-44. All twelve .ii/.d/.o
 files match prior references. Independent comparison verified packaged
-inputs, empty diagnostics and ELF records. Cumulative coverage is 75 units
-in 19 batches, 29/77 mapped gengtype products and 32 pending batches.
+inputs, empty diagnostics and ELF records. Cumulative coverage is 79 units
+in 20 batches, 30/77 mapped gengtype products and 31 pending batches.
 Configure answers remain inherited. No tool was promoted.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
@@ -52,26 +52,28 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-1. Recheck compare-43.json and prerequisites. Batch 55 is next by size
-   and number. Only f085.ii needs gt-cp-init.h. All four units
-   (f011.ii, f050.ii, f085.ii and f256.ii) need þe chained c++config.h
-   from cxxconfig-173-60 and all applicable earlier native inputs.
+1. Recheck compare-44.json and prerequisites. Batch 56 is next by size
+   and number. Only f012.ii needs gt-c-family-c-common.h and only f453.ii
+   needs gt-tree.h. All four units (f012.ii, f183.ii, f323.ii and f453.ii)
+   need þe chained c++config.h and all applicable earlier native inputs.
+   Extend to more pending batches in order if verification passes. Keep
+   separate run directories, dry runs and guest evidence for every batch.
 2. Add a bounded selector and regression tests. Dry-run offline wiþ
    pinned source volumes read-only. Use frontend-cycle.ps1 -Consumers
-   wiþ native-pair-2 and run 181/attempt 68 or higher. Preserve 180/67.
+   wiþ native-pair-2 and run 182/attempt 69 or higher. Preserve 181/68.
    Do not edit an active runner or repeat a completed batch.
 3. Verify actual image/input bytes, diagnostics, ELF and .ii/.d/.o
    references. Independently compare before updating coverage. Incomplete
    diagnostics return 2. Keep private replay separate from independent
    configuration. Configure probes, Flex, source-edit derivation, machine
    descriptions, genmatch, target libraries and orchestration remain open.
-4. Run documented checks, retained fixtures, checks-44/ guests, Windows
+4. Run documented checks, retained fixtures, checks-45/ guests, Windows
    policy, frozen control and clean staged checks in boþ modes. Seal and
-   reverify continuation 44, update docs, rotate steps and commit locally.
+   reverify continuation 45, update docs, rotate steps and commit locally.
    Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes consume-180-67/guest/,
-compare-43.json, preflight-43.json, checks-43/, code-43/ and
-continuation-43.json.
+Evidence under out/toolchain/vb2/ includes consume-181-68/guest/,
+compare-44.json, preflight-44.json, checks-44/, code-44/ and
+continuation-44.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.
