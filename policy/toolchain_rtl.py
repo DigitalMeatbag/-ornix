@@ -66,12 +66,12 @@ def filename(n):
     return n + ('.cc' if n == 'sort' else '.c')
 
 
-def commands(log, root, flags):
+def commands(log, root, flags, programs=PROGRAMS):
     lines = log.splitlines()
-    # Two recorded make continuations contain interleaved diagnostics.
-    gaps = {'print-rtl': 2, 'genconditions': 1}
+    # Some recorded make continuations contain interleaved diagnostics.
+    gaps = {'print-rtl': 2, 'genconditions': 1, 'genattr-common': 1, 'genconfig': 1}
     result = {}
-    for n in PROGRAMS + SUPPORT:
+    for n in programs + SUPPORT:
         src = filename(n)
         if src != MIN_FILE:
             src = root + '/input/' + TOP + 'gcc/' + src
@@ -82,20 +82,20 @@ def commands(log, root, flags):
         if remap_options(recipe, root) != flags:
             raise ValueError('Changed RTL compiler flags')
         result[n] = [begin + 1, end + 1]
-    for n in PROGRAMS:
+    for n in programs:
         objects = ' '.join('build/' + k + '.o' for k in (n,) + SUPPORT)
         if log.count(objects + ' ../build-x86_64-pc-linux-musl/libiberty/libiberty.a') != 1:
             raise ValueError('Unexpected RTL link')
     return result
 
 
-def source_members(base, root):
+def source_members(base, root, programs=PROGRAMS):
     seed = manifest(base, 'seed-23/attempt.json', SEED)
     cases = {v['name']: v for v in seed['source_edits'] if v['purpose'] == 'generator case conversion'}
     helper, = [v for v in seed['recipes'] if v['name'] == 'guest/toolchain-case.h']
     header = root + '/recipe/' + helper['name']
     body = pinned(header, helper['sha256'])
-    needed = {filename(n) for n in PROGRAMS + SUPPORT} - {MIN_FILE}
+    needed = {filename(n) for n in programs + SUPPORT} - {MIN_FILE}
     prefix = TOP + 'gcc/'
     item, = [v for v in SOURCES if v[0] == ARCHIVE]
     archive = fetch('/work/toolchain', item, offline=True)
@@ -258,16 +258,18 @@ def execute_steps(args):
     return rows
 
 
-def execution_audit(outputs):
+def execution_audit(outputs, expected=None):
+    if expected is None:
+        expected = REFERENCE
     helper = elf_record('layout', outputs['layout'], 2, ['main'], [])
     logs = {k: len(outputs[k]) for k in ('layout.log', 'run.log')}
-    hashes = {k: sha(tp.checked(k, outputs[k])) for k in REFERENCE}
-    return dict(probe_passed=helper['passed'] and not any(logs.values()) and hashes == REFERENCE,
-                helper=helper, diagnostics=logs, actual=hashes, expected=REFERENCE)
+    hashes = {k: sha(tp.checked(k, outputs[k])) for k in expected}
+    return dict(probe_passed=helper['passed'] and not any(logs.values()) and hashes == expected,
+                helper=helper, diagnostics=logs, actual=hashes, expected=expected)
 
 
 def plan(base, number):
-    if number not in (216, 217, 218, 219, 220):
+    if number not in (216, 217, 218, 219, 220, 221, 222):
         raise ValueError('Reserved RTL run')
     root, prior, flags, args, _ = references(base)
     if number == 216:
@@ -277,6 +279,10 @@ def plan(base, number):
         files, info = build_inputs(base, root, prior, flags)
     elif number == 218:
         files, info = execution_inputs(base, root, args)
+    elif number in (221, 222):
+        import toolchain_md_headers as headers
+        files, info = (headers.build_inputs(base, root, flags) if number == 221 else
+                       headers.execution_inputs(base, root, args))
     else:
         import toolchain_conditions
         files, info = (toolchain_conditions.build_inputs(base) if number == 219 else
@@ -289,6 +295,12 @@ def plan(base, number):
 
 
 def steps(source):
+    if source['rtl']['number'] == 222:
+        import toolchain_md_headers as headers
+        return headers.execute_steps(source['rtl']['arguments'])
+    if source['rtl']['number'] == 221:
+        import toolchain_md_headers as headers
+        return headers.build_steps(source['rtl']['flags'])
     if source['rtl']['number'] == 220:
         import toolchain_conditions
         return toolchain_conditions.execute_steps()
@@ -326,6 +338,10 @@ def verify(base, run, number):
         result = build_audit(outputs, files)
     elif number == 218:
         result = execution_audit(outputs)
+    elif number in (221, 222):
+        import toolchain_md_headers as headers
+        result = (headers.build_audit(outputs, files) if number == 221 else
+                  execution_audit(outputs, headers.REFERENCE))
     else:
         import toolchain_conditions
         result = (toolchain_conditions.build_audit(outputs, files) if number == 219 else
