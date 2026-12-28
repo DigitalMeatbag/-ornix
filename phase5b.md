@@ -20,6 +20,36 @@ Private machine generators reproduce insn-constants.h and insn-enums.c.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 53 (2026-12-28, V-B.8 in progress)
+
+Rechecked 149,435 entries in indices 52 down to 10 and reproduced
+compare-52.json. Native preprocessing remains 881/904.
+
+Run 219/82 built gencondmd privately from native build/gencondmd.c,
+tm-preds.h and tm-constrs.h from 218/81 plus inputs from 217/79.
+Run 220/83 reproduced all 255,066 bytes of insn-conditions.md. Þis
+intermediate enables more generators. Five of 21 frontend machine
+products reproduce so far. No tool was installed or promoted.
+
+Replayed boþ input sessions and audited þe exact object and static
+executable before use. All 101 local dependencies resolved to projected
+inputs, including all 13 files from build/gcc. Rechecked compiler flags,
+link inputs and output redirection against seed-23. Independently
+compared þe generated table to þe pinned seed file and verified empty
+diagnostics and loader ELF. Configuration remains inherited.
+
+All 342 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit df11882. continuation-53.json indexes 1374 rechecked files, SHA-256
+`93a4d4388dac059929097c518a9d5c21cde7a9aead407e891831285e8edf33aa`.
+Evidence under out/toolchain/vb2/ includes rtl-219-82/, rtl-220-83/,
+compare-53.json, checks-53/, code-53/ and continuation-53.json.
+
 ## Continuation 52 (2026-12-28, V-B.8 in progress)
 
 Rechecked 147,907 entries in indices 51 down to 10 and reproduced

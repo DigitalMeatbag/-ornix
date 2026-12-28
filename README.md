@@ -8,9 +8,9 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 52 verifies private native genpreds and genconditions.
-Five of 21 machine-description products now reproduce. All 77 mapped
-gengtype products have verified consumers.
+Continuation 53 reproduces insn-conditions.md using private native
+gencondmd. Five of 21 frontend machine products now reproduce.
+All 77 mapped gengtype products have verified consumers.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
