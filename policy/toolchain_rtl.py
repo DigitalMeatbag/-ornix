@@ -267,7 +267,7 @@ def execution_audit(outputs):
 
 
 def plan(base, number):
-    if number not in (216, 217, 218):
+    if number not in (216, 217, 218, 219, 220):
         raise ValueError('Reserved RTL run')
     root, prior, flags, args, _ = references(base)
     if number == 216:
@@ -275,8 +275,12 @@ def plan(base, number):
         info = dict(mode_index=MODE_INDEX, expected=MINIMUM)
     elif number == 217:
         files, info = build_inputs(base, root, prior, flags)
-    else:
+    elif number == 218:
         files, info = execution_inputs(base, root, args)
+    else:
+        import toolchain_conditions
+        files, info = (toolchain_conditions.build_inputs(base) if number == 219 else
+                       toolchain_conditions.execution_inputs(base))
     installed = base + '/native-pair-2'
     source = dict(accepted=False, installation=installed, frontends=tp.native_tools(installed),
                   rtl=dict(info, number=number, log=LOG),
@@ -285,6 +289,12 @@ def plan(base, number):
 
 
 def steps(source):
+    if source['rtl']['number'] == 220:
+        import toolchain_conditions
+        return toolchain_conditions.execute_steps()
+    if source['rtl']['number'] == 219:
+        import toolchain_conditions
+        return toolchain_conditions.build_steps(source['rtl']['flags'])
     if source['rtl']['number'] == 218:
         return execute_steps(source['rtl']['arguments'])
     if source['rtl']['number'] == 217:
@@ -314,8 +324,12 @@ def verify(base, run, number):
         result = mode_audit(outputs)
     elif number == 217:
         result = build_audit(outputs, files)
-    else:
+    elif number == 218:
         result = execution_audit(outputs)
+    else:
+        import toolchain_conditions
+        result = (toolchain_conditions.build_audit(outputs, files) if number == 219 else
+                  toolchain_conditions.execution_audit(outputs))
     return dict(result, accepted=False, tools_installed=False,
                 session_sha256=digest(run + '/guest/acceptance.json')), outputs
 

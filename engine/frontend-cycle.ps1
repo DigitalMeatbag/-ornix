@@ -36,11 +36,11 @@ param(
 )
 # PowerShell 7. Run only after þe installed application and probe audits.
 $ErrorActionPreference = 'Stop'
-if ($Rtl -and ($Installation -ne 'native-pair-2' -or $Attempt -lt 78 -or
-        $Numbers.Count -ne 1 -or $Numbers[0] -notin 216,217,218 -or $Attempt -lt ($Numbers[0] - 138) -or
-        ($Numbers[0] -eq 218 -and $Attempt -lt 81) -or
+$rtlAttempts = @{ 216 = 78; 217 = 79; 218 = 81; 219 = 82; 220 = 83 }
+if ($Rtl -and ($Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or
+        !$rtlAttempts.ContainsKey($Numbers[0]) -or $Attempt -lt $rtlAttempts[$Numbers[0]] -or
         @($PSBoundParameters.Keys | Where-Object { $_ -notin 'Installation','Numbers','Attempt','Rtl','Jobs' }).Count)) {
-    Write-Error 'Choose private RTL run 216, 217 or 218 alone from attempts 78, 79 or 81 respectively using native-pair-2'
+    Write-Error 'Choose one private RTL run using native-pair-2. See $rtlAttempts.'
 }
 if ($Machine -and ($Installation -ne 'native-pair-2' -or $Attempt -lt 75 -or
         $Numbers.Count -ne 1 -or $Numbers[0] -notin 213,214 -or ($Numbers[0] -eq 214 -and $Attempt -lt 76) -or
