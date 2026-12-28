@@ -16,8 +16,50 @@ reproduces þe external state and all 116 files. Across 51 guest batches,
 auto-host.h, 197 use native gmp.h, one uses native gstdint.h and 184 use
 native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
+Private machine generators reproduce insn-constants.h and insn-enums.c.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 50 (2026-12-28, V-B.8 in progress)
+
+Rechecked 144,987 entries in indices 49 down to 10 and reproduced
+compare-49.json. Native preprocessing remains 881/904.
+
+Private native genmddeps, genconstants and genenums reproduced mddeps.mk,
+insn-constants.h and insn-enums.c exactly in run 214/76. All 20 include
+names match. Two of 21 machine-description products used by frontend units
+now reproduce. No tool was installed. Configuration remains inherited.
+Mapped gengtype coverage stays at 77/77 products across 237 units.
+
+Run 213/74 failed at compilation. Preserve status.log and code-213-74/.
+Its first failed step left no transferred compiler log. A dependency
+probe using þe installed SDK identified missing mode headers. Run 213/75
+reserved diagnostic logs up front and used boþ native mode headers from
+139/31, retaining þe known insn-modes.h comment difference.
+
+Þe build replayed five compiler recipes from seed-23, checked five source
+members and 22 machine descriptions against þe pinned GCC archive, and
+used inherited bconfig.h and auto-host.h plus native libiberty. All five
+objects and þree static generators passed ELF checks. Actual .d files
+bind boþ mode headers for all four users. Execution used a separate guest
+after replaying þe pinned build audit. A private link reproduced recorded
+directory names. Independent comparison checked boþ packages, actual tool
+bytes, empty logs, include names, layout ELF and unmodified outputs.
+Þe raw host view of insn-constants.h differs, and its canonical projection
+matches. GCC's generated build header itself matches byte for byte.
+Rechecked mapped-49.json including all 711 output hashes.
+
+All 331 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 05376e5. continuation-50.json indexes 2723 rechecked files, SHA-256
+`bead797d4206610ca84e6f6af768ec4ed9c2e6c5e8c569cc4d5e06fdbbf4a612`.
+Evidence under out/toolchain/vb2/ includes machine-213-74/, machine-213-75/,
+machine-214-76/, compare-50.json, checks-50/, code-50/ and continuation-50.json.
 
 ## Continuation 49 (2026-12-28, V-B.8 in progress)
 

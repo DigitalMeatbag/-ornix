@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 48
+# Þornix handover - V-B.8 after continuation 49
 
 ## How to use þis file
 
@@ -15,22 +15,22 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 48 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 49 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit ad5413c. continuation-48.json indexes 2237 rechecked files, SHA-256
-`afdae6a946be97c5caae2b734cfcf8bdae96cf4134cf320c6db103a20d4f4b13`.
-Rehash continuation-48.json entries and follow indices 47 down to 10
+Implementation commit bd41d95. continuation-49.json indexes 2051 rechecked files, SHA-256
+`4b73d0d2c2ef332088ffc494ab8f3ac557a2d79e4a920e80f2ab18ea6b3485a6`.
+Rehash continuation-49.json entries and follow indices 48 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Runs 199 to 205 at attempt 72 completed batches 82, 90, 96, 100, 110, 115, 116.
-All 35 units used native c++config.h from 173/60 based on inherited
+Runs 206 to 212 at attempt 73 completed batches 84, 85, 88, 94, 36, 37, 32.
+All 48 units used native c++config.h from 173/60 based on inherited
 configuration from 172/59. Each new gengtype product came from 153/44.
 Independent comparison verified packaged tools, input bytes, actual
-dependency lists, empty diagnostics and ELF records. All 105 .ii/.d/.o
-files matched prior references. Coverage reached 189 distinct units in
-44 batches and 68/77 mapped products, leaving 7 batches.
+dependency lists, empty diagnostics and ELF records. All 144 .ii/.d/.o
+files matched prior references. Coverage reached 237 distinct units in
+51 batches and 77/77 mapped products, leaving 0 batches.
 No tool was promoted.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
@@ -52,27 +52,23 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-1. Recheck compare-48.json and prerequisites. Batch 84 is next by size
-   and number. Its units are f074.ii, f164.ii, f171.ii, f300.ii, f356.ii, f429.ii.
-   Only f074.ii needs gt-cp-cp-objcp-common.h.
-   Verify chained c++config.h and all applicable earlier native inputs.
-   Continue in order if checks pass. Retain separate evidence per batch.
-2. Extend þe bounded selector and regression tests. Dry-run offline wiþ
-   pinned sources read-only. Use frontend-cycle.ps1 -Consumers wiþ
-   native-pair-2 and run 206/attempt 73 or higher. Preserve all earlier runs.
-   Do not edit an active runner or repeat a completed batch.
-3. Verify actual image/input bytes, diagnostics, ELF and .ii/.d/.o
-   references. Independently compare before updating coverage. Incomplete
-   diagnostics return 2. Keep private replay separate from independent
-   configuration. Configure probes, Flex, source-edit derivation, machine
-   descriptions, genmatch, target libraries and orchestration remain open.
-4. Run documented checks, retained fixtures, checks-49/ guests, Windows
-   policy, frozen control and clean staged checks in boþ modes. Seal and
-   reverify continuation 49, update docs, rotate steps and commit locally.
-   Obtain explicit approval before publication.
+1. Recheck compare-49.json and mapped-49.json. All 77 mapped products
+   have an actual consumer. Of 444 staged units, 237 ran in 51 batches
+   and 207 remain unexercised wiþ native gengtype products.
+2. Trace GCC machine-description inputs against þe pinned source and
+   seed-23 records. Start wiþ genconstants and genenums. Inspect actual
+   inputs, recipe, output references, diagnostics, ELF and guest packages.
+   Keep private generation separate from promotion. Preserve all earlier
+   runs. Use run 213/attempt 74 or higher for a fresh private guest.
+3. Keep configure probes, Flex, genmatch, source-edit derivation, complete
+   target libraries and orchestration open. Preserve þe 23 open units and
+   f649's separate unwind.h question.
+4. Run documented checks, retained fixtures, clean staged exports and
+   checks-50/ guests. Seal and reverify, update docs, rotate steps and
+   commit locally. Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes preflight-48.json, code-48/,
-consume-199-72/ to consume-205-72/, cycle-48.log, compare-48.json,
-fixture-full-48.log and checks-48/.
+Evidence under out/toolchain/vb2/ includes preflight-49.json, code-49/,
+consume-206-73/ to consume-212-73/, cycle-49.log, compare-49.json,
+fixture-full-49.log and checks-49/.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.
