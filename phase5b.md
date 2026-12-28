@@ -20,6 +20,35 @@ Private machine generators reproduce insn-constants.h and insn-enums.c.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 57 (2026-12-28, V-B.8 in progress)
+
+Rechecked 155,101 entries in indices 56 down to 10 and reproduced
+compare-56.json. Native preprocessing remains 881/904.
+
+Run 227/92 built genattrtab privately. Run 228/93 matched all raw
+references for insn-attrtab.c, insn-dfatab.c and insn-latencytab.c.
+All projected changes were instruction names in comments. Ten frontend
+machine products now reproduce directly and eight via audited projections.
+Configuration remains inherited. No tool promoted.
+
+Verified all 776 comment changes by instruction number and exact
+canonical line against native insn-extract.c from 226/91. Counts were
+212, 282 and 282 respectively. Seventeen codes and names agreed across
+all tables and 6,641 distinct labels remained distinct. Independent
+checks repeated raw and projected comparisons. No consumer enabled.
+
+All 360 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 5bbaea9. continuation-57.json indexes 1415 rechecked files, SHA-256
+`f099351e14c306444670f4e51194d0bb0629836196308049a0b21a9115fb6a14`.
+Evidence under out/toolchain/vb2/ includes rtl-227-92/, rtl-228-93/,
+compare-57.json, checks-57/, code-57/ and continuation-57.json.
+
 ## Continuation 56 (2026-12-28, V-B.8 in progress)
 
 Rechecked 153,675 entries in indices 55 down to 10 and reproduced
