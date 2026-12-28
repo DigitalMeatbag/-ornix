@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 49
+# Þornix handover - V-B.8 after continuation 50
 
 ## How to use þis file
 
@@ -15,23 +15,20 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 49 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 50 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit bd41d95. continuation-49.json indexes 2051 rechecked files, SHA-256
-`4b73d0d2c2ef332088ffc494ab8f3ac557a2d79e4a920e80f2ab18ea6b3485a6`.
-Rehash continuation-49.json entries and follow indices 48 down to 10
+Implementation commit 05376e5. continuation-50.json indexes 2723 rechecked files, SHA-256
+`bead797d4206610ca84e6f6af768ec4ed9c2e6c5e8c569cc4d5e06fdbbf4a612`.
+Rehash continuation-50.json entries and follow indices 49 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Runs 206 to 212 at attempt 73 completed batches 84, 85, 88, 94, 36, 37, 32.
-All 48 units used native c++config.h from 173/60 based on inherited
-configuration from 172/59. Each new gengtype product came from 153/44.
-Independent comparison verified packaged tools, input bytes, actual
-dependency lists, empty diagnostics and ELF records. All 144 .ii/.d/.o
-files matched prior references. Coverage reached 237 distinct units in
-51 batches and 77/77 mapped products, leaving 0 batches.
-No tool was promoted.
+Private native genmddeps, genconstants and genenums reproduced mddeps.mk,
+insn-constants.h and insn-enums.c exactly in run 214/76. All 20 include
+names match. Two of 21 machine-description products used by frontend units
+now reproduce. No tool was installed. Configuration remains inherited.
+Mapped gengtype coverage stays at 77/77 products across 237 units.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -52,23 +49,19 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-1. Recheck compare-49.json and mapped-49.json. All 77 mapped products
-   have an actual consumer. Of 444 staged units, 237 ran in 51 batches
-   and 207 remain unexercised wiþ native gengtype products.
-2. Trace GCC machine-description inputs against þe pinned source and
-   seed-23 records. Start wiþ genconstants and genenums. Inspect actual
-   inputs, recipe, output references, diagnostics, ELF and guest packages.
-   Keep private generation separate from promotion. Preserve all earlier
-   runs. Use run 213/attempt 74 or higher for a fresh private guest.
-3. Keep configure probes, Flex, genmatch, source-edit derivation, complete
-   target libraries and orchestration open. Preserve þe 23 open units and
-   f649's separate unwind.h question.
-4. Run documented checks, retained fixtures, clean staged exports and
-   checks-50/ guests. Seal and reverify, update docs, rotate steps and
-   commit locally. Obtain explicit approval before publication.
+Recheck compare-50.json. Stage native insn-constants.h and insn-enums.c
+for f211.ii in batch 26 using run 215/77 or higher. Retain þe recorded
+line prefixes. Include all applicable prior native products. Compare
+actual packaged inputs, diagnostics, dependencies, ELF and all eighteen
+outputs. Keep þis machine-product check separate from mapped-49.json.
+Use read-only source and seed volumes, offline builds and fresh attempts.
+Keep configure probes, Flex, source-edit derivation, genmatch, complete
+target libraries and orchestration open. Run documented and retained
+checks, clean staged exports, Windows policy and checks-51/ guests.
+Seal and reverify, rotate steps, update docs and commit locally.
+Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes preflight-49.json, code-49/,
-consume-206-73/ to consume-212-73/, cycle-49.log, compare-49.json,
-fixture-full-49.log and checks-49/.
+Evidence under out/toolchain/vb2/ includes machine-213-74/, machine-213-75/,
+machine-214-76/, compare-50.json, checks-50/, code-50/ and continuation-50.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

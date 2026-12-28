@@ -8,9 +8,9 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 50 verifies private guest generation of insn-constants.h and
-insn-enums.c plus þe machine include list. All 77 mapped gengtype products
-have native consumers across 237 units.
+Continuation 51 verifies native consumption of insn-constants.h and
+insn-enums.c. All eighteen outputs of batch 26 match prior references.
+All 77 mapped gengtype products have native consumers.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
