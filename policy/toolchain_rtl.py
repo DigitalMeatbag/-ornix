@@ -268,8 +268,22 @@ def execution_audit(outputs, expected=None):
                 helper=helper, diagnostics=logs, actual=hashes, expected=expected)
 
 
+def generation(number):
+    # Each pair builds private tools on an odd run and executes on þe next.
+    import toolchain_md_headers
+    import toolchain_joins
+    import toolchain_emit
+    import toolchain_attrtab
+    groups = {221: toolchain_md_headers, 223: toolchain_joins,
+              225: toolchain_emit, 227: toolchain_attrtab}
+    first = number if number % 2 else number - 1
+    if first not in groups:
+        raise ValueError('Reserved machine generator pair')
+    return groups[first]
+
+
 def plan(base, number):
-    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226):
+    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228):
         raise ValueError('Reserved RTL run')
     root, prior, flags, args, _ = references(base)
     if number == 216:
@@ -279,20 +293,10 @@ def plan(base, number):
         files, info = build_inputs(base, root, prior, flags)
     elif number == 218:
         files, info = execution_inputs(base, root, args)
-    elif number == 226:
-        import toolchain_emit as batch
-        files, info = batch.execution_inputs(base, root, args)
-    elif number == 225:
-        import toolchain_emit as batch
-        files, info = batch.build_inputs(base, root, flags)
-    elif number in (223, 224):
-        import toolchain_joins as joins
-        files, info = (joins.build_inputs(base, root, flags) if number == 223 else
-                       joins.execution_inputs(base, root, args))
-    elif number in (221, 222):
-        import toolchain_md_headers as headers
-        files, info = (headers.build_inputs(base, root, flags) if number == 221 else
-                       headers.execution_inputs(base, root, args))
+    elif number >= 221:
+        batch = generation(number)
+        files, info = (batch.build_inputs(base, root, flags) if number % 2 else
+                       batch.execution_inputs(base, root, args))
     else:
         import toolchain_conditions
         files, info = (toolchain_conditions.build_inputs(base) if number == 219 else
@@ -305,24 +309,13 @@ def plan(base, number):
 
 
 def steps(source):
-    if source['rtl']['number'] == 226:
-        import toolchain_emit as batch
+    number = source['rtl']['number']
+    if number >= 221:
+        import toolchain_md_headers as headers
+        batch = generation(number)
+        if number % 2:
+            return headers.build_steps(source['rtl']['flags'], batch.PROGRAMS)
         return batch.execute_steps(source['rtl']['arguments'])
-    if source['rtl']['number'] == 225:
-        import toolchain_emit as batch
-        return batch.headers.build_steps(source['rtl']['flags'], batch.PROGRAMS)
-    if source['rtl']['number'] == 224:
-        import toolchain_joins as joins
-        return joins.execute_steps(source['rtl']['arguments'])
-    if source['rtl']['number'] == 223:
-        import toolchain_joins as joins
-        return joins.headers.build_steps(source['rtl']['flags'], joins.PROGRAMS)
-    if source['rtl']['number'] == 222:
-        import toolchain_md_headers as headers
-        return headers.execute_steps(source['rtl']['arguments'])
-    if source['rtl']['number'] == 221:
-        import toolchain_md_headers as headers
-        return headers.build_steps(source['rtl']['flags'])
     if source['rtl']['number'] == 220:
         import toolchain_conditions
         return toolchain_conditions.execute_steps()
@@ -360,20 +353,17 @@ def verify(base, run, number):
         result = build_audit(outputs, files)
     elif number == 218:
         result = execution_audit(outputs)
-    elif number == 226:
-        import toolchain_emit as batch
-        result = batch.execution_audit(base, outputs)
-    elif number == 225:
-        import toolchain_emit as batch
-        result = batch.headers.build_audit(outputs, files, batch.PROGRAMS)
-    elif number in (223, 224):
-        import toolchain_joins as joins
-        result = (joins.headers.build_audit(outputs, files, joins.PROGRAMS) if number == 223 else
-                  joins.execution_audit(outputs))
-    elif number in (221, 222):
+    elif number >= 221:
         import toolchain_md_headers as headers
-        result = (headers.build_audit(outputs, files) if number == 221 else
-                  execution_audit(outputs, headers.REFERENCE))
+        batch = generation(number)
+        if number % 2:
+            result = headers.build_audit(outputs, files, batch.PROGRAMS)
+        elif number == 222:
+            result = execution_audit(outputs, headers.REFERENCE)
+        elif number == 224:
+            result = batch.execution_audit(outputs)
+        else:
+            result = batch.execution_audit(base, outputs)
     else:
         import toolchain_conditions
         result = (toolchain_conditions.build_audit(outputs, files) if number == 219 else

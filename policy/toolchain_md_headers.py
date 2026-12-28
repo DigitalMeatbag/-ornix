@@ -8,7 +8,7 @@ import toolchain_preprocess as tp
 import toolchain_rtl as rtl
 
 PROGRAMS = ('genattr', 'genattr-common', 'genconfig', 'gentarget-def')
-CASE = ('genattr-common', 'gentarget-def', 'genemit')
+CASE = ('genattr-common', 'gentarget-def', 'genemit', 'genattrtab')
 
 
 def build_inputs(base, root, flags, programs=PROGRAMS):
