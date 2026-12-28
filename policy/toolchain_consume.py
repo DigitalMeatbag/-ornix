@@ -23,6 +23,7 @@ MAPPED = {
     206: 84, 207: 85, 208: 88, 209: 94, 210: 36, 211: 37, 212: 32,
 }
 BATCH.update(MAPPED)
+BATCH[215] = 26
 SDK_INDEX = '5d252b615a365e2152dba37bfe120c3a5e334e9631ac766e36817ce5bc403ccc'
 ROUTES_INDEX = '4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b'
 
@@ -260,9 +261,14 @@ def plan(base, number):
     if number >= 174:
         from toolchain_native_sdk import add_native_sdk
         add_native_sdk(base,native)
+    if number == 215:
+        from toolchain_md_inputs import add_machine, check_machine
+        add_machine(base, native)
     root, required = consumers(base, native)
     source, files = stage(base, batch, native, root, required, manifest(base, 'depends-compare-1.json', DEPENDS))
-    if number in MAPPED:
+    if number == 215:
+        check_machine(source['consumption'])
+    elif number in MAPPED:
         verify_mapped(base, number, source['consumption'])
     elif number in (175, 176, 177, 178, 179, 180, 181):
         check_sdk_batch(number, source['consumption'])

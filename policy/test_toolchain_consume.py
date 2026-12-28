@@ -2,6 +2,7 @@
 import unittest
 from toolchain_as import sha
 from toolchain_consume import BATCH, bind, check_mapped_batch, check_sdk_batch, check_varasm, project
+from toolchain_md_inputs import check_machine
 
 
 class Consumers(unittest.TestCase):
@@ -69,6 +70,24 @@ class Consumers(unittest.TestCase):
 
 
 class SdkConsumers(unittest.TestCase):
+    def test_machine_pair(self):
+        common = ['config.h', 'auto-host.h', 'gmp.h', 'c++config.h']
+        used = {k: common for k in ('f121.ii', 'f347.ii', 'f191.ii', 'f467.ii', 'f280.ii')}
+        used['f211.ii'] = common + ['insn-constants.h', 'insn-enums.c']
+        row = dict(batch=BATCH[215], used=used)
+        check_machine(row)
+        self.assertRaises(ValueError, check_machine, dict(row, batch=25))
+        for key, names in used.items():
+            missing = {k: v for k, v in used.items() if k != key}
+            self.assertRaises(ValueError, check_machine, dict(row, used=missing))
+            for name in names:
+                changed = {**used, key: [v for v in names if v != name]}
+                self.assertRaises(ValueError, check_machine, dict(row, used=changed))
+            if key != 'f211.ii':
+                for product in ('insn-constants.h', 'insn-enums.c'):
+                    changed = {**used, key: names + [product]}
+                    self.assertRaises(ValueError, check_machine, dict(row, used=changed))
+
     def test_batch_and_required_inputs(self):
         common = ['auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h']
         used = {'f040.ii': common, 'f143.ii': common, 'f459.ii': common + ['gt-varasm.h']}
