@@ -11,13 +11,52 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Across 24 guest batches,
-95 units consume 37 mapped products. 59 units use guest-generated
-auto-host.h, 55 use native gmp.h, one uses native gstdint.h and 42 use
+reproduces þe external state and all 116 files. Across 30 guest batches,
+119 units consume 46 mapped products. 83 units use guest-generated
+auto-host.h, 79 use native gmp.h, one uses native gstdint.h and 66 use
 native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 46 (2026-12-27, V-B.8 in progress)
+
+Rechecked 136,469 entries in indices 45 down to 10 and reproduced
+compare-45.json. Native preprocessing remains 881/904.
+
+Runs 186 to 191 at attempt 70 completed batches 75, 89, 92, 93, 95, 107.
+All 24 units used native c++config.h from 173/60 based on inherited
+configuration from 172/59. Each new gengtype product came from 153/44.
+Independent comparison verified packaged tools, input bytes, actual
+dependency lists, empty diagnostics and ELF records. All 72 .ii/.d/.o
+files matched prior references. Coverage reached 119 distinct units in
+30 batches and 46/77 mapped products, leaving 21 batches.
+No tool was promoted.
+
+| Run | Batch | New headers and consumers |
+| --- | --- | --- |
+| 186 | 75 | gt-cgraphclones.h (f059.ii) |
+| 187 | 89 | gt-cp-mangle.h (f089.ii) |
+| 188 | 92 | gt-cp-pt.h (f094.ii) |
+| 189 | 93 | gt-cp-rtti.h (f097.ii), gt-explow.h (f139.ii) |
+| 190 | 95 | gt-cp-tree.h (f100.ii), gt-emit-rtl.h (f136.ii) |
+| 191 | 107 | gt-tree-nested.h (f384.ii), gt-tree-vect-generic.h (f444.ii) |
+
+Þe runner now uses a table of minimum attempts. Checked all 32 entries
+at and below þeir minimum, duplicate runs and a mismatched installation.
+
+All 323 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit c1222b9. continuation-46.json indexes 1950 rechecked files, SHA-256
+`7e80c1fad11497c3033b2bc5a9f114c527292780c55f3f38db5ecf85fe182ca1`.
+Evidence under out/toolchain/vb2/ includes preflight-46.json, code-46/,
+consume-186-70/ to consume-191-70/, cycle-46.log, compare-46.json,
+fixture-full-46.log and checks-46/.
 
 ## Continuation 45 (2026-12-27, V-B.8 in progress)
 
