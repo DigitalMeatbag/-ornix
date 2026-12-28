@@ -1,7 +1,7 @@
 """Fail-closed selection of native products and recorded projection prefixes."""
 import unittest
 from toolchain_as import sha
-from toolchain_consume import BATCH, bind, check_sdk_batch, check_varasm, project
+from toolchain_consume import BATCH, bind, check_mapped_batch, check_sdk_batch, check_varasm, project
 
 
 class Consumers(unittest.TestCase):
@@ -96,6 +96,29 @@ class SdkConsumers(unittest.TestCase):
 
     def test_trans_mem_batch(self):
         self.check_batch(180, 113, 'gt-trans-mem.h', 'f366.ii', 'f426.ii', 'f441.ii')
+
+    def test_two_mapped_products(self):
+        units = ['f012.ii', 'f183.ii', 'f323.ii', 'f453.ii']
+        products = ['gt-c-family-c-common.h', 'gt-tree.h']
+        pending = {'56': dict(staged=units, unique=products)}
+        common = ['auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h']
+        staged = {k: dict(batch=56, products=['options.h']) for k in units}
+        for key, product in zip(units[::3], products):
+            staged[key]['products'].append(product)
+        used = {k: common + staged[k]['products'] for k in units}
+
+        def check(inputs, batch=56):
+            check_mapped_batch(182, dict(batch=batch, used=inputs), pending, staged)
+
+        check(used)
+        self.assertRaises(ValueError, check, used, 58)
+        self.assertRaises(ValueError, check, {**used, 'f000.ii': common})
+        for key, names in used.items():
+            self.assertRaises(ValueError, check, {k: v for k, v in used.items() if k != key})
+            for name in names:
+                self.assertRaises(ValueError, check, {**used, key: [v for v in names if v != name]})
+            for product in products:
+                self.assertRaises(ValueError, check, {**used, key: names + [product]})
 
     def test_cp_init_batch(self):
         self.check_batch(181, 55, 'gt-cp-init.h', 'f085.ii', 'f011.ii', 'f050.ii', 'f256.ii')

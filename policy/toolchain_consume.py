@@ -14,6 +14,10 @@ INDEX = 'e6856753fe6231a488793ee7d9f32712a1ad13ad2e92bfae21e8f79eb02ab86a'
 COMPARE = 'd57d3d70b0653d820c6785306745ac8a80d5c0dc3a9a205a65602e9f482269e7'
 DEPENDS = 'd4736183c555255ca299a5a30a30ab4d5e769f1ec048a85bdeacc6b0cf1f4ec8'
 BATCH = {148: 35, 149: 121, 154: 91, 155: 33, 156: 83, 157: 78, 158: 64, 159: 69, 161: 45, 163: 76, 165: 48, 167: 31, 169: 40, 171: 121, 174: 49, 175: 67, 176: 68, 177: 79, 178: 86, 179: 101, 180: 113, 181: 55}
+# Additional runs follow pending batches by unit count, þen batch number.
+MAPPED = {182: 56, 183: 58, 184: 60, 185: 73}
+BATCH.update(MAPPED)
+SDK_INDEX = '5d252b615a365e2152dba37bfe120c3a5e334e9631ac766e36817ce5bc403ccc'
 ROUTES_INDEX = '4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b'
 
 
@@ -191,6 +195,33 @@ def check_sdk_batch(number, consumption):
         raise ValueError('Changed consumers or missing native inputs for ' + product)
 
 
+def check_mapped_batch(number, consumption, pending, staged):
+    batch = MAPPED[number]
+    expected = pending[str(batch)]
+    used = consumption['used']
+    if (consumption['batch'] != batch or sorted(used) != expected['staged']
+            or not used or not expected['unique']):
+        raise ValueError('Changed mapped batch or unit set')
+    common = {'auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h'}
+    for key, names in used.items():
+        row = staged[key]
+        if (row['batch'] != batch or len(names) != len(set(names))
+                or not common.union(row['products']).issubset(names)):
+            raise ValueError('Missing or duplicated native input for ' + key)
+    for product in expected['unique']:
+        owners = {k for k in used if product in staged[k]['products']}
+        if len(owners) != 1 or owners != {k for k in used if product in used[k]}:
+            raise ValueError('Changed consumers for ' + product)
+
+
+def verify_mapped(base, number, consumption):
+    pins = manifest(base, 'continuation-44.json', SDK_INDEX)['sha256']
+    prior = manifest(base, 'compare-44.json', pins['compare-44.json'])
+    routes = manifest(base, 'continuation-29.json', ROUTES_INDEX)['sha256']
+    inventory = manifest(base, 'consumers-29.json', routes['consumers-29.json'])
+    check_mapped_batch(number, consumption, prior['pending'], inventory['staged'])
+
+
 def check_varasm(consumption):
     check_sdk_batch(175, consumption)
 
@@ -225,7 +256,9 @@ def plan(base, number):
         add_native_sdk(base,native)
     root, required = consumers(base, native)
     source, files = stage(base, batch, native, root, required, manifest(base, 'depends-compare-1.json', DEPENDS))
-    if number in (175, 176, 177, 178, 179, 180, 181):
+    if number in MAPPED:
+        verify_mapped(base, number, source['consumption'])
+    elif number in (175, 176, 177, 178, 179, 180, 181):
         check_sdk_batch(number, source['consumption'])
     elif number == 167:
         check_gmp(base,source)
