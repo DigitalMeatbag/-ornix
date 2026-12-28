@@ -20,6 +20,47 @@ Private machine generators reproduce insn-constants.h and insn-enums.c.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 52 (2026-12-28, V-B.8 in progress)
+
+Rechecked 147,907 entries in indices 51 down to 10 and reproduced
+compare-51.json. Native preprocessing remains 881/904.
+
+Run 216/78 regenerated min-insn-modes.c exactly using native genmodes
+from 139/31. Run 217/79 compiled and linked genpreds and genconditions
+privately. Run 218/81 reproduced tm-preds.h, tm-constrs.h, insn-preds.c
+and gencondmd.c byte for byte. Five of 21 machine-description products
+used by frontend units now reproduce. Configuration remains inherited.
+No tool was installed or promoted.
+
+Replayed þe recorded gensupport.c predicate edit and eight generator case
+edits from pinned archive members. Rechecked compiler and link commands
+against seed-23. Interleaved diagnostics separate þe command prefix from
+þe output argument for print-rtl and genconditions. Each retained prefix
+has þe same flags as errors.c. Native inputs include þe private minimum
+mode table, boþ mode headers and insn-constants.h. bconfig.h is inherited.
+All 13 objects and boþ static executables passed ELF checks. Actual
+dependencies and packaged files matched. Compiler diagnostics were empty.
+
+Preserve 218/80. It reproduced gencondmd.c, but all þree genpreds outputs
+named /src/repro/genpreds instead of build/genpreds on line one. Each
+remaining byte matched. genpreds.c sets progname from argv[0]. In 218/81
+a private link lets þe guest use þe original build/genpreds spelling.
+No output was edited. Rechecked boþ execution images and all 22 machine
+inputs. Earlier genmodes comment differences remain open.
+
+All 339 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit f67b2c5. continuation-52.json indexes 1528 rechecked files, SHA-256
+`2c8ee214d8f9284e594d2a2f887baa2cc32cc0271dad7b946bac4132bf293a1f`.
+Evidence under out/toolchain/vb2/ includes rtl-216-78/, rtl-217-79/,
+rtl-218-80/, rtl-218-81/, code-218-80/, compare-52.json, checks-52/,
+code-52/ and continuation-52.json.
+
 ## Continuation 51 (2026-12-28, V-B.8 in progress)
 
 Rechecked 147,710 entries in indices 50 down to 10 and reproduced
