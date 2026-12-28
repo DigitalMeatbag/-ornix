@@ -97,6 +97,9 @@ class SdkConsumers(unittest.TestCase):
     def test_trans_mem_batch(self):
         self.check_batch(180, 113, 'gt-trans-mem.h', 'f366.ii', 'f426.ii', 'f441.ii')
 
+    def test_cp_init_batch(self):
+        self.check_batch(181, 55, 'gt-cp-init.h', 'f085.ii', 'f011.ii', 'f050.ii', 'f256.ii')
+
     def check_batch(self, number, batch, product, consumer, *peers):
         common = ['auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h']
         used = {key: common for key in peers}
