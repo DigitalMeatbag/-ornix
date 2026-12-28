@@ -11,13 +11,47 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Twenty guest batches now
-consume 30 of its products across 79 units. 43 units use guest-generated
-auto-host.h, 39 use native gmp.h, one uses native gstdint.h and 26 use
+reproduces þe external state and all 116 files. Across 24 guest batches,
+95 units consume 37 mapped products. 59 units use guest-generated
+auto-host.h, 55 use native gmp.h, one uses native gstdint.h and 42 use
 native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 45 (2026-12-27, V-B.8 in progress)
+
+Rechecked 135,137 entries in indices 44 down to 10 and reproduced
+compare-44.json. Native preprocessing remains 881/904.
+
+Runs 182 to 185 at attempt 69 completed batches 56, 58, 60, 73.
+All 16 units used native c++config.h from 173/60 based on inherited
+configuration from 172/59. Each new gengtype product came from 153/44.
+Independent comparison verified packaged tools, input bytes, actual
+dependency lists, empty diagnostics and ELF records. All 48 .ii/.d/.o
+files matched prior references. Coverage reached 95 distinct units in
+24 batches and 37/77 mapped products, leaving 27 batches.
+No tool was promoted.
+
+| Run | Batch | New headers and consumers |
+| --- | --- | --- |
+| 182 | 56 | gt-c-family-c-common.h (f012.ii), gt-tree.h (f453.ii) |
+| 183 | 58 | gt-c-family-c-format.h (f015.ii), gt-except.h (f138.ii) |
+| 184 | 60 | gt-optabs-libfuncs.h (f291.ii) |
+| 185 | 73 | gt-cgraph.h (f057.ii), gt-cp-semantics.h (f099.ii) |
+
+All 322 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 0799f46. continuation-45.json indexes 1332 rechecked files, SHA-256
+`2016eac265ef3d4c5e7a703fc14ccc1c69cdeaf79a81be76dc7f020c4a2aca5b`.
+Evidence under out/toolchain/vb2/ includes preflight-45.json, code-45/,
+consume-182-69/ to consume-185-69/, cycle-45.log, compare-45.json,
+fixture-full-45.log and checks-45/.
 
 ## Continuation 44 (2026-12-27, V-B.8 in progress)
 

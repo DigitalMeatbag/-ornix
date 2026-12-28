@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after batch 55
+# Þornix handover - V-B.8 after continuation 45
 
 ## How to use þis file
 
@@ -15,23 +15,23 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 44 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 45 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit f6758c3 records continuation 44.
-continuation-44.json indexes 328 rechecked files, SHA-256
-`5d252b615a365e2152dba37bfe120c3a5e334e9631ac766e36817ce5bc403ccc`.
-Rehash continuation-44.json entries and follow indices 43 down to 10
+Implementation commit 0799f46. continuation-45.json indexes 1332 rechecked files, SHA-256
+`2016eac265ef3d4c5e7a703fc14ccc1c69cdeaf79a81be76dc7f020c4a2aca5b`.
+Rehash continuation-45.json entries and follow indices 44 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Run 181/68 completed batch 55. All four units (f011.ii, f050.ii, f085.ii and f256.ii)
-used þe chained SDK header from sdkconfig-172-59 -> cxxconfig-173-60.
-Only f085.ii used gt-cp-init.h from gtype-153-44. All twelve .ii/.d/.o
-files match prior references. Independent comparison verified packaged
-inputs, empty diagnostics and ELF records. Cumulative coverage is 79 units
-in 20 batches, 30/77 mapped gengtype products and 31 pending batches.
-Configure answers remain inherited. No tool was promoted.
+Runs 182 to 185 at attempt 69 completed batches 56, 58, 60, 73.
+All 16 units used native c++config.h from 173/60 based on inherited
+configuration from 172/59. Each new gengtype product came from 153/44.
+Independent comparison verified packaged tools, input bytes, actual
+dependency lists, empty diagnostics and ELF records. All 48 .ii/.d/.o
+files matched prior references. Coverage reached 95 distinct units in
+24 batches and 37/77 mapped products, leaving 27 batches.
+No tool was promoted.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -52,28 +52,27 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-1. Recheck compare-44.json and prerequisites. Batch 56 is next by size
-   and number. Only f012.ii needs gt-c-family-c-common.h and only f453.ii
-   needs gt-tree.h. All four units (f012.ii, f183.ii, f323.ii and f453.ii)
-   need þe chained c++config.h and all applicable earlier native inputs.
-   Extend to more pending batches in order if verification passes. Keep
-   separate run directories, dry runs and guest evidence for every batch.
-2. Add a bounded selector and regression tests. Dry-run offline wiþ
-   pinned source volumes read-only. Use frontend-cycle.ps1 -Consumers
-   wiþ native-pair-2 and run 182/attempt 69 or higher. Preserve 181/68.
+1. Recheck compare-45.json and prerequisites. Batch 75 is next by size
+   and number. Its units are f059.ii, f140.ii, f161.ii, f248.ii.
+   Only f059.ii needs gt-cgraphclones.h.
+   Verify chained c++config.h and all applicable earlier native inputs.
+   Continue in order if checks pass. Retain separate evidence per batch.
+2. Extend þe bounded selector and regression tests. Dry-run offline wiþ
+   pinned sources read-only. Use frontend-cycle.ps1 -Consumers wiþ
+   native-pair-2 and run 186/attempt 70 or higher. Preserve all earlier runs.
    Do not edit an active runner or repeat a completed batch.
 3. Verify actual image/input bytes, diagnostics, ELF and .ii/.d/.o
    references. Independently compare before updating coverage. Incomplete
    diagnostics return 2. Keep private replay separate from independent
    configuration. Configure probes, Flex, source-edit derivation, machine
    descriptions, genmatch, target libraries and orchestration remain open.
-4. Run documented checks, retained fixtures, checks-45/ guests, Windows
+4. Run documented checks, retained fixtures, checks-46/ guests, Windows
    policy, frozen control and clean staged checks in boþ modes. Seal and
-   reverify continuation 45, update docs, rotate steps and commit locally.
+   reverify continuation 46, update docs, rotate steps and commit locally.
    Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes consume-181-68/guest/,
-compare-44.json, preflight-44.json, checks-44/, code-44/ and
-continuation-44.json.
+Evidence under out/toolchain/vb2/ includes preflight-45.json, code-45/,
+consume-182-69/ to consume-185-69/, cycle-45.log, compare-45.json,
+fixture-full-45.log and checks-45/.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

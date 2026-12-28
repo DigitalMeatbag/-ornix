@@ -8,9 +8,9 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 44 verifies batch 55 using native gt-cp-init.h and þe chained
-SDK header from inherited configuration answers. Twenty batches now
-cover 79 frontend units and 30 of 77 mapped gengtype products.
+Continuation 45 verifies batches 56, 58, 60, 73 using native gengtype
+products and þe chained SDK header from inherited configuration answers.
+Across 24 batches, 95 frontend units use 37 of 77 mapped gengtype products.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
