@@ -19,6 +19,7 @@ param(
     [switch]$Consumers,
     [switch]$Gtype,
     [switch]$Machine,
+    [switch]$Rtl,
     [switch]$VersionHeader,
     [switch]$Wrapper,
     [switch]$AutoHost,
@@ -35,6 +36,12 @@ param(
 )
 # PowerShell 7. Run only after þe installed application and probe audits.
 $ErrorActionPreference = 'Stop'
+if ($Rtl -and ($Installation -ne 'native-pair-2' -or $Attempt -lt 78 -or
+        $Numbers.Count -ne 1 -or $Numbers[0] -notin 216,217,218 -or $Attempt -lt ($Numbers[0] - 138) -or
+        ($Numbers[0] -eq 218 -and $Attempt -lt 81) -or
+        @($PSBoundParameters.Keys | Where-Object { $_ -notin 'Installation','Numbers','Attempt','Rtl','Jobs' }).Count)) {
+    Write-Error 'Choose private RTL run 216, 217 or 218 alone from attempts 78, 79 or 81 respectively using native-pair-2'
+}
 if ($Machine -and ($Installation -ne 'native-pair-2' -or $Attempt -lt 75 -or
         $Numbers.Count -ne 1 -or $Numbers[0] -notin 213,214 -or ($Numbers[0] -eq 214 -and $Attempt -lt 76) -or
         @($PSBoundParameters.Keys | Where-Object { $_ -notin 'Installation','Numbers','Attempt','Machine','Jobs' }).Count)) {
@@ -197,7 +204,14 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:Machine) {
+        if ($using:Rtl) {
+            $runner = '/repo/policy/toolchain_rtl.py'
+            $dest = "$base/rtl-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/rtl-audit.json" -Raw | ConvertFrom-Json).probe_passed) { Write-Error "Review $dest" }
+        } elseif ($using:Machine) {
             $runner = '/repo/policy/toolchain_md.py'
             $dest = "$base/machine-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number

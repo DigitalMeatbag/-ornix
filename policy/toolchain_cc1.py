@@ -244,6 +244,8 @@ def package(base, run, source):
         stage = 'table generation'
     if 'headers' in source:
         stage = 'installed header verification'
+    if 'rtl' in source:
+        stage = 'private RTL generation'
     if 'machine' in source:
         stage = 'private machine generators'
     if 'smallgen' in source:
@@ -299,6 +301,9 @@ def commands(source):
         return steps(source)
     if 'headers' in source:
         from toolchain_headers import steps
+        return steps(source)
+    if 'rtl' in source:
+        from toolchain_rtl import steps
         return steps(source)
     if 'machine' in source:
         from toolchain_md import steps

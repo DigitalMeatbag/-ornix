@@ -85,7 +85,7 @@ def archive_inputs(root, machine_pin):
     return archive, files
 
 
-def build_inputs(base, prior, members):
+def build_headers(base, prior):
     files = {}
     for row in prior['projections']:
         name = row['file']
@@ -106,6 +106,11 @@ def build_inputs(base, prior, members):
     if not load(lib + 'link-audit.json')['link_passed']:
         raise ValueError('Missing native archive audit')
     pinned(lib + 'artifacts/libiberty.a', sha(files['libiberty.a']))
+    return files
+
+
+def build_inputs(base, prior, members):
+    files = build_headers(base, prior)
     for n in UNITS:
         files['tree/gcc/' + n + '.c'] = members[n + '.c']
     return files
@@ -203,7 +208,7 @@ def steps(source):
     return result
 
 
-def dependencies(n, data, files):
+def dependencies(n, data, files, source=None):
     text = tp.checked(n + '.d', data).decode().replace('\\\n', ' ')
     target, sep, body = text.partition(':')
     if not sep or target != '/tmp/vb/' + n + '.o':
@@ -218,7 +223,7 @@ def dependencies(n, data, files):
         if full[:11] != '/src/repro/' or full[11:] not in files:
             raise ValueError('Unexpected generator dependency ' + name)
         names.add(full[11:])
-    if 'tree/gcc/' + n + '.c' not in names:
+    if (source or 'tree/gcc/' + n + '.c') not in names:
         raise ValueError('Missing generator source')
     return sorted(names)
 
