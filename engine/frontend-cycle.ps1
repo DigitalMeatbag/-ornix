@@ -97,6 +97,7 @@ $consumerAttempts = @{
     176 = 63; 177 = 64; 178 = 65; 179 = 66; 180 = 67; 181 = 68
     182 = 69; 183 = 69; 184 = 69; 185 = 69
     186 = 70; 187 = 70; 188 = 70; 189 = 70; 190 = 70; 191 = 70
+    192 = 71; 193 = 71; 194 = 71; 195 = 71; 196 = 71; 197 = 71; 198 = 71
 }
 if ($Consumers -and ($AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or
         $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or

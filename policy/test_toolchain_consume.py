@@ -133,6 +133,24 @@ class SdkConsumers(unittest.TestCase):
              {'gt-tree-nested.h': 'f384.ii', 'gt-tree-vect-generic.h': 'f444.ii'}),
         ])
 
+    def test_mapped_runs_192_to_198(self):
+        self.check_mapped_runs([
+            (192, 53, ['f006.ii', 'f113.ii', 'f151.ii', 'f232.ii', 'f438.ii'],
+             {'gt-dbxout.h': 'f113.ii', 'gt-gcse.h': 'f151.ii'}),
+            (193, 57, ['f013.ii', 'f131.ii', 'f231.ii', 'f234.ii', 'f381.ii'],
+             {'gt-c-family-c-cppbuiltin.h': 'f013.ii', 'gt-dwarf2asm.h': 'f131.ii'}),
+            (194, 59, ['f016.ii', 'f102.ii', 'f106.ii', 'f111.ii', 'f268.ii'],
+             {'gt-cp-typeck2.h': 'f102.ii'}),
+            (195, 61, ['f023.ii', 'f125.ii', 'f257.ii', 'f285.ii', 'f390.ii'],
+             {'gt-c-family-c-pragma.h': 'f023.ii', 'gt-dojump.h': 'f125.ii'}),
+            (196, 70, ['f045.ii', 'f056.ii', 'f130.ii', 'f395.ii', 'f427.ii'],
+             {'gt-cfgrtl.h': 'f056.ii', 'gt-tree-ssa-address.h': 'f395.ii'}),
+            (197, 71, ['f053.ii', 'f086.ii', 'f176.ii', 'f237.ii', 'f336.ii'],
+             {'gt-cp-lambda.h': 'f086.ii'}),
+            (198, 80, ['f070.ii', 'f091.ii', 'f270.ii', 'f442.ii', 'f471.ii'],
+             {'gt-cp-constexpr.h': 'f070.ii', 'gt-cp-name-lookup.h': 'f091.ii'}),
+        ])
+
     def test_two_mapped_products(self):
         units = ['f012.ii', 'f183.ii', 'f323.ii', 'f453.ii']
         products = ['gt-c-family-c-common.h', 'gt-tree.h']
