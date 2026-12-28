@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 52
+# Þornix handover - V-B.8 after continuation 53
 
 ## How to use þis file
 
@@ -15,21 +15,20 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 52 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 53 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit f67b2c5. continuation-52.json indexes 1528 rechecked files, SHA-256
-`2c8ee214d8f9284e594d2a2f887baa2cc32cc0271dad7b946bac4132bf293a1f`.
-Rehash continuation-52.json entries and follow indices 51 down to 10
+Implementation commit df11882. continuation-53.json indexes 1374 rechecked files, SHA-256
+`93a4d4388dac059929097c518a9d5c21cde7a9aead407e891831285e8edf33aa`.
+Rehash continuation-53.json entries and follow indices 52 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Run 216/78 regenerated min-insn-modes.c exactly using native genmodes
-from 139/31. Run 217/79 compiled and linked genpreds and genconditions
-privately. Run 218/81 reproduced tm-preds.h, tm-constrs.h, insn-preds.c
-and gencondmd.c byte for byte. Five of 21 machine-description products
-used by frontend units now reproduce. Configuration remains inherited.
-No tool was installed or promoted.
+Run 219/82 built gencondmd privately from native build/gencondmd.c,
+tm-preds.h and tm-constrs.h from 218/81 plus inputs from 217/79.
+Run 220/83 reproduced all 255,066 bytes of insn-conditions.md. Þis
+intermediate enables more generators. Five of 21 frontend machine
+products reproduce so far. No tool was installed or promoted.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -50,19 +49,21 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-52.json. Build gencondmd privately using native
-build/gencondmd.c and boþ predicate headers plus all applicable native
-inputs from 217/79. Audit before execution. Compare insn-conditions.md
-against þe pinned seed reference. Preserve failures and differences.
-Use run 219/82 or higher, read-only sources and offline builds.
+Recheck compare-53.json. Use runs 221/84 and higher for private native
+genattr, genattr-common, genconfig and gentarget-def. Defer genflags,
+gencodes and genopinit for a separate boundary audit. Raw seed files
+insn-flags.h, insn-codes.h and insn-opinit.c contain noncanonical joins.
+Reuse verified support objects from 217/79. Audit before
+execution. Use native insn-conditions.md from 220/83 and all 22 pinned
+machine inputs. Compare actual generated files and preserve differences.
+Keep sources read-only and builds offline.
 Keep configure probes, Flex, source-edit derivation, genmatch, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-53/ guests.
+checks, clean staged exports, Windows policy and checks-54/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes rtl-216-78/, rtl-217-79/,
-rtl-218-80/, rtl-218-81/, code-218-80/, compare-52.json, checks-52/,
-code-52/ and continuation-52.json.
+Evidence under out/toolchain/vb2/ includes rtl-219-82/, rtl-220-83/,
+compare-53.json, checks-53/, code-53/ and continuation-53.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

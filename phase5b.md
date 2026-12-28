@@ -20,6 +20,37 @@ Private machine generators reproduce insn-constants.h and insn-enums.c.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 54 (2026-12-28, V-B.8 in progress)
+
+Rechecked 150,809 entries in indices 53 down to 10 and reproduced
+compare-53.json. Native preprocessing remains 881/904.
+
+Run 221/84 compiled genattr, genattr-common, genconfig and gentarget-def
+using 11 audited support objects from 217/79. Run 222/86 reproduced
+insn-attr.h, insn-attr-common.h, insn-config.h and insn-target-def.h
+byte for byte. Nine of 21 frontend machine products now reproduce.
+No tool was installed or promoted. Configuration remains inherited.
+
+Audited eight ELF files before execution. Dependency counts were 75,
+76, 75 and 77. Boþ generator case edits used toolchain-case.h.
+Dry run 222/85 stopped before packaging on a CRLF continuation in
+seed-23/build.log. Preserved þe code and failure note and tested boþ
+line endings. Run 222/86 used native insn-conditions.md from 220/83,
+all 22 machine files and recorded command names. Independently rechecked
+inputs, empty diagnostics, helper ELF and all four reference files.
+
+All 347 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit ebe3c36. continuation-54.json indexes 1433 rechecked files, SHA-256
+`cfa3813f97685ea23e06575f73aff5ac85f6ae4785ceb164f71ffa210a68e55c`.
+Evidence under out/toolchain/vb2/ includes rtl-221-84/, code-222-85/,
+rtl-222-86/, compare-54.json, checks-54/, code-54/ and continuation-54.json.
+
 ## Continuation 53 (2026-12-28, V-B.8 in progress)
 
 Rechecked 149,435 entries in indices 52 down to 10 and reproduced
