@@ -269,7 +269,7 @@ def execution_audit(outputs, expected=None):
 
 
 def plan(base, number):
-    if number not in (216, 217, 218, 219, 220, 221, 222):
+    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224):
         raise ValueError('Reserved RTL run')
     root, prior, flags, args, _ = references(base)
     if number == 216:
@@ -279,6 +279,10 @@ def plan(base, number):
         files, info = build_inputs(base, root, prior, flags)
     elif number == 218:
         files, info = execution_inputs(base, root, args)
+    elif number in (223, 224):
+        import toolchain_joins as joins
+        files, info = (joins.build_inputs(base, root, flags) if number == 223 else
+                       joins.execution_inputs(base, root, args))
     elif number in (221, 222):
         import toolchain_md_headers as headers
         files, info = (headers.build_inputs(base, root, flags) if number == 221 else
@@ -295,6 +299,12 @@ def plan(base, number):
 
 
 def steps(source):
+    if source['rtl']['number'] == 224:
+        import toolchain_joins as joins
+        return joins.execute_steps(source['rtl']['arguments'])
+    if source['rtl']['number'] == 223:
+        import toolchain_joins as joins
+        return joins.headers.build_steps(source['rtl']['flags'], joins.PROGRAMS)
     if source['rtl']['number'] == 222:
         import toolchain_md_headers as headers
         return headers.execute_steps(source['rtl']['arguments'])
@@ -338,6 +348,10 @@ def verify(base, run, number):
         result = build_audit(outputs, files)
     elif number == 218:
         result = execution_audit(outputs)
+    elif number in (223, 224):
+        import toolchain_joins as joins
+        result = (joins.headers.build_audit(outputs, files, joins.PROGRAMS) if number == 223 else
+                  joins.execution_audit(outputs))
     elif number in (221, 222):
         import toolchain_md_headers as headers
         result = (headers.build_audit(outputs, files) if number == 221 else

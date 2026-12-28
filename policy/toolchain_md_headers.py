@@ -11,19 +11,19 @@ PROGRAMS = ('genattr', 'genattr-common', 'genconfig', 'gentarget-def')
 CASE = ('genattr-common', 'gentarget-def')
 
 
-def build_inputs(base, root, flags):
+def build_inputs(base, root, flags, programs=PROGRAMS):
     pins = manifest(base, 'continuation-52.json', INDEX)['sha256']
     source, files, products = replay(base, rtl.BUILD, pins, rtl.build_audit)
     if source['rtl']['flags'] != flags:
         raise ValueError('Changed support flags')
     log = pinned(base + '/seed-23/build.log', LOG).decode().replace('\r\n', '\n')
-    recipes = rtl.commands(log, root, flags, PROGRAMS)
-    archive_files, archive, hashes = rtl.source_members(base, root, PROGRAMS)
+    recipes = rtl.commands(log, root, flags, programs)
+    archive_files, archive, hashes = rtl.source_members(base, root, programs)
     for k, v in archive_files.items():
-        if k not in ['tree/gcc/' + rtl.filename(n) for n in PROGRAMS] and files[k] != v:
+        if k not in ['tree/gcc/' + rtl.filename(n) for n in programs] and files[k] != v:
             raise ValueError('Changed support source')
     selected = {k: v for k, v in files.items() if k == 'libiberty.a' or k.rsplit('.', 1)[-1] in ('h', 'def')}
-    for n in PROGRAMS:
+    for n in programs:
         k = rtl.unit_source(n)
         selected[k] = archive_files[k]
     for n in rtl.SUPPORT:
@@ -31,14 +31,14 @@ def build_inputs(base, root, flags):
     return selected, dict(flags=flags, recipes=recipes, archive=archive, members=hashes, support_index=INDEX)
 
 
-def build_steps(flags):
+def build_steps(flags, programs=PROGRAMS):
     rows = [['RTLLOG', ': > compile.log', 'compile.log']]
-    for n in PROGRAMS:
+    for n in programs:
         cmd = ('cd /src/repro/build/gcc && /usr/bin/g++ ' + ' '.join(flags) +
                ' -fno-tree-switch-conversion -MD -MF /tmp/vb/' + n + '.d -c ../../' + rtl.unit_source(n) +
                ' -o /tmp/vb/' + n + '.o 2>> /tmp/vb/compile.log')
         rows.append(['RTLUNIT', cmd, n + '.o ' + n + '.d compile.log'])
-    for n in PROGRAMS:
+    for n in programs:
         objects = ' '.join('/src/repro/' + k + '.o' for k in rtl.SUPPORT)
         cmd = ('/usr/bin/g++ -static -no-pie -fno-PIE ' + n + '.o ' + objects +
                ' /src/repro/libiberty.a -o ' + n + ' 2>> compile.log')
@@ -46,13 +46,13 @@ def build_steps(flags):
     return rows
 
 
-def build_audit(outputs, files):
-    records = [elf_record(n + '.o', outputs[n + '.o'], 1, [], []) for n in PROGRAMS]
-    records += [elf_record(n, outputs[n], 2, ['main'], []) for n in PROGRAMS]
-    deps = {n: dependencies(n, outputs[n + '.d'], files) for n in PROGRAMS}
-    if (any('tree/gcc/toolchain-case.h' not in deps[n] for n in CASE) or
-            any('build/gcc/insn-constants.h' not in deps[n] for n in PROGRAMS) or
-            'tree/gcc/target-insns.def' not in deps['gentarget-def']):
+def build_audit(outputs, files, programs=PROGRAMS):
+    records = [elf_record(n + '.o', outputs[n + '.o'], 1, [], []) for n in programs]
+    records += [elf_record(n, outputs[n], 2, ['main'], []) for n in programs]
+    deps = {n: dependencies(n, outputs[n + '.d'], files) for n in programs}
+    if (any('tree/gcc/toolchain-case.h' not in deps[n] for n in CASE if n in programs) or
+            any('build/gcc/insn-constants.h' not in deps[n] for n in programs) or
+            ('gentarget-def' in programs and 'tree/gcc/target-insns.def' not in deps['gentarget-def'])):
         raise ValueError('Missing machine header dependency')
     return dict(probe_passed=all(v['passed'] for v in records) and not outputs['compile.log'],
                 dependencies=deps, artifacts=records, diagnostics=len(outputs['compile.log']))
