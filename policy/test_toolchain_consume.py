@@ -151,6 +151,24 @@ class SdkConsumers(unittest.TestCase):
              {'gt-cp-constexpr.h': 'f070.ii', 'gt-cp-name-lookup.h': 'f091.ii'}),
         ])
 
+    def test_mapped_runs_199_to_205(self):
+        self.check_mapped_runs([
+            (199, 82, ['f072.ii', 'f244.ii', 'f288.ii', 'f354.ii', 'f389.ii'],
+             {'gt-cp-cp-gimplify.h': 'f072.ii', 'gt-tree-phinodes.h': 'f389.ii'}),
+            (200, 90, ['f092.ii', 'f108.ii', 'f272.ii', 'f305.ii', 'f437.ii'],
+             {'gt-cselib.h': 'f108.ii'}),
+            (201, 96, ['f103.ii', 'f157.ii', 'f322.ii', 'f367.ii', 'f368.ii'],
+             {'gt-cp-vtable-class-hierarchy.h': 'f103.ii', 'gt-gimple-expr.h': 'f157.ii'}),
+            (202, 100, ['f132.ii', 'f269.ii', 'f306.ii', 'f319.ii', 'f378.ii'],
+             {'gt-dwarf2cfi.h': 'f132.ii'}),
+            (203, 110, ['f190.ii', 'f261.ii', 'f320.ii', 'f345.ii', 'f362.ii'],
+             {'gt-targhooks.h': 'f362.ii'}),
+            (204, 115, ['f258.ii', 'f265.ii', 'f328.ii', 'f355.ii', 'f439.ii'],
+             {'gt-stor-layout.h': 'f355.ii'}),
+            (205, 116, ['f294.ii', 'f339.ii', 'f392.ii', 'f419.ii', 'f455.ii'],
+             {'gt-tree-profile.h': 'f392.ii', 'gt-ubsan.h': 'f455.ii'}),
+        ])
+
     def test_two_mapped_products(self):
         units = ['f012.ii', 'f183.ii', 'f323.ii', 'f453.ii']
         products = ['gt-c-family-c-common.h', 'gt-tree.h']
