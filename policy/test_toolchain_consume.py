@@ -94,6 +94,9 @@ class SdkConsumers(unittest.TestCase):
     def test_dwarf2out_batch(self):
         self.check_batch(179, 101, 'gt-dwarf2out.h', 'f133.ii', 'f209.ii', 'f213.ii')
 
+    def test_trans_mem_batch(self):
+        self.check_batch(180, 113, 'gt-trans-mem.h', 'f366.ii', 'f426.ii', 'f441.ii')
+
     def check_batch(self, number, batch, product, consumer, *peers):
         common = ['auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h']
         used = {key: common for key in peers}
