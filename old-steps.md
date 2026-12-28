@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 47
+# Þornix handover - V-B.8 after continuation 48
 
 ## How to use þis file
 
@@ -15,22 +15,22 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 47 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 48 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit c1ee6a1. continuation-47.json indexes 2280 rechecked files, SHA-256
-`57029c7c322396210d06ecf5cf117defc0bbb14f55c977cea8b334498697d5b5`.
-Rehash continuation-47.json entries and follow indices 46 down to 10
+Implementation commit ad5413c. continuation-48.json indexes 2237 rechecked files, SHA-256
+`afdae6a946be97c5caae2b734cfcf8bdae96cf4134cf320c6db103a20d4f4b13`.
+Rehash continuation-48.json entries and follow indices 47 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Runs 192 to 198 at attempt 71 completed batches 53, 57, 59, 61, 70, 71, 80.
+Runs 199 to 205 at attempt 72 completed batches 82, 90, 96, 100, 110, 115, 116.
 All 35 units used native c++config.h from 173/60 based on inherited
 configuration from 172/59. Each new gengtype product came from 153/44.
 Independent comparison verified packaged tools, input bytes, actual
 dependency lists, empty diagnostics and ELF records. All 105 .ii/.d/.o
-files matched prior references. Coverage reached 154 distinct units in
-37 batches and 58/77 mapped products, leaving 14 batches.
+files matched prior references. Coverage reached 189 distinct units in
+44 batches and 68/77 mapped products, leaving 7 batches.
 No tool was promoted.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
@@ -52,28 +52,27 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-1. Recheck compare-47.json and prerequisites. Batch 82 is next by size
-   and number. Its units are f072.ii, f244.ii, f288.ii, f354.ii, f389.ii.
-   Only f072.ii needs gt-cp-cp-gimplify.h.
-   Only f389.ii needs gt-tree-phinodes.h.
+1. Recheck compare-48.json and prerequisites. Batch 84 is next by size
+   and number. Its units are f074.ii, f164.ii, f171.ii, f300.ii, f356.ii, f429.ii.
+   Only f074.ii needs gt-cp-cp-objcp-common.h.
    Verify chained c++config.h and all applicable earlier native inputs.
    Continue in order if checks pass. Retain separate evidence per batch.
 2. Extend þe bounded selector and regression tests. Dry-run offline wiþ
    pinned sources read-only. Use frontend-cycle.ps1 -Consumers wiþ
-   native-pair-2 and run 199/attempt 72 or higher. Preserve all earlier runs.
+   native-pair-2 and run 206/attempt 73 or higher. Preserve all earlier runs.
    Do not edit an active runner or repeat a completed batch.
 3. Verify actual image/input bytes, diagnostics, ELF and .ii/.d/.o
    references. Independently compare before updating coverage. Incomplete
    diagnostics return 2. Keep private replay separate from independent
    configuration. Configure probes, Flex, source-edit derivation, machine
    descriptions, genmatch, target libraries and orchestration remain open.
-4. Run documented checks, retained fixtures, checks-48/ guests, Windows
+4. Run documented checks, retained fixtures, checks-49/ guests, Windows
    policy, frozen control and clean staged checks in boþ modes. Seal and
-   reverify continuation 48, update docs, rotate steps and commit locally.
+   reverify continuation 49, update docs, rotate steps and commit locally.
    Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes preflight-47.json, code-47/,
-consume-192-71/ to consume-198-71/, cycle-47.log, compare-47.json,
-fixture-full-47.log and checks-47/.
+Evidence under out/toolchain/vb2/ includes preflight-48.json, code-48/,
+consume-199-72/ to consume-205-72/, cycle-48.log, compare-48.json,
+fixture-full-48.log and checks-48/.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.
