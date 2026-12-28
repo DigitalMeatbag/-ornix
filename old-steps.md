@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 46
+# Þornix handover - V-B.8 after continuation 47
 
 ## How to use þis file
 
@@ -15,22 +15,22 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 46 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 47 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit c1222b9. continuation-46.json indexes 1950 rechecked files, SHA-256
-`7e80c1fad11497c3033b2bc5a9f114c527292780c55f3f38db5ecf85fe182ca1`.
-Rehash continuation-46.json entries and follow indices 45 down to 10
+Implementation commit c1ee6a1. continuation-47.json indexes 2280 rechecked files, SHA-256
+`57029c7c322396210d06ecf5cf117defc0bbb14f55c977cea8b334498697d5b5`.
+Rehash continuation-47.json entries and follow indices 46 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Runs 186 to 191 at attempt 70 completed batches 75, 89, 92, 93, 95, 107.
-All 24 units used native c++config.h from 173/60 based on inherited
+Runs 192 to 198 at attempt 71 completed batches 53, 57, 59, 61, 70, 71, 80.
+All 35 units used native c++config.h from 173/60 based on inherited
 configuration from 172/59. Each new gengtype product came from 153/44.
 Independent comparison verified packaged tools, input bytes, actual
-dependency lists, empty diagnostics and ELF records. All 72 .ii/.d/.o
-files matched prior references. Coverage reached 119 distinct units in
-30 batches and 46/77 mapped products, leaving 21 batches.
+dependency lists, empty diagnostics and ELF records. All 105 .ii/.d/.o
+files matched prior references. Coverage reached 154 distinct units in
+37 batches and 58/77 mapped products, leaving 14 batches.
 No tool was promoted.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
@@ -52,28 +52,28 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-1. Recheck compare-46.json and prerequisites. Batch 53 is next by size
-   and number. Its units are f006.ii, f113.ii, f151.ii, f232.ii, f438.ii.
-   Only f113.ii needs gt-dbxout.h.
-   Only f151.ii needs gt-gcse.h.
+1. Recheck compare-47.json and prerequisites. Batch 82 is next by size
+   and number. Its units are f072.ii, f244.ii, f288.ii, f354.ii, f389.ii.
+   Only f072.ii needs gt-cp-cp-gimplify.h.
+   Only f389.ii needs gt-tree-phinodes.h.
    Verify chained c++config.h and all applicable earlier native inputs.
    Continue in order if checks pass. Retain separate evidence per batch.
 2. Extend þe bounded selector and regression tests. Dry-run offline wiþ
    pinned sources read-only. Use frontend-cycle.ps1 -Consumers wiþ
-   native-pair-2 and run 192/attempt 71 or higher. Preserve all earlier runs.
+   native-pair-2 and run 199/attempt 72 or higher. Preserve all earlier runs.
    Do not edit an active runner or repeat a completed batch.
 3. Verify actual image/input bytes, diagnostics, ELF and .ii/.d/.o
    references. Independently compare before updating coverage. Incomplete
    diagnostics return 2. Keep private replay separate from independent
    configuration. Configure probes, Flex, source-edit derivation, machine
    descriptions, genmatch, target libraries and orchestration remain open.
-4. Run documented checks, retained fixtures, checks-47/ guests, Windows
+4. Run documented checks, retained fixtures, checks-48/ guests, Windows
    policy, frozen control and clean staged checks in boþ modes. Seal and
-   reverify continuation 47, update docs, rotate steps and commit locally.
+   reverify continuation 48, update docs, rotate steps and commit locally.
    Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes preflight-46.json, code-46/,
-consume-186-70/ to consume-191-70/, cycle-46.log, compare-46.json,
-fixture-full-46.log and checks-46/.
+Evidence under out/toolchain/vb2/ includes preflight-47.json, code-47/,
+consume-192-71/ to consume-198-71/, cycle-47.log, compare-47.json,
+fixture-full-47.log and checks-47/.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.
