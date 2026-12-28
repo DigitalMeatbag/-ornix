@@ -269,7 +269,7 @@ def execution_audit(outputs, expected=None):
 
 
 def plan(base, number):
-    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224):
+    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226):
         raise ValueError('Reserved RTL run')
     root, prior, flags, args, _ = references(base)
     if number == 216:
@@ -279,6 +279,12 @@ def plan(base, number):
         files, info = build_inputs(base, root, prior, flags)
     elif number == 218:
         files, info = execution_inputs(base, root, args)
+    elif number == 226:
+        import toolchain_emit as batch
+        files, info = batch.execution_inputs(base, root, args)
+    elif number == 225:
+        import toolchain_emit as batch
+        files, info = batch.build_inputs(base, root, flags)
     elif number in (223, 224):
         import toolchain_joins as joins
         files, info = (joins.build_inputs(base, root, flags) if number == 223 else
@@ -299,6 +305,12 @@ def plan(base, number):
 
 
 def steps(source):
+    if source['rtl']['number'] == 226:
+        import toolchain_emit as batch
+        return batch.execute_steps(source['rtl']['arguments'])
+    if source['rtl']['number'] == 225:
+        import toolchain_emit as batch
+        return batch.headers.build_steps(source['rtl']['flags'], batch.PROGRAMS)
     if source['rtl']['number'] == 224:
         import toolchain_joins as joins
         return joins.execute_steps(source['rtl']['arguments'])
@@ -348,6 +360,12 @@ def verify(base, run, number):
         result = build_audit(outputs, files)
     elif number == 218:
         result = execution_audit(outputs)
+    elif number == 226:
+        import toolchain_emit as batch
+        result = batch.execution_audit(base, outputs)
+    elif number == 225:
+        import toolchain_emit as batch
+        result = batch.headers.build_audit(outputs, files, batch.PROGRAMS)
     elif number in (223, 224):
         import toolchain_joins as joins
         result = (joins.headers.build_audit(outputs, files, joins.PROGRAMS) if number == 223 else

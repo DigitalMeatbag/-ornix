@@ -83,33 +83,37 @@ def execution_inputs(base, root, args):
         raise ValueError('Changed initial generator audit')
     inputs = {k: read_bytes(base + '/' + BUILD + '/inputs/' + k) for k in ('gensupport.o', 'libiberty.a')}
     records = verified(outputs, inputs)
+    return machine_plan(base, root, args, outputs, RECIPES, RAW, CANONICAL, AUDIT, records)
+
+
+def machine_plan(base, root, args, outputs, recipes, raw, canonical, audit, records):
     files = rtl.machine_files(base)
     files['insn-conditions.md'] = headers.condition_table(base)
     for target, src in [('layout.c', 'md-headers.c'), ('project.c', 'md-project.c')]:
         files[target] = tp.checked(target, read_bytes('/repo/guest/' + src))
     files['layout.h'] = tp.checked('layout.h', ('static const char recorded_root[] = "' + root + '";\n').encode())
     log = headers.joined_log(pinned(base + '/seed-23/build.log', LOG).decode())
-    for n, suffix, products in RECIPES:
+    for n, suffix, products in recipes:
         files[n] = outputs[n]
         command = 'toolchain_run_gen.py build/' + n + ' ' + args + ' insn-conditions.md ' + suffix
         if log.count(command) != 1:
             raise ValueError('Changed generator command')
-    for k in RAW:
+    for k in raw:
         if log.count('move-if-change ' + temporary(k) + ' ' + k) != 1:
             raise ValueError('Changed output mapping')
-    return files, dict(arguments=args, build_audit=AUDIT, raw=RAW, projected=CANONICAL, records=records)
+    return files, dict(arguments=args, build_audit=audit, raw=raw, projected=canonical, records=records)
 
 
-def execute_steps(args):
+def execute_steps(args, programs=PROGRAMS, recipes=RECIPES, raw=RAW):
     rows = [['RTLLOG', ': > layout.log && : > run.log', 'layout.log run.log'],
             ['RTLLAYOUT', '/usr/bin/gcc -O2 -static -no-pie /src/repro/layout.c -o layout 2> layout.log'
-             ' && ./layout ' + ' '.join('build/' + n for n in PROGRAMS) + ' 2>> layout.log', 'layout layout.log'],
+             ' && ./layout ' + ' '.join('build/' + n for n in programs) + ' 2>> layout.log', 'layout layout.log'],
             ['RTLADAPTER', '/usr/bin/gcc -O2 -static -no-pie /src/repro/project.c -o project 2>> layout.log',
              'project layout.log']]
-    for n, suffix, products in RECIPES:
+    for n, suffix, products in recipes:
         cmd = 'build/' + n + ' ' + args + ' insn-conditions.md ' + suffix + ' 2>> run.log'
         rows.append(['RTLGENERATE', cmd, products + ' run.log'])
-    for k in RAW:
+    for k in raw:
         cmd = './project < ' + temporary(k) + ' > ' + k + ' 2>> run.log'
         rows.append(['RTLPROJECT', cmd, k + ' run.log'])
     return rows
