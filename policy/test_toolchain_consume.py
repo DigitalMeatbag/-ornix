@@ -97,6 +97,42 @@ class SdkConsumers(unittest.TestCase):
     def test_trans_mem_batch(self):
         self.check_batch(180, 113, 'gt-trans-mem.h', 'f366.ii', 'f426.ii', 'f441.ii')
 
+    def check_mapped_runs(self, runs):
+        for number, batch, units, owners in runs:
+            self.assertEqual(BATCH[number], batch)
+            pending = {str(batch): dict(staged=units, unique=sorted(owners))}
+            staged = {k: dict(batch=batch, products=['options.h']) for k in units}
+            for product, key in owners.items():
+                staged[key]['products'].append(product)
+            common = ['auto-host.h', 'config.h', 'gmp.h', 'gtype-desc.h', 'c++config.h']
+            used = {k: common + staged[k]['products'] for k in units}
+            row = dict(batch=batch, used=used)
+            check_mapped_batch(number, row, pending, staged)
+            for product, key in owners.items():
+                peer = next(k for k in units if k != key)
+                moved = {**used, key: common + ['options.h'], peer: used[peer] + [product]}
+                self.assertRaises(ValueError, check_mapped_batch, number, dict(row, used=moved), pending, staged)
+                staged[peer]['products'].append(product)
+                extra = {**used, peer: used[peer] + [product]}
+                self.assertRaises(ValueError, check_mapped_batch, number, dict(row, used=extra), pending, staged)
+                staged[peer]['products'].pop()
+
+    def test_mapped_runs_186_to_191(self):
+        self.check_mapped_runs([
+            (186, 75, ['f059.ii', 'f140.ii', 'f161.ii', 'f248.ii'],
+             {'gt-cgraphclones.h': 'f059.ii'}),
+            (187, 89, ['f089.ii', 'f249.ii', 'f396.ii', 'f451.ii'],
+             {'gt-cp-mangle.h': 'f089.ii'}),
+            (188, 92, ['f094.ii', 'f141.ii', 'f146.ii', 'f276.ii'],
+             {'gt-cp-pt.h': 'f094.ii'}),
+            (189, 93, ['f097.ii', 'f134.ii', 'f139.ii', 'f315.ii'],
+             {'gt-cp-rtti.h': 'f097.ii', 'gt-explow.h': 'f139.ii'}),
+            (190, 95, ['f100.ii', 'f136.ii', 'f343.ii', 'f454.ii'],
+             {'gt-cp-tree.h': 'f100.ii', 'gt-emit-rtl.h': 'f136.ii'}),
+            (191, 107, ['f173.ii', 'f384.ii', 'f418.ii', 'f444.ii'],
+             {'gt-tree-nested.h': 'f384.ii', 'gt-tree-vect-generic.h': 'f444.ii'}),
+        ])
+
     def test_two_mapped_products(self):
         units = ['f012.ii', 'f183.ii', 'f323.ii', 'f453.ii']
         products = ['gt-c-family-c-common.h', 'gt-tree.h']

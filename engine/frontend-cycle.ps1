@@ -91,12 +91,21 @@ if ($Gtype -and ($Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakePr
         $Links -or $Support -or $Relink -or $Attempt -lt 41 -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 150)) {
     Write-Error 'Choose one private gengtype run from 150, attempt 41 using native-pair-2'
 }
+$consumerAttempts = @{
+    148 = 40; 149 = 40; 154 = 45; 155 = 45; 156 = 45; 157 = 45; 158 = 46; 159 = 46
+    161 = 48; 163 = 50; 165 = 52; 167 = 54; 169 = 56; 171 = 58; 174 = 61; 175 = 62
+    176 = 63; 177 = 64; 178 = 65; 179 = 66; 180 = 67; 181 = 68
+    182 = 69; 183 = 69; 184 = 69; 185 = 69
+    186 = 70; 187 = 70; 188 = 70; 189 = 70; 190 = 70; 191 = 70
+}
 if ($Consumers -and ($AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or
         $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
         $Support -or $Relink -or $Attempt -lt 40 -or !$Numbers.Count -or
-        @($Numbers | Where-Object { $_ -notin 148,149,154,155,156,157,158,159,161,163,165,167,169,171,174,175,176,177,178,179,180,181,182,183,184,185 -or ($_ -ge 182 -and $Attempt -lt 69) -or ($_ -eq 181 -and $Attempt -lt 68) -or ($_ -eq 180 -and $Attempt -lt 67) -or ($_ -eq 179 -and $Attempt -lt 66) -or ($_ -eq 178 -and $Attempt -lt 65) -or ($_ -eq 177 -and $Attempt -lt 64) -or ($_ -eq 176 -and $Attempt -lt 63) -or ($_ -eq 175 -and $Attempt -lt 62) -or ($_ -eq 174 -and $Attempt -lt 61) -or ($_ -eq 171 -and $Attempt -lt 58) -or ($_ -eq 169 -and $Attempt -lt 56) -or ($_ -eq 167 -and $Attempt -lt 54) -or ($_ -eq 165 -and $Attempt -lt 52) -or ($_ -eq 163 -and $Attempt -lt 50) -or ($_ -eq 161 -and $Attempt -lt 48) -or ($_ -ge 158 -and $Attempt -lt 46) -or ($_ -ge 154 -and $Attempt -lt 45) }).Count -or
+        @($Numbers | Where-Object {
+            !$consumerAttempts.ContainsKey($_) -or $Attempt -lt $consumerAttempts[$_]
+        }).Count -or
         @($Numbers | Sort-Object -Unique).Count -ne $Numbers.Count)) {
-    Write-Error 'Choose native consumer runs 148/149 from attempt 40 or 154-157 from attempt 45 or 158-159 from attempt 46 or 161 from attempt 48 or 163 from attempt 50 or 165 from attempt 52 or 167/169/171/174/175/176/177/178/179/180/181 from attempts 54/56/58/61/62/63/64/65/66/67/68 respectively or 182-185 from attempt 69 using native-pair-2'
+    Write-Error 'Choose a supported native consumer and attempt using native-pair-2. See $consumerAttempts.'
 }
 if ($AwkProbe -and ($Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or
         $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or
