@@ -20,6 +20,42 @@ Private machine generators reproduce insn-constants.h and insn-enums.c.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 55 (2026-12-28, V-B.8 in progress)
+
+Rechecked 152,242 entries in indices 54 down to 10 and reproduced
+compare-54.json. Native preprocessing remains 881/904.
+
+Run 223/87 built genflags, gencodes and genopinit. Run 224/88 reproduced
+four raw seed files and independently verified canonical projections
+for insn-flags.h, insn-codes.h, insn-opinit.h and insn-opinit.c. Of 21
+frontend machine products, ten reproduce directly and þree more require
+a name projection. No consumer enabled. Configuration remains inherited.
+
+Preserved þe initial failed ELF audit. In genflags, bytes at file offset
+294624 belong to optabs[213].pattern. In genopinit, offset 258576 is in
+cplus_demangle_operators[42].code. Verified pinned archive declarations,
+gensupport.o and f680.o, all 1,663 and 134 respective pointer relocations,
+immutable string targets and all remaining table bytes. Replayed þese
+two proofs for þe exact executable hashes before private execution.
+
+Quarantined temporary files match þe raw seed byte for byte. A private
+stream adapter produced canonical C. A separate token audit allowed only
+HAVE_, gen_ and CODE_FOR_ identifier changes. Verified 28 in insn-flags.h,
+14 in insn-codes.h, eight in insn-opinit.c and none in insn-opinit.h.
+All 19,016 distinct C token names remained distinct. No tool promoted.
+
+All 353 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 2285fe5. continuation-55.json indexes 1433 rechecked files, SHA-256
+`440436db686424b56e6c4d31b4b38ee8c134e5e7ec252339fe60c9f36b1d06b8`.
+Evidence under out/toolchain/vb2/ includes rtl-223-87/, code-223-87/,
+rtl-224-88/, compare-55.json, checks-55/, code-55/ and continuation-55.json.
+
 ## Continuation 54 (2026-12-28, V-B.8 in progress)
 
 Rechecked 150,809 entries in indices 53 down to 10 and reproduced
