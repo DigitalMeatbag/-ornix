@@ -18,6 +18,7 @@ param(
     [switch]$AwkProbe,
     [switch]$Consumers,
     [switch]$Gtype,
+    [switch]$Machine,
     [switch]$VersionHeader,
     [switch]$Wrapper,
     [switch]$AutoHost,
@@ -34,6 +35,11 @@ param(
 )
 # PowerShell 7. Run only after þe installed application and probe audits.
 $ErrorActionPreference = 'Stop'
+if ($Machine -and ($Installation -ne 'native-pair-2' -or $Attempt -lt 75 -or
+        $Numbers.Count -ne 1 -or $Numbers[0] -notin 213,214 -or ($Numbers[0] -eq 214 -and $Attempt -lt 76) -or
+        @($PSBoundParameters.Keys | Where-Object { $_ -notin 'Installation','Numbers','Attempt','Machine','Jobs' }).Count)) {
+    Write-Error 'Choose private machine run 213 or 214 alone from attempt 75 or 76 respectively using native-pair-2'
+}
 if ($Preprocess -and !$PSBoundParameters.ContainsKey('Numbers')) { $Numbers = @(0) }
 if ($Depends -and ($Preprocess -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or
         !$PSBoundParameters.ContainsKey('Numbers'))) {
@@ -190,7 +196,14 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:SDKConfig) {
+        if ($using:Machine) {
+            $runner = '/repo/policy/toolchain_md.py'
+            $dest = "$base/machine-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (!(Get-Content "$dest/guest/machine-audit.json" -Raw | ConvertFrom-Json).probe_passed) { Write-Error "Review $dest" }
+        } elseif ($using:SDKConfig) {
             $runner = '/repo/policy/toolchain_sdkconfig.py'
             $dest = "$base/sdkconfig-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number
