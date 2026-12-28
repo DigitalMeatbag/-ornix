@@ -11,13 +11,50 @@ frontends reproduced from projected inputs. Native preprocessing now covers
 Native guests now extract þe archive inputs of þose units and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
-reproduces þe external state and all 116 files. Across 30 guest batches,
-119 units consume 46 mapped products. 83 units use guest-generated
-auto-host.h, 79 use native gmp.h, one uses native gstdint.h and 66 use
+reproduces þe external state and all 116 files. Across 37 guest batches,
+154 units consume 58 mapped products. 118 units use guest-generated
+auto-host.h, 114 use native gmp.h, one uses native gstdint.h and 101 use
 native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 47 (2026-12-28, V-B.8 in progress)
+
+Rechecked 138,419 entries in indices 46 down to 10 and reproduced
+compare-46.json. Native preprocessing remains 881/904.
+
+Runs 192 to 198 at attempt 71 completed batches 53, 57, 59, 61, 70, 71, 80.
+All 35 units used native c++config.h from 173/60 based on inherited
+configuration from 172/59. Each new gengtype product came from 153/44.
+Independent comparison verified packaged tools, input bytes, actual
+dependency lists, empty diagnostics and ELF records. All 105 .ii/.d/.o
+files matched prior references. Coverage reached 154 distinct units in
+37 batches and 58/77 mapped products, leaving 14 batches.
+No tool was promoted.
+
+| Run | Batch | New headers and consumers |
+| --- | --- | --- |
+| 192 | 53 | gt-dbxout.h (f113.ii), gt-gcse.h (f151.ii) |
+| 193 | 57 | gt-c-family-c-cppbuiltin.h (f013.ii), gt-dwarf2asm.h (f131.ii) |
+| 194 | 59 | gt-cp-typeck2.h (f102.ii) |
+| 195 | 61 | gt-c-family-c-pragma.h (f023.ii), gt-dojump.h (f125.ii) |
+| 196 | 70 | gt-cfgrtl.h (f056.ii), gt-tree-ssa-address.h (f395.ii) |
+| 197 | 71 | gt-cp-lambda.h (f086.ii) |
+| 198 | 80 | gt-cp-constexpr.h (f070.ii), gt-cp-name-lookup.h (f091.ii) |
+
+All 324 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit c1ee6a1. continuation-47.json indexes 2280 rechecked files, SHA-256
+`57029c7c322396210d06ecf5cf117defc0bbb14f55c977cea8b334498697d5b5`.
+Evidence under out/toolchain/vb2/ includes preflight-47.json, code-47/,
+consume-192-71/ to consume-198-71/, cycle-47.log, compare-47.json,
+fixture-full-47.log and checks-47/.
 
 ## Continuation 46 (2026-12-27, V-B.8 in progress)
 
