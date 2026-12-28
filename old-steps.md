@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 54
+# Þornix handover - V-B.8 after continuation 55
 
 ## How to use þis file
 
@@ -15,20 +15,20 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 54 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 55 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit ebe3c36. continuation-54.json indexes 1433 rechecked files, SHA-256
-`cfa3813f97685ea23e06575f73aff5ac85f6ae4785ceb164f71ffa210a68e55c`.
-Rehash continuation-54.json entries and follow indices 53 down to 10
+Implementation commit 2285fe5. continuation-55.json indexes 1433 rechecked files, SHA-256
+`440436db686424b56e6c4d31b4b38ee8c134e5e7ec252339fe60c9f36b1d06b8`.
+Rehash continuation-55.json entries and follow indices 54 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Run 221/84 compiled genattr, genattr-common, genconfig and gentarget-def
-using 11 audited support objects from 217/79. Run 222/86 reproduced
-insn-attr.h, insn-attr-common.h, insn-config.h and insn-target-def.h
-byte for byte. Nine of 21 frontend machine products now reproduce.
-No tool was installed or promoted. Configuration remains inherited.
+Run 223/87 built genflags, gencodes and genopinit. Run 224/88 reproduced
+four raw seed files and independently verified canonical projections
+for insn-flags.h, insn-codes.h, insn-opinit.h and insn-opinit.c. Of 21
+frontend machine products, ten reproduce directly and þree more require
+a name projection. No consumer enabled. Configuration remains inherited.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -49,19 +49,18 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-54.json. Audit joined identifiers in insn-flags.h,
-insn-codes.h and insn-opinit.c before enabling any consumers. Check
-collisions, canonical projections and actual guest artifacts separately.
-Preserve raw and canonical comparisons as distinct results. Use runs
-223/87 and higher for private genflags, gencodes and genopinit. Audit
-before execution. Keep sources read-only and builds offline.
+Recheck compare-55.json. Use runs 225/89 and higher for private genemit
+and genextract. Audit generator ELF before execution. Separate identifier
+joins in insn-emit.c from instruction names in insn-extract.c comments.
+Verify raw references, canonical projections and collisions. Preserve
+attempts, keep sources read-only and builds offline.
 Keep configure probes, Flex, source-edit derivation, genmatch, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-55/ guests.
+checks, clean staged exports, Windows policy and checks-56/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes rtl-221-84/, code-222-85/,
-rtl-222-86/, compare-54.json, checks-54/, code-54/ and continuation-54.json.
+Evidence under out/toolchain/vb2/ includes rtl-223-87/, code-223-87/,
+rtl-224-88/, compare-55.json, checks-55/, code-55/ and continuation-55.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

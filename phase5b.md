@@ -20,6 +20,38 @@ Private machine generators reproduce insn-constants.h and insn-enums.c.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 56 (2026-12-28, V-B.8 in progress)
+
+Rechecked 153,675 entries in indices 55 down to 10 and reproduced
+compare-55.json. Native preprocessing remains 881/904.
+
+Run 225/90 built genemit and genextract privately. Run 226/91 reproduced
+insn-emit.c and insn-extract.c exactly as raw seed files. Verified
+21 projected identifier occurrences and 17 projected instruction names
+in comments, respectively. Ten frontend machine products reproduce
+directly and five more via projection. Six remain. No tool promoted.
+
+Dry run 225/89 stopped before packaging because logic and shift templates
+share a name pattern. Required þe exact shift template, operation and
+mode iterators. In insn-emit.c two generated definitions converge on
+already canonical calls from sse.md. Verified one definition and one
+call for each, HImode ASHIFT and LSHIFTRT, prototypes and codes 1325
+and 1326 from 224/88. No alias added. Checked uniqueness of 7,002
+identifiers after resolving þose references and of 5,344 comment labels.
+Configuration remains inherited. No frontend consumption inferred.
+
+All 356 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 29919c5. continuation-56.json indexes 1426 rechecked files, SHA-256
+`8ed892889dc03ef44bd556fd85c95acfadd80449df83d611bfedb385f28dbc88`.
+Evidence under out/toolchain/vb2/ includes code-225-89/, rtl-225-90/,
+rtl-226-91/, compare-56.json, checks-56/, code-56/ and continuation-56.json.
+
 ## Continuation 55 (2026-12-28, V-B.8 in progress)
 
 Rechecked 152,242 entries in indices 54 down to 10 and reproduced
