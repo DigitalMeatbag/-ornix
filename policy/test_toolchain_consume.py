@@ -169,6 +169,24 @@ class SdkConsumers(unittest.TestCase):
              {'gt-tree-profile.h': 'f392.ii', 'gt-ubsan.h': 'f455.ii'}),
         ])
 
+    def test_mapped_runs_206_to_212(self):
+        self.check_mapped_runs([
+            (206, 84, ['f074.ii', 'f164.ii', 'f171.ii', 'f300.ii', 'f356.ii', 'f429.ii'],
+             {'gt-cp-cp-objcp-common.h': 'f074.ii'}),
+            (207, 85, ['f077.ii', 'f082.ii', 'f310.ii', 'f335.ii', 'f433.ii', 'f465.ii'],
+             {'gt-cp-except.h': 'f082.ii', 'gt-vtable-verify.h': 'f465.ii'}),
+            (208, 88, ['f087.ii', 'f088.ii', 'f296.ii', 'f317.ii', 'f385.ii', 'f417.ii'],
+             {'gt-cp-lex.h': 'f087.ii'}),
+            (209, 94, ['f098.ii', 'f114.ii', 'f172.ii', 'f195.ii', 'f198.ii', 'f340.ii'],
+             {'gt-hsa-common.h': 'f195.ii'}),
+            (210, 36, ['f019.ii', 'f046.ii', 'f063.ii', 'f127.ii', 'f185.ii', 'f192.ii', 'f278.ii'],
+             {'gt-godump.h': 'f185.ii'}),
+            (211, 37, ['f201.ii', 'f253.ii', 'f255.ii', 'f279.ii', 'f332.ii', 'f334.ii', 'f424.ii'],
+             {'gt-lists.h': 'f255.ii'}),
+            (212, 32, ['f116.ii', 'f155.ii', 'f318.ii', 'f358.ii', 'f359.ii', 'f375.ii', 'f376.ii', 'f382.ii', 'f450.ii', 'f468.ii'],
+             {'gt-stringpool.h': 'f358.ii', 'gt-tree-iterator.h': 'f382.ii'}),
+        ])
+
     def test_two_mapped_products(self):
         units = ['f012.ii', 'f183.ii', 'f323.ii', 'f453.ii']
         products = ['gt-c-family-c-common.h', 'gt-tree.h']
