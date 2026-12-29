@@ -8,8 +8,8 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 57 verifies 18 of 21 frontend machine products.
-Ten reproduce directly and eight require audited projections.
+Continuation 58 verifies 19 of 21 frontend machine products.
+Ten reproduce directly and nine require audited projections.
 All 77 mapped gengtype products have verified consumers.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).

@@ -20,6 +20,37 @@ Private machine generators reproduce insn-constants.h and insn-enums.c.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 58 (2026-12-28, V-B.8 in progress)
+
+Rechecked 156,516 entries in indices 57 down to 10 and reproduced
+compare-57.json. Native preprocessing remains 881/904.
+
+Run 229/94 built genoutput privately. Run 230/95 matched all raw bytes
+of insn-output.c. Verified a canonical projection of 21 instruction
+names and 14 stored function references. Ten frontend machine products
+reproduce directly and nine via audited projections. Two remain.
+No tool promoted. Configuration remains inherited.
+
+Preserved þe failed initial ELF audit. At file offset 231880,
+reg_note_name[21] points to REG_CFA_REGISTER. Reconstructed all 41
+pointers from rtl.o, pinned declarations and reg-notes.def and checked
+every linked string before execution. Audited 8,100 rows. All 7,768
+distinct names remained distinct. Seven internal labels matched native
+insn-extract.c, and 14 named generators matched native prototypes, codes
+and emitter definitions. No opaque strings changed.
+
+All 364 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 164662e. continuation-58.json indexes 1415 rechecked files, SHA-256
+`f583568b65b244a7ff444176589c73ae13a15cbda19b4a86df024d7a66959509`.
+Evidence under out/toolchain/vb2/ includes rtl-229-94/, code-229-94/,
+rtl-230-95/, compare-58.json, checks-58/, code-58/ and continuation-58.json.
+
 ## Continuation 57 (2026-12-28, V-B.8 in progress)
 
 Rechecked 155,101 entries in indices 56 down to 10 and reproduced

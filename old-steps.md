@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 56
+# Þornix handover - V-B.8 after continuation 57
 
 ## How to use þis file
 
@@ -15,20 +15,20 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 56 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 57 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit 29919c5. continuation-56.json indexes 1426 rechecked files, SHA-256
-`8ed892889dc03ef44bd556fd85c95acfadd80449df83d611bfedb385f28dbc88`.
-Rehash continuation-56.json entries and follow indices 55 down to 10
+Implementation commit 5bbaea9. continuation-57.json indexes 1415 rechecked files, SHA-256
+`f099351e14c306444670f4e51194d0bb0629836196308049a0b21a9115fb6a14`.
+Rehash continuation-57.json entries and follow indices 56 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Run 225/90 built genemit and genextract privately. Run 226/91 reproduced
-insn-emit.c and insn-extract.c exactly as raw seed files. Verified
-21 projected identifier occurrences and 17 projected instruction names
-in comments, respectively. Ten frontend machine products reproduce
-directly and five more via projection. Six remain. No tool promoted.
+Run 227/92 built genattrtab privately. Run 228/93 matched all raw
+references for insn-attrtab.c, insn-dfatab.c and insn-latencytab.c.
+All projected changes were instruction names in comments. Ten frontend
+machine products now reproduce directly and eight via audited projections.
+Configuration remains inherited. No tool promoted.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -49,18 +49,18 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-56.json. Use runs 227/92 and higher for private
-genattrtab. Audit ELF before execution. Check insn-attrtab.c,
-insn-dfatab.c and insn-latencytab.c against pinned references. Require
-all projected changes to be instruction-name comments. Verify collisions,
-preserve attempts and keep sources read-only and builds offline.
+Recheck compare-57.json. Use runs 229/94 and higher for private
+genoutput. Audit ELF before execution. In insn-output.c distinguish
+declared instruction names and function references from opaque strings.
+Bind changes to verified native declarations and instruction codes.
+Preserve attempts, keep sources read-only and builds offline.
 Keep configure probes, Flex, source-edit derivation, genmatch, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-57/ guests.
+checks, clean staged exports, Windows policy and checks-58/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes code-225-89/, rtl-225-90/,
-rtl-226-91/, compare-56.json, checks-56/, code-56/ and continuation-56.json.
+Evidence under out/toolchain/vb2/ includes rtl-227-92/, rtl-228-93/,
+compare-57.json, checks-57/, code-57/ and continuation-57.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.
