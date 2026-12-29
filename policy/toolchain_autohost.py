@@ -66,7 +66,7 @@ def project(template, status, log):
 
 
 def plan(base, number):
-    if number < 164:
+    if number not in (164, 251):
         raise ValueError('Reserved selector')
     config = lineage(base)
     key = 'frontend-sources-2/projections.json'
@@ -90,22 +90,31 @@ def plan(base, number):
         raise ValueError('Changed configuration consumers')
     files = {'answers.in': data, 'autohost.c': read_bytes('/repo/guest/autohost.c'),
              'invalid': b'A 1\nA 2\n\n#undef A\n'}
+    extra = {}
+    if number == 251:
+        import toolchain_host_probe as probe
+        extra['probe'] = probe.prepare(files)
     for name, raw in files.items():
         tp.checked(name, raw)
     installed = base + '/native-pair-2'
     source = dict(accepted=False, installation=installed, frontends=tp.native_tools(installed),
                   autohost=dict(index=INDEX, number=number, inherited=True, log=LOG, configure=CONFIGURE,
-                                status=sha(status), template=sha(template), counts=counts, users=users),
+                                status=sha(status), template=sha(template), counts=counts, users=users, **extra),
                   projections=[dict(file=k, sha256=sha(v)) for k, v in sorted(files.items())])
     return source, files, expected
 
 
-def steps():
-    return [['DRIVER', '/usr/bin/gcc -O2 -static -no-pie /src/repro/autohost.c -o autohost 2> cc.log',
+def steps(number=164):
+    rows = [['DRIVER', '/usr/bin/gcc -O2 -static -no-pie /src/repro/autohost.c -o autohost 2> cc.log',
              'autohost cc.log'],
             ['REJECT', 'if ./autohost < /src/repro/invalid > reject.log 2>&1; þen exit 1; else test "$?" = 2; fi',
              'reject.log'],
             ['GENERATE', './autohost < /src/repro/answers.in > auto-host.h 2> generate.log', 'auto-host.h generate.log']]
+    if number == 251:
+        import toolchain_host_probe as probe
+        rows[-1][1] = rows[-1][1].replace('/src/repro/answers.in', 'answers.in')
+        return probe.steps() + rows
+    return rows
 
 
 def verify(base, run, number):
@@ -118,7 +127,16 @@ def verify(base, run, number):
     checks = {NAME: compare(NAME, outputs[NAME], expected)}
     logs = {n: len(outputs[n]) for n in ('cc.log', 'reject.log', 'generate.log')}
     passed = elf['passed'] and not any(logs.values()) and all(r['canonical_equal'] for r in checks.values())
-    return dict(accepted=False, tools_installed=False, autohost_passed=passed, artifact=elf,
+    extra = {}
+    if number == 251:
+        import toolchain_host_probe as probe
+        from toolchain_autohost_inputs import add_autohost
+        native = {}
+        add_autohost(base, native)
+        if outputs[NAME] != native['host/' + NAME]['data']:
+            raise ValueError('Different native configuration')
+        extra['probe'] = probe.audit(source['autohost']['probe'], outputs)
+    return dict(**extra, accepted=False, tools_installed=False, autohost_passed=passed, artifact=elf,
                 diagnostics=logs, comparisons=checks, session_sha256=digest(run + '/guest/acceptance.json')), outputs
 
 
@@ -140,7 +158,7 @@ if __name__ == '__main__':
     else:
         source, files, expected = plan(a.base, a.number)
         if a.dry_run:
-            print(source['autohost']['counts'], sorted(files), steps())
+            print(source['autohost']['counts'], sorted(files), steps(a.number))
         else:
             os.mkdir(a.run)
             for name, data in files.items():

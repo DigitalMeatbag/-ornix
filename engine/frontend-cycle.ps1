@@ -81,8 +81,8 @@ if ($GmpHeader -and ($AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $C
 if ($AutoHost -and ($Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or
         $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or
         $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or
-        $Attempt -lt 51 -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 164)) {
-    Write-Error 'Choose one configuration substitution run from 164, attempt 51 using native-pair-2'
+        $Attempt -lt 51 -or $Numbers.Count -ne 1 -or $Numbers[0] -notin 164,251 -or ($Numbers[0] -eq 251 -and $Attempt -lt 108))) {
+    Write-Error 'Choose one configuration run 164/51 or 251/108 using native-pair-2'
 }
 if ($Wrapper -and ($VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or
         $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or

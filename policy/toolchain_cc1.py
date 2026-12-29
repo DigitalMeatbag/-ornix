@@ -325,7 +325,7 @@ def commands(source):
         return steps(source['gmp_header'])
     if 'autohost' in source:
         from toolchain_autohost import steps
-        return steps()
+        return steps(source['autohost']['number'])
     if 'wrapper' in source:
         from toolchain_wrapper import steps
         return steps()
