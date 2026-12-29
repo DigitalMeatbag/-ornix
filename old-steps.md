@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 70
+# Þornix handover - V-B.8 after continuation 71
 
 ## How to use þis file
 
@@ -15,18 +15,18 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 70 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 71 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit 2404b7c. continuation-70.json indexes 174 rechecked files, SHA-256
-`2216726c03b29a5d03a37ee16f210a585f9907d4dedd568831f22484d8c66dda`.
-Rehash continuation-70.json entries and follow indices 69 down to 10
+Implementation commit dc07dc8. continuation-71.json indexes 735 rechecked files, SHA-256
+`7cb379620fba60e4c89e0176fadb5093f8eebfba561ed675bef2661f01a53668`.
+Rehash continuation-71.json entries and follow indices 70 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Guest 256/115 verified 11 x86 assembler features from pinned GCC
-configure and logged commands. Native evidence now covers 153 of
-250 auto-host.h rows. 97 remain inherited.
+Guests 257/116, 258/116 and 259/116 used auto-host.h from 256/115
+and gmp.h from 249/106 in all nine units of batches 120, 124 and 31.
+All 27 preprocessing, dependency and object outputs matched.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -47,19 +47,19 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-70.json. Bind probed auto-host.h from 256/115
-and gmp.h from 249/106 to private consumer runs 257 to 259,
-attempt 116. Replay 247/105, 248/105 and 250/107 respectively.
-Verify all nine units, earlier producers, dependencies and outputs.
-Keep inherited answers separate and preserve every attempt.
+Recheck compare-71.json. Use 260/117 for private native C++ header
+probes for auto-host.h. Trace unordered_map, tr1/unordered_map
+and ext/hash_map checks to pinned GCC configure and config.log.
+Verify actual include origins, diagnostics and objects before counting
+answers. Preserve every attempt and compare against 256/115.
 Keep configure probes, Flex, source-edit derivation, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-71/ guests.
+checks, clean staged exports, Windows policy and checks-72/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes autohost-256-114/,
-autohost-256-115/, code-256-114/, compare-70.json, checks-70/,
-code-70/ and continuation-70.json.
+Evidence under out/toolchain/vb2/ includes consume-257-116/,
+consume-258-116/, consume-259-116/, compare-71.json, checks-71/,
+code-71/ and continuation-71.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

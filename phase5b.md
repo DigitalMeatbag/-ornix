@@ -22,6 +22,41 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 72 (2026-12-29, V-B.8 in progress)
+
+Rechecked 166,670 entries in indices 71 down to 10 and reproduced
+compare-71.json. Native preprocessing remains 881/904.
+
+Guests 260/117 and 260/118 reproduced all 47 outputs identically.
+Native evidence covers 156 of 250 auto-host.h rows. 94 remain inherited.
+Boþ answers.in and canonical auto-host.h matched 256/115 byte for byte.
+
+Pinned GCC configure lines 9346, 9357 and 9368 check unordered_map,
+tr1/unordered_map and ext/hash_map by C++ preprocessing. Config.log
+records success for each and a GCC 15.2.0 deprecation warning for
+ext/hash_map. Private guest probes isolate each include and add a
+distinct object symbol. Þey do not replay all preceding confdefs.
+Verified GCC 9.5.0 SDK header bytes in each image, direct line markers,
+94, 47 and 123 header dependencies respectively, and actual ELF symbols.
+Only ext/hash_map produced þe pinned guest deprecation warning.
+All eleven earlier assembler objects matched after renumbering.
+
+Þe initial 260/117 audit ran before its checker was complete. Retained
+þe failed log and reran þe audit on unchanged artifacts. 260/118 passed
+end to end. Verified 136 compile/link, six runtime and 14 object-backed
+rows. GMP compiler identity and flags remain inherited.
+
+All 407 retained-fixture tests passed. Builder tests passed wiþ 41
+expected skips. Codec parity, wide glyphs, boot, userspace, enforcement,
+builder and Windows policy, and clean staged exports passed. Frozen
+control remains unchanged.
+
+Implementation commit d28e60b. continuation-72.json indexes 203 rechecked files, SHA-256
+`64cba249978db2cb84b1938eca211adc96277f5f996dab4f173f38b8169b2fba`.
+Evidence under out/toolchain/vb2/ includes autohost-260-117/,
+autohost-260-118/, compare-72.json, recheck-72.py, checks-72/,
+code-72/ and continuation-72.json.
+
 ## Continuation 71 (2026-12-29, V-B.8 in progress)
 
 Rechecked 165,935 entries in indices 70 down to 10 and reproduced

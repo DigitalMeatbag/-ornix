@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 71
+# Þornix handover - V-B.8 after continuation 72
 
 ## How to use þis file
 
@@ -15,18 +15,18 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 71 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 72 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit dc07dc8. continuation-71.json indexes 735 rechecked files, SHA-256
-`7cb379620fba60e4c89e0176fadb5093f8eebfba561ed675bef2661f01a53668`.
-Rehash continuation-71.json entries and follow indices 70 down to 10
+Implementation commit d28e60b. continuation-72.json indexes 203 rechecked files, SHA-256
+`64cba249978db2cb84b1938eca211adc96277f5f996dab4f173f38b8169b2fba`.
+Rehash continuation-72.json entries and follow indices 71 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Guests 257/116, 258/116 and 259/116 used auto-host.h from 256/115
-and gmp.h from 249/106 in all nine units of batches 120, 124 and 31.
-All 27 preprocessing, dependency and object outputs matched.
+Guests 260/117 and 260/118 reproduced all 47 outputs identically.
+Native evidence covers 156 of 250 auto-host.h rows. 94 remain inherited.
+Boþ answers.in and canonical auto-host.h matched 256/115 byte for byte.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -47,19 +47,20 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-71.json. Use 260/117 for private native C++ header
-probes for auto-host.h. Trace unordered_map, tr1/unordered_map
-and ext/hash_map checks to pinned GCC configure and config.log.
-Verify actual include origins, diagnostics and objects before counting
-answers. Preserve every attempt and compare against 256/115.
-Keep configure probes, Flex, source-edit derivation, complete
+Recheck compare-72.json using recheck-72.py. Use 261/119 for private
+native assembler checks for auto-host.h. Trace .balign and .p2align,
+maximum skip, .subsection -1, .weak and .weakref to pinned configure
+and config.log (checks 22688, 22725, 22797, 22845 and 22881).
+Inspect actual sections, symbols, relocations and diagnostics before
+counting answers. Compare against 260/118 and retain all attempts.
+Keep remaining configure probes, Flex, source-edit derivation, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-72/ guests.
+checks, clean staged exports, Windows policy and checks-73/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes consume-257-116/,
-consume-258-116/, consume-259-116/, compare-71.json, checks-71/,
-code-71/ and continuation-71.json.
+Evidence under out/toolchain/vb2/ includes autohost-260-117/,
+autohost-260-118/, compare-72.json, recheck-72.py, checks-72/,
+code-72/ and continuation-72.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

@@ -8,9 +8,8 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 71 verified probed auto-host.h and gmp.h in nine
-frontend units. All 27 outputs matched. Native evidence covers 153
-of 250 auto-host.h configuration rows.
+Continuation 72 verified þree native C++ header checks. Native evidence
+now covers 156 of 250 auto-host.h rows. 94 remain inherited.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
