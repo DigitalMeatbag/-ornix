@@ -24,7 +24,7 @@ MAPPED = {
 }
 BATCH.update(MAPPED)
 BATCH[215] = 26
-BATCH.update({235: 35, 236: 121, 237: 91, 238: 101, 239: 118, 240: 119, 241: 122, 242: 123, 243: 125, 247: 120, 248: 124})
+BATCH.update({235: 35, 236: 121, 237: 91, 238: 101, 239: 118, 240: 119, 241: 122, 242: 123, 243: 125, 247: 120, 248: 124, 250: 31})
 SDK_INDEX = '5d252b615a365e2152dba37bfe120c3a5e334e9631ac766e36817ce5bc403ccc'
 ROUTES_INDEX = '4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b'
 
@@ -236,6 +236,10 @@ def check_varasm(consumption):
 
 def plan(base, number):
     batch = BATCH[number]
+    probe = number == 250
+    if probe:
+        # Replay only þe inputs of 167, replacing its GMP producer.
+        number = 167
     if number >= 154:
         from toolchain_gtype_inputs import combined
         native = combined(base)
@@ -252,7 +256,11 @@ def plan(base, number):
         add_autohost(base, native)
     if number >= 167:
         from toolchain_gmp_inputs import add_gmp,check_gmp
-        add_gmp(base,native)
+        if probe:
+            from toolchain_gmp_inputs import add_probe, check_probe
+            add_probe(base, native)
+        else:
+            add_gmp(base,native)
     if number >= 169:
         from toolchain_stdint_inputs import add_stdint
         add_stdint(base,native)
@@ -278,6 +286,8 @@ def plan(base, number):
         verify_mapped(base, number, source['consumption'])
     elif number in (175, 176, 177, 178, 179, 180, 181):
         check_sdk_batch(number, source['consumption'])
+    elif probe:
+        check_probe(base, source)
     elif number == 167:
         check_gmp(base,source)
     elif number == 161:

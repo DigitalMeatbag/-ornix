@@ -38,3 +38,18 @@ class StandardABI(unittest.TestCase):
             self.assertRaises(ValueError, abi.audit, info, {**files, key: b'changed'})
         elf.return_value = dict(passed=False)
         self.assertRaises(ValueError, abi.audit, info, files)
+
+    def test_batch(self):
+        import toolchain_gmp_inputs as gmp
+        key = 'build/gmp/gmp.h'
+        users = {str(i): ['gmp.h'] for i in range(7)}
+        target = dict(artifact=gmp.RUN + '/guest/artifacts/gmp.h', prefix_bytes=58)
+        old = dict(batch=31, used=users, targets={key: target}, gmp_audit=gmp.AUDIT, prior=gmp.PRIOR)
+        new = dict(batch=31, used=users, targets={key: dict(target, artifact=gmp.ABI_FILE)})
+        result = new.copy()
+        gmp.match_probe(result, old)
+        self.assertEqual(result['probe_index'], gmp.ABI_INDEX)
+        for bad in (dict(batch=32), dict(used={}), dict(targets=old['targets']),
+                    dict(targets={key: dict(new['targets'][key], prefix_bytes=0)})):
+            self.assertRaises(ValueError, gmp.match_probe, {**new, **bad}, old)
+        self.assertRaises(ValueError, gmp.match_probe, new, dict(old, used={}))

@@ -33,3 +33,46 @@ def check_gmp(base,source):
     if selected['used']!=expected or sorted(expected)!=pending[batch]['staged']:
         raise ValueError('Changed GMP batch users')
     selected.update(gmp_audit=AUDIT,prior=PRIOR)
+
+
+ABI_INDEX = '884aed0db7c59935c67e2084595a693412f202089bde14e611092ec4c8357b6e'
+ABI_RUN = 'gmp-header-249-106'
+ABI_FILE = ABI_RUN + '/guest/artifacts/gmp.h'
+ORIGINAL = '8c9ace1950a425dba33e34ad3eccacb47974d34cfdc997c5e6655950cf15c400'
+
+
+def add_probe(base, native):
+    pins = manifest(base, 'continuation-64.json', ABI_INDEX)['sha256']
+    key = ABI_RUN + '/guest/gmp_header-audit.json'
+    stored = manifest(base, key, pins[key])
+    fresh, outputs = verify(base, base + '/' + ABI_RUN, 249)
+    data = pinned(base + '/' + ABI_FILE, pins[ABI_FILE])
+    if (fresh != stored or not fresh['gmp_header_passed'] or data != outputs[NAME]
+            or fresh['probe']['inherited'] != ['CC', 'CFLAGS']
+            or any(v['name'] == NAME for v in native.values())):
+        raise ValueError('Changed native GMP probe')
+    native['build/./gmp/gmp.h'] = dict(name=NAME, artifact=ABI_FILE, data=data,
+                                      original=fresh['comparisons'][NAME]['raw'])
+
+
+def match_probe(selection, prior):
+    targets = prior['targets'].copy()
+    key = 'build/gmp/gmp.h'
+    if (prior['batch'] != 31 or prior['gmp_audit'] != AUDIT or prior['prior'] != PRIOR or
+            targets[key]['artifact'] != RUN + '/guest/artifacts/gmp.h' or
+            len(prior['used']) != 7 or any(NAME not in names for names in prior['used'].values())):
+        raise ValueError('Unexpected baseline GMP batch')
+    targets[key] = dict(targets[key], artifact=ABI_FILE)
+    expected = {k: v for k, v in prior.items() if k not in ('gmp_audit', 'prior')}
+    if selection != dict(expected, targets=targets):
+        raise ValueError('Changed native GMP consumer')
+    selection.update(probe_index=ABI_INDEX, baseline=ORIGINAL)
+
+
+def check_probe(base, source):
+    pins = manifest(base, 'continuation-34.json', ORIGINAL)['sha256']
+    key = 'consume-167-54/inputs/projections.json'
+    prior = manifest(base, key, pins[key])
+    match_probe(source['consumption'], prior['consumption'])
+    if source['projections'] != prior['projections'] or source['preprocess'] != prior['preprocess']:
+        raise ValueError('Changed batch 31 recipe')
