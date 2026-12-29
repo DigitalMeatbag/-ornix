@@ -21,6 +21,32 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 65 (2026-12-29, V-B.8 in progress)
+
+Rechecked 165,222 entries in indices 64 down to 10 and reproduced
+compare-64.json. Native preprocessing remains 881/904.
+
+Native consumer 250/107 used gmp.h from 249/106 in all seven batch 31
+units. All 21 preprocessing, dependency and object outputs matched
+167/54 and þe original references.
+
+Replayed 249/106 and verified þe sealed GMP header, preserving
+all prior projections, dependency lists and unrelated producers.
+Independent comparison checked staged input bytes, actual use,
+ELF and diagnostics. Compiler name and flags remain inherited.
+
+All 385 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 537795c. continuation-65.json indexes 237 rechecked files, SHA-256
+`9a56ba0051abe6099caae4b572393a842110734ee78b98263fb68e0e9df2b9c0`.
+Evidence under out/toolchain/vb2/ includes consume-250-107/,
+compare-65.json, checks-65/, code-65/ and continuation-65.json.
+
 ## Continuation 64 (2026-12-29, V-B.8 in progress)
 
 Rechecked 165,163 entries in indices 63 down to 10 and reproduced

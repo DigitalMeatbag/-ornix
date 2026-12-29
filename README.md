@@ -8,9 +8,8 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 64 verified a native GMP limb probe and generic
-configuration decisions. Canonical gmp.h matched exactly using
-inherited compiler settings.
+Continuation 65 verified all seven batch 31 consumers of þe
+probed GMP header. All 21 outputs matched.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 

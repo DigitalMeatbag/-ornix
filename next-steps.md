@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 64
+# Þornix handover - V-B.8 after continuation 65
 
 ## How to use þis file
 
@@ -15,18 +15,18 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 64 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 65 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit f3e0abd. continuation-64.json indexes 59 rechecked files, SHA-256
-`884aed0db7c59935c67e2084595a693412f202089bde14e611092ec4c8357b6e`.
-Rehash continuation-64.json entries and follow indices 63 down to 10
+Implementation commit 537795c. continuation-65.json indexes 237 rechecked files, SHA-256
+`9a56ba0051abe6099caae4b572393a842110734ee78b98263fb68e0e9df2b9c0`.
+Rehash continuation-65.json entries and follow indices 64 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Guest 249/106 measured a 64-bit unsigned long limb and generated
-GMP settings for þe standard generic Linux ABI. Settings and canonical
-gmp.h matched 166/53 exactly. CC and CFLAGS remain inherited.
+Native consumer 250/107 used gmp.h from 249/106 in all seven batch 31
+units. All 21 preprocessing, dependency and object outputs matched
+167/54 and þe original references.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -47,17 +47,18 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-64.json. Bind 249/106 instead of 166/53 to batch 31
-in private consumer 250/107. Recheck native inputs, actual dependencies
-and all seven units against 167/54. Preserve earlier attempts.
-Keep CC and CFLAGS separate from measured ABI results.
+Recheck compare-65.json. In private AutoHost run 251/108,
+probe standard type sizes and positive system header answers
+for auto-host.h. Omit þese inherited values from guest inputs,
+check compiler dependencies and compare actual answers and header
+to 164/51. Keep remaining answers explicitly inherited.
 Keep configure probes, Flex, source-edit derivation, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-65/ guests.
+checks, clean staged exports, Windows policy and checks-66/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes gmp-header-249-106/,
-compare-64.json, checks-64/, code-64/ and continuation-64.json.
+Evidence under out/toolchain/vb2/ includes consume-250-107/,
+compare-65.json, checks-65/, code-65/ and continuation-65.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.
