@@ -66,12 +66,16 @@ def filename(n):
     return n + ('.cc' if n == 'sort' else '.c')
 
 
+def extra_units(programs):
+    return ('inchash',) if 'genrecog' in programs else ()
+
+
 def commands(log, root, flags, programs=PROGRAMS):
     lines = log.splitlines()
     # Some recorded make continuations contain interleaved diagnostics.
-    gaps = {'print-rtl': 2, 'genconditions': 1, 'genattr-common': 1, 'genconfig': 1}
+    gaps = {'print-rtl': 2, 'genconditions': 1, 'genattr-common': 1, 'genconfig': 1, 'genrecog': 1}
     result = {}
-    for n in programs + SUPPORT:
+    for n in programs + SUPPORT + extra_units(programs):
         src = filename(n)
         if src != MIN_FILE:
             src = root + '/input/' + TOP + 'gcc/' + src
@@ -83,7 +87,7 @@ def commands(log, root, flags, programs=PROGRAMS):
             raise ValueError('Changed RTL compiler flags')
         result[n] = [begin + 1, end + 1]
     for n in programs:
-        objects = ' '.join('build/' + k + '.o' for k in (n,) + SUPPORT)
+        objects = ' '.join('build/' + k + '.o' for k in (n,) + SUPPORT + extra_units((n,)))
         if log.count(objects + ' ../build-x86_64-pc-linux-musl/libiberty/libiberty.a') != 1:
             raise ValueError('Unexpected RTL link')
     return result
@@ -95,7 +99,7 @@ def source_members(base, root, programs=PROGRAMS):
     helper, = [v for v in seed['recipes'] if v['name'] == 'guest/toolchain-case.h']
     header = root + '/recipe/' + helper['name']
     body = pinned(header, helper['sha256'])
-    needed = {filename(n) for n in programs + SUPPORT} - {MIN_FILE}
+    needed = {filename(n) for n in programs + SUPPORT + extra_units(programs)} - {MIN_FILE}
     prefix = TOP + 'gcc/'
     item, = [v for v in SOURCES if v[0] == ARCHIVE]
     archive = fetch('/work/toolchain', item, offline=True)
@@ -258,13 +262,14 @@ def execute_steps(args):
     return rows
 
 
-def execution_audit(outputs, expected=None):
+def execution_audit(outputs, expected=None, expected_run=b''):
     if expected is None:
         expected = REFERENCE
     helper = elf_record('layout', outputs['layout'], 2, ['main'], [])
     logs = {k: len(outputs[k]) for k in ('layout.log', 'run.log')}
     hashes = {k: sha(tp.checked(k, outputs[k])) for k in expected}
-    return dict(probe_passed=helper['passed'] and not any(logs.values()) and hashes == expected,
+    return dict(probe_passed=helper['passed'] and not logs['layout.log'] and
+                outputs['run.log'] == expected_run and hashes == expected,
                 helper=helper, diagnostics=logs, actual=hashes, expected=expected)
 
 
@@ -276,9 +281,11 @@ def generation(number):
     import toolchain_attrtab
     import toolchain_md_output
     import toolchain_automata
+    import toolchain_recog
     groups = {221: toolchain_md_headers, 223: toolchain_joins,
               225: toolchain_emit, 227: toolchain_attrtab, 229: toolchain_md_output,
-              231: toolchain_automata}
+              231: toolchain_automata,
+              233: toolchain_recog}
     first = number if number % 2 else number - 1
     if first not in groups:
         raise ValueError('Reserved machine generator pair')
@@ -286,7 +293,7 @@ def generation(number):
 
 
 def plan(base, number):
-    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232):
+    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234):
         raise ValueError('Reserved RTL run')
     root, prior, flags, args, _ = references(base)
     if number == 216:

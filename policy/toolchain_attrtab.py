@@ -31,7 +31,7 @@ def extractor(base):
     return tp.checked(key, pinned(base + '/' + key, pins[key])).splitlines()
 
 
-def project(raw, reference):
+def project(raw, reference, statement=CASE):
     result, counts, codes = {}, {}, {}
     names = set()
     expected = set(reference)
@@ -49,8 +49,9 @@ def project(raw, reference):
             if text == normalize(text):
                 continue
             line = data[data.rfind(b'\n', 0, token.start())+1:token.end()]
-            match = CASE.fullmatch(line)
-            if (not match or normalize(line) not in expected or
+            match = statement.fullmatch(line)
+            wanted = normalize(line) if statement is CASE or not match else b'    case ' + match[1] + b':  ' + normalize(text)
+            if (not match or wanted not in expected or
                     data[token.end():token.end()+1] != b'\n'):
                 raise ValueError('Unverified instruction label')
             code, name = match.groups()

@@ -8,7 +8,7 @@ import toolchain_preprocess as tp
 import toolchain_rtl as rtl
 
 PROGRAMS = ('genattr', 'genattr-common', 'genconfig', 'gentarget-def')
-CASE = ('genattr-common', 'gentarget-def', 'genemit', 'genattrtab')
+CASE = ('genattr-common', 'gentarget-def', 'genemit', 'genattrtab', 'genrecog')
 
 
 def build_inputs(base, root, flags, programs=PROGRAMS):
@@ -20,10 +20,10 @@ def build_inputs(base, root, flags, programs=PROGRAMS):
     recipes = rtl.commands(log, root, flags, programs)
     archive_files, archive, hashes = rtl.source_members(base, root, programs)
     for k, v in archive_files.items():
-        if k not in ['tree/gcc/' + rtl.filename(n) for n in programs] and files[k] != v:
+        if k not in [rtl.unit_source(n) for n in programs + rtl.extra_units(programs)] and files[k] != v:
             raise ValueError('Changed support source')
     selected = {k: v for k, v in files.items() if k == 'libiberty.a' or k.rsplit('.', 1)[-1] in ('h', 'def')}
-    for n in programs:
+    for n in programs + rtl.extra_units(programs):
         k = rtl.unit_source(n)
         selected[k] = archive_files[k]
     for n in rtl.SUPPORT:
@@ -33,13 +33,15 @@ def build_inputs(base, root, flags, programs=PROGRAMS):
 
 def build_steps(flags, programs=PROGRAMS):
     rows = [['RTLLOG', ': > compile.log', 'compile.log']]
-    for n in programs:
+    for n in programs + rtl.extra_units(programs):
         cmd = ('cd /src/repro/build/gcc && /usr/bin/g++ ' + ' '.join(flags) +
                ' -fno-tree-switch-conversion -MD -MF /tmp/vb/' + n + '.d -c ../../' + rtl.unit_source(n) +
                ' -o /tmp/vb/' + n + '.o 2>> /tmp/vb/compile.log')
         rows.append(['RTLUNIT', cmd, n + '.o ' + n + '.d compile.log'])
     for n in programs:
         objects = ' '.join('/src/repro/' + k + '.o' for k in rtl.SUPPORT)
+        if n == 'genrecog':
+            objects += ' inchash.o'
         cmd = ('/usr/bin/g++ -static -no-pie -fno-PIE ' + n + '.o ' + objects +
                ' /src/repro/libiberty.a' + (' -lm' if n == 'genautomata' else '') + ' -o ' + n + ' 2>> compile.log')
         rows.append(['RTLLINK', cmd, n + ' compile.log'])
@@ -47,9 +49,10 @@ def build_steps(flags, programs=PROGRAMS):
 
 
 def build_audit(outputs, files, programs=PROGRAMS):
-    records = [elf_record(n + '.o', outputs[n + '.o'], 1, [], []) for n in programs]
+    units = programs + rtl.extra_units(programs)
+    records = [elf_record(n + '.o', outputs[n + '.o'], 1, [], []) for n in units]
     records += [elf_record(n, outputs[n], 2, ['main'], []) for n in programs]
-    deps = {n: dependencies(n, outputs[n + '.d'], files) for n in programs}
+    deps = {n: dependencies(n, outputs[n + '.d'], files) for n in units}
     if (any('tree/gcc/toolchain-case.h' not in deps[n] for n in CASE if n in programs) or
             any('build/gcc/insn-constants.h' not in deps[n] for n in programs) or
             ('gentarget-def' in programs and 'tree/gcc/target-insns.def' not in deps['gentarget-def'])):
