@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 59
+# Þornix handover - V-B.8 after continuation 60
 
 ## How to use þis file
 
@@ -15,19 +15,21 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 59 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 60 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit 9daadbc. continuation-59.json indexes 1414 rechecked files, SHA-256
-`793d4621351070e95fcd1443ec0ffd31cc53308c1b7ff2ea9d32b02094966fc0`.
-Rehash continuation-59.json entries and follow indices 58 down to 10
+Implementation commit d3d6d98. continuation-60.json indexes 1485 rechecked files, SHA-256
+`952edcc03fc237f89d185a6743bcc48425b2a95bb2555d0eff93a13317e0dc66`.
+Rehash continuation-60.json entries and follow indices 59 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Run 231/96 built genautomata privately. Run 232/97 matched all
-11,112,717 bytes of insn-automata.c directly. Eleven machine products
-now reproduce directly and nine via audited projections. Only
-insn-recog.c remains. No tool promoted. Configuration remains inherited.
+Run 233/98 built genrecog and inchash.o privately. Run 234/100
+matched insn-recog.c and verified 20 return comments against native
+instruction names and numbers. All 21 frontend machine products now
+reproduce, eleven directly and ten via audited projections. Only
+insn-constants.h and insn-enums.c have verified frontend consumers
+using þese machine products so far. No tool promoted.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -48,17 +50,19 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-59.json. Use runs 233/98 and higher for private
-genrecog including native inchash.o in recorded order. Audit ELF before
-execution and compare insn-recog.c. Verify projected return comments
-against native extraction. Preserve attempts and keep builds offline.
+Recheck compare-60.json. Bind audited private machine outputs to native
+frontend preprocessing. Start wiþ batches 35 and 121, runs 235/101 and
+higher. Compare actual dependencies, preprocessing and object bytes.
+Follow wiþ batches 91, 101, 118, 119, 122, 123 and 125 to cover remaining
+products. Preserve attempts and keep builds offline.
 Keep configure probes, Flex, source-edit derivation, genmatch, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-60/ guests.
+checks, clean staged exports, Windows policy and checks-61/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes rtl-231-96/, code-231-96/,
-rtl-232-97/, compare-59.json, checks-59/, code-59/ and continuation-59.json.
+Evidence under out/toolchain/vb2/ includes rtl-233-98/, rtl-234-99/,
+code-234-99/, rtl-234-100/, compare-60.json, checks-60/, code-60/
+and continuation-60.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

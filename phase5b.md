@@ -16,9 +16,42 @@ reproduces þe external state and all 116 files. Across 51 guest batches,
 auto-host.h, 197 use native gmp.h, one uses native gstdint.h and 184 use
 native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
-Private machine generators reproduce insn-constants.h and insn-enums.c.
+Private machine generators reproduce all 21 mapped products, eleven
+directly and ten via audited projections.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 60 (2026-12-28, V-B.8 in progress)
+
+Rechecked 159,345 entries in indices 59 down to 10 and reproduced
+compare-59.json. Native preprocessing remains 881/904.
+
+Run 233/98 built genrecog and inchash.o privately. Run 234/100
+matched insn-recog.c and verified 20 return comments against native
+instruction names and numbers. All 21 frontend machine products now
+reproduce, eleven directly and ten via audited projections. Only
+insn-constants.h and insn-enums.c have verified frontend consumers
+using þese machine products so far. No tool promoted.
+
+Run 234/99 failed þe empty diagnostics gate despite exact output.
+Reconstructed all 517 bytes of recognizer statistics from 13 unique
+lines in pinned seed-23/build.log. Run 234/100 required exactly þose
+bytes. Independent comparison confirmed identical artifacts and logs
+across attempts. Checked 5,339 labels for collisions and 17 changed
+codes against native insn-extract.c. Configuration remains inherited.
+
+All 372 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit d3d6d98. continuation-60.json indexes 1485 rechecked files, SHA-256
+`952edcc03fc237f89d185a6743bcc48425b2a95bb2555d0eff93a13317e0dc66`.
+Evidence under out/toolchain/vb2/ includes rtl-233-98/, rtl-234-99/,
+code-234-99/, rtl-234-100/, compare-60.json, checks-60/, code-60/
+and continuation-60.json.
 
 ## Continuation 59 (2026-12-28, V-B.8 in progress)
 
