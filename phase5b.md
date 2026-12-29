@@ -21,6 +21,36 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 68 (2026-12-29, V-B.8 in progress)
+
+Rechecked 165,579 entries in indices 67 down to 10 and reproduced
+compare-67.json. Native preprocessing remains 881/904.
+
+Guest 254/111 regenerated 136 of 250 auto-host.h rows. Verified
+32 libc function references and linked addresses in a separate
+unexecuted program. 114 records remain inherited.
+
+253/110 stopped at an unproved probe table pointer. Retained its
+failure and code. 254/111 retained probe.o and reproduced all prior
+outputs exactly. Verified all 130 table pointers from þe packaged
+declaration and exact object. Offset 28880 corresponds to slot 121
+naming HAVE_FREAD_UNLOCKED. Replayed after pinning þe object.
+Answers and canonical header matched 164/51. No function runtime
+claim follows from linkage.
+
+All 393 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 74d075e. continuation-68.json indexes 106 rechecked files, SHA-256
+`88dfe546394bce707e19c5821882f962945648a0536a07d5c989c602a0c8245a`.
+Evidence under out/toolchain/vb2/ includes autohost-253-110/,
+autohost-254-111/, code-253-110/, compare-68.json, checks-68/,
+code-68/ and continuation-68.json.
+
 ## Continuation 67 (2026-12-29, V-B.8 in progress)
 
 Rechecked 165,519 entries in indices 66 down to 10 and reproduced
