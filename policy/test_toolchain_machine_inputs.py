@@ -24,3 +24,15 @@ class MachineProducts(unittest.TestCase):
         for bad in (dict(used={'f202.ii': []}), dict(used={'x': sorted(names)}),
                     dict(targets={'a': targets['a']}), dict(batch=35)):
             self.assertRaises(ValueError, machine.check, {**row, **bad}, expected)
+
+    def test_pattern_routes(self):
+        self.assertEqual([BATCH[247], BATCH[248]], [120, 124])
+        for batch, (name, unit) in machine.PATTERNS.items():
+            targets = {name: dict(product=name, artifact='rtl-246-104/guest/artifacts/' + name)}
+            selection = dict(batch=batch, targets=targets, used={unit: [name]})
+            expected = {name}, {unit}
+            machine.check(selection, expected)
+            self.assertEqual(selection['machine_index'], machine.PATTERN_INDEX)
+            for bad in (dict(used={unit: []}), dict(batch=244-batch), dict(targets={})):
+                self.assertRaises(ValueError, machine.check, {**selection, **bad}, expected)
+            self.assertRaises(ValueError, machine.check, selection, ({name}, {'wrong.ii'}))
