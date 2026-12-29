@@ -97,3 +97,29 @@ class HostProbe(unittest.TestCase):
         self.assertEqual(steps(254)[4:], steps(253)[3:])
         self.assertIn('-c /src/repro/probe.c -o probe.o', steps(254)[2][1])
         self.assertIn('probe.o -o probe', steps(254)[3][1])
+
+    def test_runtime(self):
+        import toolchain_host_runtime as runtime
+        answers = [name.encode() + b' 999' for name in runtime.NAMES]
+        template = b'\n\n#define KEEP 1\n'
+        original = b'\n'.join(answers) + template
+        data = runtime.omit(original)
+        self.assertEqual(data, b'\n'.join(b'!' + k.encode() for k in runtime.NAMES) + template)
+        for bad in (answers[:-1], answers[::-1], answers + answers[:1]):
+            self.assertRaises(ValueError, runtime.omit, b'\n'.join(bad) + template)
+        self.assertEqual(steps(255)[2:5], runtime.steps())
+        self.assertIn('< partial.in', steps(255)[-4][1])
+        self.assertIn('< /src/repro/partial.in', steps(254)[-4][1])
+
+    def test_runtime_evidence(self):
+        import toolchain_host_runtime as runtime
+        elf = patch.object(runtime, 'elf_record', return_value=dict(passed=True))
+        mock = elf.start()
+        self.addCleanup(elf.stop)
+        info = dict(partial=probe.sha(b'partial'), runtime=runtime.NAMES)
+        files = {'runtime': b'', 'partial.in': b'partial', 'runtime.log': b'', 'rejected.log': b''}
+        self.assertEqual(runtime.audit(info, files)['answers'], runtime.NAMES)
+        for key in ('runtime.log', 'rejected.log', 'partial.in'):
+            self.assertRaises(ValueError, runtime.audit, info, {**files, key: b'changed'})
+        mock.return_value = dict(passed=False)
+        self.assertRaises(ValueError, runtime.audit, info, files)
