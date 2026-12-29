@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 61
+# Þornix handover - V-B.8 after continuation 62
 
 ## How to use þis file
 
@@ -15,20 +15,19 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 61 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 62 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit a905ba0. continuation-61.json indexes 2396 rechecked files, SHA-256
-`00d93de9513a8d89073353ede29d0369a66fa0e5290529b17333ccd41d5bc4fe`.
-Rehash continuation-61.json entries and follow indices 60 down to 10
+Implementation commit fc882ed. continuation-62.json indexes 1412 rechecked files, SHA-256
+`9fef152343467fe4c310998ce7366c90f1852ccc82c48ecb43953866d6a8ade0`.
+Rehash continuation-62.json entries and follow indices 61 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Runs 235–243 at attempt 101 rebuilt 17 frontend units across nine
-batches using native machine outputs. Including run 215/77, 23 units
-across ten batches now demonstrate consumption of all 21 mapped machine
-products. All 69 files matched. No tool promoted. Configuration remains
-inherited.
+Native gencfn-macros reproduced cfn-operators.pd in 244/102.
+Private genmatch reproduced gimple-match.c and generic-match.c
+byte for byte in 246/104, including recorded source locations.
+All four statistics lines matched. No private tool was installed.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -49,20 +48,18 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-61.json. Use runs 244/102 and higher to generate
-cfn-operators.pd using native gencfn-macros from 139/31. Verify its
-exact execution evidence and case-cfn-macros.h. Replay þe genmatch
-source edit and match.pd from pinned GCC. Verify native libcpp.a from
-native-cc1-link-1 and support objects before building genmatch privately.
-Audit ELF before execution. Keep builds offline and preserve failures.
+Recheck compare-62.json. Bind 246/104 products into native frontend
+consumer runs 247 and 248 for batches 120 and 124. Check f152.ii
+and f165.ii, replay generator evidence, dependencies and actual
+preprocessor output. Preserve all attempts and keep guests offline.
 Keep configure probes, Flex, source-edit derivation, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-62/ guests.
+checks, clean staged exports, Windows policy and checks-63/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes consume-235-101/ up to
-consume-243-101/, compare-61.json, checks-61/, code-61/ and
-continuation-61.json.
+Evidence under out/toolchain/vb2/ includes rtl-244-102/, rtl-245-103/,
+rtl-246-104/, code-245-103/, compare-62.json, checks-62/, code-62/
+and continuation-62.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

@@ -21,6 +21,39 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 62 (2026-12-29, V-B.8 in progress)
+
+Rechecked 163,226 entries in indices 61 down to 10 and reproduced
+compare-61.json. Native preprocessing remains 881/904.
+
+Native gencfn-macros reproduced cfn-operators.pd in 244/102.
+Private genmatch reproduced gimple-match.c and generic-match.c
+byte for byte in 246/104, including recorded source locations.
+All four statistics lines matched. No private tool was installed.
+
+Replayed þe pinned GCC edit, normalized match.pd and verified
+case-cfn-macros.h, 15 native libcpp members and support objects.
+245/103 compiled and linked cleanly, recording 50 local dependencies.
+Its initial executable audit correctly held 18 candidates pending.
+Retained þat failure and code. Before execution, reconstructed two
+logical OR pointers in token_spellings and cplus_demangle_operators
+from exact members and source, and 16 numeric candidates in native
+musl iconv tables. Independent replay checked inputs, ELF, logs,
+proofs and actual outputs against seed 23.
+
+All 380 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit fc882ed. continuation-62.json indexes 1412 rechecked files, SHA-256
+`9fef152343467fe4c310998ce7366c90f1852ccc82c48ecb43953866d6a8ade0`.
+Evidence under out/toolchain/vb2/ includes rtl-244-102/, rtl-245-103/,
+rtl-246-104/, code-245-103/, compare-62.json, checks-62/, code-62/
+and continuation-62.json.
+
 ## Continuation 61 (2026-12-29, V-B.8 in progress)
 
 Rechecked 160,830 entries in indices 60 down to 10 and reproduced

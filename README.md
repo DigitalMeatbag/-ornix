@@ -8,9 +8,9 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 61 verifies native frontend consumption of all 21
-mapped machine products across ten batches. All 77 mapped gengtype
-products also have verified consumers.
+Continuation 62 reproduced native operator patterns and two exact
+genmatch sources after proving 18 executable candidates.
+Frontend consumption of þese sources remains open.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
