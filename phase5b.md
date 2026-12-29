@@ -17,9 +17,42 @@ auto-host.h, 197 use native gmp.h, one uses native gstdint.h and 184 use
 native c++config.h, based on
 inherited configure answers. See [next steps](next-steps.md) for þe open units.
 Private machine generators reproduce all 21 mapped products, eleven
-directly and ten via audited projections.
-Independent source-to-compiler builds
+directly and ten via audited projections. Verified frontend consumers
+cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 61 (2026-12-29, V-B.8 in progress)
+
+Rechecked 160,830 entries in indices 60 down to 10 and reproduced
+compare-60.json. Native preprocessing remains 881/904.
+
+Runs 235–243 at attempt 101 rebuilt 17 frontend units across nine
+batches using native machine outputs. Including run 215/77, 23 units
+across ten batches now demonstrate consumption of all 21 mapped machine
+products. All 69 files matched. No tool promoted. Configuration remains
+inherited.
+
+Verified batches 35, 121, 91, 101, 118, 119, 122, 123 and 125. Replayed
+selected generator sessions against sealed indices. Bound native files
+to recorded origins and checked every projected byte, including #line
+prefixes. Compared actual dependency lists against external input
+inventory, native discovery and selected products. Rechecked ELF and
+compared preprocessed sources, dependency files and objects byte for
+byte against earlier guest runs, including batch 26. No claim about
+unexercised consumers.
+
+All 374 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit a905ba0. continuation-61.json indexes 2396 rechecked files, SHA-256
+`00d93de9513a8d89073353ede29d0369a66fa0e5290529b17333ccd41d5bc4fe`.
+Evidence under out/toolchain/vb2/ includes consume-235-101/ up to
+consume-243-101/, compare-61.json, checks-61/, code-61/ and
+continuation-61.json.
 
 ## Continuation 60 (2026-12-28, V-B.8 in progress)
 
