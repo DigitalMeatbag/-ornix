@@ -21,6 +21,36 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 64 (2026-12-29, V-B.8 in progress)
+
+Rechecked 165,163 entries in indices 63 down to 10 and reproduced
+compare-63.json. Native preprocessing remains 881/904.
+
+Guest 249/106 measured a 64-bit unsigned long limb and generated
+GMP settings for þe standard generic Linux ABI. Settings and canonical
+gmp.h matched 166/53 exactly. CC and CFLAGS remain inherited.
+
+Verified configure and gmp-h.in against pinned GMP 6.1.0 and bound
+options to þe seed log. Host none-pc-linux-musl disables assembly
+and selects neiþer Power family. Standard limbs, default disabled
+nails and static Linux linkage determine þe remaining decisions.
+Only compiler settings and key names enter options.h alongside þe
+standard limb typedef. Rejected a wrong host and unknown template.
+Independent replay checked settings, ELF, empty logs and substitution.
+Raw header equality remains false. No general configure claim.
+
+All 384 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit f3e0abd. continuation-64.json indexes 59 rechecked files, SHA-256
+`884aed0db7c59935c67e2084595a693412f202089bde14e611092ec4c8357b6e`.
+Evidence under out/toolchain/vb2/ includes gmp-header-249-106/,
+compare-64.json, checks-64/, code-64/ and continuation-64.json.
+
 ## Continuation 63 (2026-12-29, V-B.8 in progress)
 
 Rechecked 164,638 entries in indices 62 down to 10 and reproduced

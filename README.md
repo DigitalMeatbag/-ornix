@@ -8,8 +8,9 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 63 verified native consumption of two genmatch
-sources. All six preprocessing, dependency and object outputs matched.
+Continuation 64 verified a native GMP limb probe and generic
+configuration decisions. Canonical gmp.h matched exactly using
+inherited compiler settings.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
