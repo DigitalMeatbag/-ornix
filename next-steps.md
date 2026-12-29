@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 68
+# Þornix handover - V-B.8 after continuation 69
 
 ## How to use þis file
 
@@ -15,18 +15,18 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 68 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 69 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit 74d075e. continuation-68.json indexes 106 rechecked files, SHA-256
-`88dfe546394bce707e19c5821882f962945648a0536a07d5c989c602a0c8245a`.
-Rehash continuation-68.json entries and follow indices 67 down to 10
+Implementation commit 4bc961d. continuation-69.json indexes 76 rechecked files, SHA-256
+`febbf636dfa7b658d97d773c048ea3e4f69a9c072b509a05cd6c0fabe136d4b1`.
+Rehash continuation-69.json entries and follow indices 68 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Guest 254/111 regenerated 136 of 250 auto-host.h rows. Verified
-32 libc function references and linked addresses in a separate
-unexecuted program. 114 records remain inherited.
+Guest 255/113 reproduced six runtime answers for mbstowcs, regular
+file, /dev/zero and anonymous mappings, fork and vfork. 142 of 250
+auto-host.h rows have native evidence. 108 remain inherited.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -47,19 +47,19 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-68.json. Extend private AutoHost probes in 255/112
-to runtime checks for working mbstowcs, fork and vfork, plain file,
-anonymous and /dev/zero mappings. Retain failed attempts. Compare
-intermediate answers against 254/111 and actual header against 164/51.
-Keep runtime behavior distinct from compile and link evidence.
+Recheck compare-69.json. Use 256/114 for native GCC x86 assembler
+configuration probes. Extract positive snippets from pinned configure
+and verify commands against config.log. Check actual native object
+sections, relocations and diagnostics before counting answers.
+Preserve previous configuration inputs and compare header bytes.
 Keep configure probes, Flex, source-edit derivation, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-69/ guests.
+checks, clean staged exports, Windows policy and checks-70/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes autohost-253-110/,
-autohost-254-111/, code-253-110/, compare-68.json, checks-68/,
-code-68/ and continuation-68.json.
+Evidence under out/toolchain/vb2/ includes autohost-255-113/,
+code-255-112/, compare-69.json, checks-69/, code-69/
+and continuation-69.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

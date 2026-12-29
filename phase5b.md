@@ -21,6 +21,35 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 69 (2026-12-29, V-B.8 in progress)
+
+Rechecked 165,685 entries in indices 68 down to 10 and reproduced
+compare-68.json. Native preprocessing remains 881/904.
+
+Guest 255/113 reproduced six runtime answers for mbstowcs, regular
+file, /dev/zero and anonymous mappings, fork and vfork. 142 of 250
+auto-host.h rows have native evidence. 108 remain inherited.
+
+Dry run 112 detected incorrect answer order. Retained its log and
+code, restored vfork before fork in þe configuration stream and ran
+113. Verified child status, conversion and mapped bytes. Rejected
+unknown names. Reproduced þe intermediate input to 254/111 exactly,
+including all retained template bytes. Independent replay checked
+executables, logs, dependencies, answers and canonical header.
+
+All 395 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 4bc961d. continuation-69.json indexes 76 rechecked files, SHA-256
+`febbf636dfa7b658d97d773c048ea3e4f69a9c072b509a05cd6c0fabe136d4b1`.
+Evidence under out/toolchain/vb2/ includes autohost-255-113/,
+code-255-112/, compare-69.json, checks-69/, code-69/
+and continuation-69.json.
+
 ## Continuation 68 (2026-12-29, V-B.8 in progress)
 
 Rechecked 165,579 entries in indices 67 down to 10 and reproduced

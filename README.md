@@ -8,8 +8,8 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 68 verified 32 native libc function bindings.
-136 of 250 auto-host.h configuration rows are now reproduced.
+Continuation 69 verified six private runtime configuration
+answers. 142 of 250 auto-host.h rows have native evidence.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 
