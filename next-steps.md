@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 66
+# Þornix handover - V-B.8 after continuation 67
 
 ## How to use þis file
 
@@ -15,18 +15,17 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 66 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 67 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit 4a7c493. continuation-66.json indexes 60 rechecked files, SHA-256
-`467ffa450c073401c10ab01c8eac2cd4a9b2a0627a0a9995da68219fe5f1589e`.
-Rehash continuation-66.json entries and follow indices 65 down to 10
+Implementation commit 7a73c4f. continuation-67.json indexes 60 rechecked files, SHA-256
+`fb9d2a67814506a3c793e8159cf8259acbade9d50f480de7a860af1f84835623`.
+Rehash continuation-67.json entries and follow indices 66 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Private guest 251/108 regenerated 38 of 250 auto-host.h configuration
-records. Native compilation included 27 system headers and measured
-five type sizes. Answers and canonical header matched 164/51 exactly.
+Guest 252/109 regenerated 104 of 250 auto-host.h configuration rows.
+Canonical header and answers matched 164/51. 146 rows remain inherited.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -47,18 +46,18 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-66.json. Extend native AutoHost probes in 252/109
-to check positive declarations and type availability. Preserve
-251/108 and 164/51. Compare exact regenerated answers, actual
-dependencies, diagnostics and header. Keep link and runtime checks
-distinct from compile-only declarations.
+Recheck compare-67.json. In 253/110 extend private AutoHost checks
+to native libc linkage for positive function answers. Verify object
+references and linked function symbols. Avoid calling functions under
+test. Preserve earlier attempts and separate runtime answers.
 Keep configure probes, Flex, source-edit derivation, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-67/ guests.
+checks, clean staged exports, Windows policy and checks-68/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes autohost-251-108/,
-compare-66.json, checks-66/, code-66/ and continuation-66.json.
+Evidence under out/toolchain/vb2/ includes autohost-252-109/,
+comparison-debug-67/, compare-67.json, checks-67/, code-67/
+and continuation-67.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.
