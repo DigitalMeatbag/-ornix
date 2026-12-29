@@ -38,3 +38,28 @@ class HostProbe(unittest.TestCase):
             self.assertRaises(ValueError, probe.audit, info, {**files, key: b'changed'})
         elf.return_value = dict(passed=False)
         self.assertRaises(ValueError, probe.audit, info, files)
+
+    def test_extended(self):
+        import toolchain_host_declarations as decl
+        self.assertEqual(len(decl.DECLARED), 52)
+        self.assertEqual(len(decl.CHECKS), 66)
+        data = probe.declarations(True)
+        for name in decl.DECLARED:
+            self.assertIn(('sizeof(&' + name + ')').encode(), data)
+        self.assertIn(b'__builtin_types_compatible_p(int64_t, long)', data)
+        self.assertIn('-D_GNU_SOURCE -fno-builtin ', steps(252)[0][1])
+        self.assertNotIn('-D_GNU_SOURCE', steps(251)[0][1])
+        self.assertEqual(decl.program(b'count != 38', 104), b'count != 104')
+        self.assertRaises(ValueError, decl.program, b'count != 38', 103)
+        self.assertRaises(ValueError, decl.program, b'wrong', 104)
+
+    def test_extended_inputs(self):
+        import toolchain_host_declarations as decl
+        keys = list(probe.INCLUDES) + list(probe.SIZES) + list(decl.CHECKS)
+        rows = [(name + ' 999').encode() for name in keys + keys[:6]]
+        data = b'\n'.join(rows + [b'KEEP 1'] * 146) + b'\n\n#undef TEST\n'
+        partial, measured = probe.omit(data, True)
+        self.assertEqual(len(measured), 104)
+        self.assertNotIn(b'999', partial)
+        self.assertRaises(ValueError, probe.prepare, {'answers.in': data}, True)
+        self.assertRaises(ValueError, probe.omit, data.replace(b'HAVE_DECL_ERRNO', b'UNKNOWN'), True)
