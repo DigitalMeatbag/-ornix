@@ -15,11 +15,41 @@ reproduces þe external state and all 116 files. Across 51 guest batches,
 237 units consume 77 mapped products. 201 units use guest-generated
 auto-host.h, 197 use native gmp.h, one uses native gstdint.h and 184 use
 native c++config.h, based on
-inherited configure answers. See [next steps](next-steps.md) for þe open units.
+inherited configure answers. Nine of þe covered units now also
+reproduce using boþ partially probed configuration headers. See [next steps](next-steps.md) for þe open units.
 Private machine generators reproduce all 21 mapped products, eleven
 directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 71 (2026-12-29, V-B.8 in progress)
+
+Rechecked 165,935 entries in indices 70 down to 10 and reproduced
+compare-70.json. Native preprocessing remains 881/904.
+
+Guests 257/116, 258/116 and 259/116 used auto-host.h from 256/115
+and gmp.h from 249/106 in all nine units of batches 120, 124 and 31.
+All 27 preprocessing, dependency and object outputs matched.
+
+Replayed 247/105, 248/105 and 250/107 respectively. Verified exact
+input projections, prior producers, actual dependency lists, ELF,
+diagnostics and bytes against earlier runs and original references.
+f152.ii and f165.ii retained native generic and GIMPLE pattern sources.
+No new units counted. Native evidence covers 153 of 250 auto-host.h
+records. 97 remain inherited, as do GMP compiler name and flags.
+
+All 403 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit dc07dc8. continuation-71.json indexes 735 rechecked files, SHA-256
+`7cb379620fba60e4c89e0176fadb5093f8eebfba561ed675bef2661f01a53668`.
+Evidence under out/toolchain/vb2/ includes consume-257-116/,
+consume-258-116/, consume-259-116/, compare-71.json, checks-71/,
+code-71/ and continuation-71.json.
 
 ## Continuation 70 (2026-12-29, V-B.8 in progress)
 
