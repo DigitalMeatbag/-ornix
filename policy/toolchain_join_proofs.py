@@ -62,7 +62,8 @@ def table(name, data, member, files, archive):
     return pointer(TABLES[name], data, member, files, archive, candidate)
 
 
-def pointer(spec, data, member, files, archive, candidate, start=0, declarator=None):
+def pointer(spec, data, member, files, archive, candidate, start=0, declarator=None,
+            archive_name=ARCHIVE, prefix=TOP):
     (pin, obj_pin, unit, symbol, src, decl, stride, count, fields, total, index, field, text) = spec
     if sha(data) != pin or sha(member) != obj_pin:
         raise ValueError('Unproved generator generation')
@@ -111,14 +112,14 @@ def pointer(spec, data, member, files, archive, candidate, start=0, declarator=N
         raise ValueError('Unexpected reconstructed table')
     placement = dict(input=unit, section=obj.names[section], size=obj.sections[section][5],
                      address=actual['value'] - original['value'])
-    declaration = dict(archive=ARCHIVE, archive_sha256=archive, archive_verified=True,
-                       member=TOP + src, member_sha256=sha(files[src]), source_bytes=files[src],
+    declaration = dict(archive=archive_name, archive_sha256=archive, archive_verified=True,
+                       member=prefix + src, member_sha256=sha(files[src]), source_bytes=files[src],
                        text=decl, declarator=declarator or symbol)
     layout = dict(element_size=stride, count=count,
                   fields=[dict(name=k, offset=start + i*8, size=8, kind='pointer') for i, k in enumerate(fields)])
     claim = dict(kind='relocated', artifact_sha256=pin, symbol=symbol, input=dict(name=unit, data=member,
                  sha256=obj_pin), relocation_types=[1], layout=layout, declaration=declaration,
-                 required_archive=ARCHIVE)
+                 required_archive=archive_name)
     record = proof.prove(data, candidate, claim, [placement])
     if record['status'] != 'proven':
         raise ValueError('Generator pointer proof failed ' + record.get('failure', ''))

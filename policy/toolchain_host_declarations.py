@@ -18,8 +18,8 @@ CHECKS.update({'INT64_T_IS_LONG': '__builtin_types_compatible_p(int64_t, long)',
                'GWINSZ_IN_SYS_IOCTL': 'sizeof(TIOCGWINSZ) > 0 && sizeof(struct winsize) > 0'})
 
 
-def program(data, count):
+def program(data, count, extra=0):
     marker = b'count != 38'
-    if data.count(marker) != 1 or count != 38 + len(CHECKS):
+    if data.count(marker) != 1 or count != 38 + len(CHECKS) + extra:
         raise ValueError('Unexpected probe count')
     return data.replace(marker, b'count != ' + str(count).encode())

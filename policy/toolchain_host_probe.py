@@ -2,6 +2,7 @@
 from toolchain_as import elf_record, read_bytes, sha
 import toolchain_preprocess as tp
 import toolchain_host_declarations as decl
+import toolchain_host_links as links
 
 HEADERS = ('sys/types sys/stat stdlib string memory strings inttypes stdint unistd sys/wait limits '
            'stddef time iconv fcntl ftw sys/file sys/time sys/mman sys/resource sys/param sys/times '
@@ -11,7 +12,7 @@ SIZES = {'SIZEOF_VOID_P': 'void *', 'SIZEOF_SHORT': 'short', 'SIZEOF_INT': 'int'
 INCLUDES = {'HAVE_' + h.upper().replace('/', '_') + '_H': h + '.h' for h in HEADERS}
 
 
-def declarations(extended=False):
+def declarations(extended=False, linkage=False):
     # A successful combined compile is required for every include.
     lines = ['#include <' + h + '>' for h in INCLUDES.values()]
     if extended:
@@ -21,14 +22,18 @@ def declarations(extended=False):
     lines.extend('    {"' + k + '", sizeof(' + t + ')},' for k, t in SIZES.items())
     if extended:
         lines.extend('    {"' + k + '", ' + expr + '},' for k, expr in decl.CHECKS.items())
+    if linkage:
+        lines.extend('    {"' + key + '", 1},' for key in links.KEYS)
     return ('\n'.join(lines) + '\n};\n').encode()
 
 
-def omit(data, extended=False):
+def omit(data, extended=False, linkage=False):
     records, template = data.split(b'\n\n', 1)
     keys = set(INCLUDES) | set(SIZES)
     if extended:
         keys.update(decl.CHECKS)
+    if linkage:
+        keys.update(links.KEYS)
     omitted = []
     result = []
     for row in records.splitlines():
@@ -42,15 +47,17 @@ def omit(data, extended=False):
     return b'\n'.join(result) + b'\n\n' + template, omitted
 
 
-def prepare(files, extended=False):
+def prepare(files, extended=False, linkage=False):
     data = files.pop('answers.in')
-    partial, omitted = omit(data, extended)
+    partial, omitted = omit(data, extended, linkage)
     if extended and b'_GNU_SOURCE 1' not in partial.splitlines():
         raise ValueError('Missing GNU feature selection')
     files.update({'partial.in': partial, 'probe.c': read_bytes('/repo/guest/host-probe.c'),
-                  'probes.h': declarations(extended), 'unknown': b'@UNKNOWN\n\n'})
+                  'probes.h': declarations(extended, linkage), 'unknown': b'@UNKNOWN\n\n'})
     if extended:
-        files['probe.c'] = decl.program(files['probe.c'], len(omitted))
+        files['probe.c'] = decl.program(files['probe.c'], len(omitted), len(links.KEYS) if linkage else 0)
+    if linkage:
+        files['bindings.c'] = links.source()
     return dict(answers=sha(data), measured=omitted, inherited_records=250-len(omitted))
 
 
@@ -84,9 +91,17 @@ def dependencies(data, extended=False):
     return sorted(items)
 
 
-def audit(info, outputs):
-    elf = elf_record('probe', outputs['probe'], 2, ['main'], [])
+def audit(info, outputs, evidence=None):
+    evidence = evidence or {}
+    elf = elf_record('probe', outputs['probe'], 2, ['main'], evidence.get('proofs', []))
     actual = sha(tp.checked('answers.in', outputs['answers.in']))
     if not elf['passed'] or outputs['probe.log'] or outputs['invalid.log'] or actual != info['answers']:
         raise ValueError('Changed host probe evidence')
-    return dict(elf=elf, answers=actual, dependencies=dependencies(outputs['probe.d'], 'HAVE_DECL_ERRNO' in info.get('measured', [])))
+    measured = info.get('measured', [])
+    result = dict(elf=elf, answers=actual,
+                  dependencies=dependencies(outputs['probe.d'], 'HAVE_DECL_ERRNO' in measured))
+    if evidence:
+        result['object'] = evidence['object']
+    if 'HAVE_TIMES' in measured:
+        result['links'] = links.audit(outputs)
+    return result
