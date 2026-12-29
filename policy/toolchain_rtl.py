@@ -293,7 +293,7 @@ def generation(number):
 
 
 def plan(base, number):
-    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234):
+    if number not in range(216, 235) and number not in (244, 245, 246):
         raise ValueError('Reserved RTL run')
     root, prior, flags, args, _ = references(base)
     if number == 216:
@@ -303,6 +303,15 @@ def plan(base, number):
         files, info = build_inputs(base, root, prior, flags)
     elif number == 218:
         files, info = execution_inputs(base, root, args)
+    elif number == 244:
+        import toolchain_match
+        files, info = toolchain_match.macro_inputs(base, root)
+    elif number == 245:
+        import toolchain_match_build
+        files, info = toolchain_match_build.build_inputs(base, root, flags)
+    elif number == 246:
+        import toolchain_match
+        files, info = toolchain_match.execution_inputs(base, root)
     elif number >= 221:
         batch = generation(number)
         files, info = (batch.build_inputs(base, root, flags) if number % 2 else
@@ -320,6 +329,15 @@ def plan(base, number):
 
 def steps(source):
     number = source['rtl']['number']
+    if number == 244:
+        import toolchain_match
+        return toolchain_match.macro_steps()
+    if number == 245:
+        import toolchain_match_build
+        return toolchain_match_build.build_steps(source['rtl']['flags'])
+    if number == 246:
+        import toolchain_match
+        return toolchain_match.execute_steps(source['rtl']['root'])
     if number >= 221:
         import toolchain_md_headers as headers
         batch = generation(number)
@@ -363,6 +381,15 @@ def verify(base, run, number):
         result = build_audit(outputs, files)
     elif number == 218:
         result = execution_audit(outputs)
+    elif number == 244:
+        import toolchain_match
+        result = toolchain_match.macro_audit(outputs)
+    elif number == 245:
+        import toolchain_match_build
+        result = toolchain_match_build.build_audit(outputs, files)
+    elif number == 246:
+        import toolchain_match
+        result = execution_audit(outputs, toolchain_match.REFERENCE, toolchain_match.statistics(base))
     elif number >= 221:
         import toolchain_md_headers as headers
         batch = generation(number)

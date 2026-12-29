@@ -58,7 +58,12 @@ def sources(selection=None):
 
 
 def table(name, data, member, files, archive):
-    (pin, obj_pin, unit, symbol, src, decl, stride, count, fields, total, index, field, text) = TABLES[name]
+    candidate, = data_candidates(data)
+    return pointer(TABLES[name], data, member, files, archive, candidate)
+
+
+def pointer(spec, data, member, files, archive, candidate, start=0, declarator=None):
+    (pin, obj_pin, unit, symbol, src, decl, stride, count, fields, total, index, field, text) = spec
     if sha(data) != pin or sha(member) != obj_pin:
         raise ValueError('Unproved generator generation')
     linked, obj = Image(data), Image(member)
@@ -78,7 +83,7 @@ def table(name, data, member, files, archive):
             continue
         target = row['symbol']
         pos = target['section']
-        if (row['type'] != 1 or offset in seen or offset % stride not in range(0, len(fields) * 8, 8)
+        if (row['type'] != 1 or offset in seen or offset % stride not in range(start, start + len(fields) * 8, 8)
                 or rebuilt[offset:offset+8] != bytes(8) or obj.sections[pos][1:3] != (1, 50)):
             raise ValueError('Unexpected pointer relocation')
         expected = proof.cstring(obj, pos, target['value'] + row['addend'])
@@ -99,7 +104,6 @@ def table(name, data, member, files, archive):
             address = int.from_bytes(payload[i*8:i*8+8], 'little')
             if linked.cstring_at(address).encode() != b'REG_' + suffix:
                 raise ValueError('Changed register note name')
-    candidate, = data_candidates(data)
     slot = stride * index + field
     pointer = int.from_bytes(payload[slot:slot+8], 'little')
     if (len(seen) != total or payload != rebuilt or slot not in seen or
@@ -109,9 +113,9 @@ def table(name, data, member, files, archive):
                      address=actual['value'] - original['value'])
     declaration = dict(archive=ARCHIVE, archive_sha256=archive, archive_verified=True,
                        member=TOP + src, member_sha256=sha(files[src]), source_bytes=files[src],
-                       text=decl, declarator=symbol)
+                       text=decl, declarator=declarator or symbol)
     layout = dict(element_size=stride, count=count,
-                  fields=[dict(name=k, offset=i*8, size=8, kind='pointer') for i, k in enumerate(fields)])
+                  fields=[dict(name=k, offset=start + i*8, size=8, kind='pointer') for i, k in enumerate(fields)])
     claim = dict(kind='relocated', artifact_sha256=pin, symbol=symbol, input=dict(name=unit, data=member,
                  sha256=obj_pin), relocation_types=[1], layout=layout, declaration=declaration,
                  required_archive=ARCHIVE)
