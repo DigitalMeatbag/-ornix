@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 69
+# Þornix handover - V-B.8 after continuation 70
 
 ## How to use þis file
 
@@ -15,18 +15,18 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 69 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 70 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit 4bc961d. continuation-69.json indexes 76 rechecked files, SHA-256
-`febbf636dfa7b658d97d773c048ea3e4f69a9c072b509a05cd6c0fabe136d4b1`.
-Rehash continuation-69.json entries and follow indices 68 down to 10
+Implementation commit 2404b7c. continuation-70.json indexes 174 rechecked files, SHA-256
+`2216726c03b29a5d03a37ee16f210a585f9907d4dedd568831f22484d8c66dda`.
+Rehash continuation-70.json entries and follow indices 69 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Guest 255/113 reproduced six runtime answers for mbstowcs, regular
-file, /dev/zero and anonymous mappings, fork and vfork. 142 of 250
-auto-host.h rows have native evidence. 108 remain inherited.
+Guest 256/115 verified 11 x86 assembler features from pinned GCC
+configure and logged commands. Native evidence now covers 153 of
+250 auto-host.h rows. 97 remain inherited.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -47,19 +47,19 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-69.json. Use 256/114 for native GCC x86 assembler
-configuration probes. Extract positive snippets from pinned configure
-and verify commands against config.log. Check actual native object
-sections, relocations and diagnostics before counting answers.
-Preserve previous configuration inputs and compare header bytes.
+Recheck compare-70.json. Bind probed auto-host.h from 256/115
+and gmp.h from 249/106 to private consumer runs 257 to 259,
+attempt 116. Replay 247/105, 248/105 and 250/107 respectively.
+Verify all nine units, earlier producers, dependencies and outputs.
+Keep inherited answers separate and preserve every attempt.
 Keep configure probes, Flex, source-edit derivation, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-70/ guests.
+checks, clean staged exports, Windows policy and checks-71/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes autohost-255-113/,
-code-255-112/, compare-69.json, checks-69/, code-69/
-and continuation-69.json.
+Evidence under out/toolchain/vb2/ includes autohost-256-114/,
+autohost-256-115/, code-256-114/, compare-70.json, checks-70/,
+code-70/ and continuation-70.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

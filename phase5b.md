@@ -21,6 +21,35 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 70 (2026-12-29, V-B.8 in progress)
+
+Rechecked 165,761 entries in indices 69 down to 10 and reproduced
+compare-69.json. Native preprocessing remains 881/904.
+
+Guest 256/115 verified 11 x86 assembler features from pinned GCC
+configure and logged commands. Native evidence now covers 153 of
+250 auto-host.h rows. 97 remain inherited.
+
+Attempt 114 stopped on unexpected .note.gnu.property sections.
+Retained its outputs and source. Verified exact per-test x86 ISA
+and feature words, instruction bytes and PC-relative relocations.
+Independent offline assembly compared allocated sections and relocation
+targets. Repeated guest outputs matched 114, intermediate answers
+matched 255/113 and canonical auto-host.h matched 164/51.
+
+All 398 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 2404b7c. continuation-70.json indexes 174 rechecked files, SHA-256
+`2216726c03b29a5d03a37ee16f210a585f9907d4dedd568831f22484d8c66dda`.
+Evidence under out/toolchain/vb2/ includes autohost-256-114/,
+autohost-256-115/, code-256-114/, compare-70.json, checks-70/,
+code-70/ and continuation-70.json.
+
 ## Continuation 69 (2026-12-29, V-B.8 in progress)
 
 Rechecked 165,685 entries in indices 68 down to 10 and reproduced
