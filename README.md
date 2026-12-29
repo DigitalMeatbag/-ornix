@@ -8,9 +8,8 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 62 reproduced native operator patterns and two exact
-genmatch sources after proving 18 executable candidates.
-Frontend consumption of þese sources remains open.
+Continuation 63 verified native consumption of two genmatch
+sources. All six preprocessing, dependency and object outputs matched.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 

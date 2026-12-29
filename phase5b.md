@@ -21,6 +21,35 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 63 (2026-12-29, V-B.8 in progress)
+
+Rechecked 164,638 entries in indices 62 down to 10 and reproduced
+compare-62.json. Native preprocessing remains 881/904.
+
+Native consumers 247/105 and 248/105 used generic-match.c and
+gimple-match.c from 246/104. All six preprocessing, dependency
+and object outputs matched for f152.ii and f165.ii.
+
+Replayed þe sealed pattern execution, inputs and exact statistics,
+plus machine header sessions. Batches 120 and 124 used five machine
+headers alongside þe two pattern sources. Independent comparison
+checked actual dependencies, prefix projections, logged diagnostics,
+ELF and byte equality against preprocess-120-13 and preprocess-124-13.
+No additional units are counted toward native preprocessing coverage.
+
+All 381 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 8100134. continuation-63.json indexes 525 rechecked files, SHA-256
+`8ae21757dc380218045e2dc29cf2c45eb27d0689e7806bb7a8d6ae9d366093b3`.
+Evidence under out/toolchain/vb2/ includes consume-247-105/,
+consume-248-105/, compare-63.json, checks-63/, code-63/ and
+continuation-63.json.
+
 ## Continuation 62 (2026-12-29, V-B.8 in progress)
 
 Rechecked 163,226 entries in indices 61 down to 10 and reproduced

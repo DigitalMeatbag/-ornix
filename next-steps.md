@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 62
+# Þornix handover - V-B.8 after continuation 63
 
 ## How to use þis file
 
@@ -15,19 +15,18 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 62 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 63 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and þe four Claude worktrees.
-Implementation commit fc882ed. continuation-62.json indexes 1412 rechecked files, SHA-256
-`9fef152343467fe4c310998ce7366c90f1852ccc82c48ecb43953866d6a8ade0`.
-Rehash continuation-62.json entries and follow indices 61 down to 10
+Implementation commit 8100134. continuation-63.json indexes 525 rechecked files, SHA-256
+`8ae21757dc380218045e2dc29cf2c45eb27d0689e7806bb7a8d6ae9d366093b3`.
+Rehash continuation-63.json entries and follow indices 62 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Native gencfn-macros reproduced cfn-operators.pd in 244/102.
-Private genmatch reproduced gimple-match.c and generic-match.c
-byte for byte in 246/104, including recorded source locations.
-All four statistics lines matched. No private tool was installed.
+Native consumers 247/105 and 248/105 used generic-match.c and
+gimple-match.c from 246/104. All six preprocessing, dependency
+and object outputs matched for f152.ii and f165.ii.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -48,18 +47,19 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-62.json. Bind 246/104 products into native frontend
-consumer runs 247 and 248 for batches 120 and 124. Check f152.ii
-and f165.ii, replay generator evidence, dependencies and actual
-preprocessor output. Preserve all attempts and keep guests offline.
+Recheck compare-63.json. Use 249/106 for a private native GMP ABI
+probe. Derive limb, CPU, nails and DLL answers from target and
+build choices. Check configure source and gmp-h.in against pinned
+inputs. Keep inherited CC and CFLAGS separate. Compare actual
+answers and header bytes to 166/53. Keep guests offline.
 Keep configure probes, Flex, source-edit derivation, complete
 target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-63/ guests.
+checks, clean staged exports, Windows policy and checks-64/ guests.
 Seal and reverify, rotate steps, update docs and commit locally.
 Obtain explicit approval before publication.
 
-Evidence under out/toolchain/vb2/ includes rtl-244-102/, rtl-245-103/,
-rtl-246-104/, code-245-103/, compare-62.json, checks-62/, code-62/
-and continuation-62.json.
+Evidence under out/toolchain/vb2/ includes consume-247-105/,
+consume-248-105/, compare-63.json, checks-63/, code-63/ and
+continuation-63.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.
