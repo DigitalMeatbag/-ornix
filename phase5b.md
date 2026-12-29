@@ -20,6 +20,35 @@ Private machine generators reproduce insn-constants.h and insn-enums.c.
 Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 59 (2026-12-28, V-B.8 in progress)
+
+Rechecked 157,931 entries in indices 58 down to 10 and reproduced
+compare-58.json. Native preprocessing remains 881/904.
+
+Run 231/96 built genautomata privately. Run 232/97 matched all
+11,112,717 bytes of insn-automata.c directly. Eleven machine products
+now reproduce directly and nine via audited projections. Only
+insn-recog.c remains. No tool promoted. Configuration remains inherited.
+
+Preserved þe original failed ELF audit. Verified þe recorded -lm link
+and native maþ.h dependency. File offset 332505 in genautomata belongs
+to __exp_data. Reconstructed all 2,160 numeric bytes from pinned musl
+source and verified unique placement of þe complete native exp_data.o
+section and its symbols. Verified no internal relocations and proved
+boþ candidate bytes before execution. No table bytes changed.
+
+All 368 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 9daadbc. continuation-59.json indexes 1414 rechecked files, SHA-256
+`793d4621351070e95fcd1443ec0ffd31cc53308c1b7ff2ea9d32b02094966fc0`.
+Evidence under out/toolchain/vb2/ includes rtl-231-96/, code-231-96/,
+rtl-232-97/, compare-59.json, checks-59/, code-59/ and continuation-59.json.
+
 ## Continuation 58 (2026-12-28, V-B.8 in progress)
 
 Rechecked 156,516 entries in indices 57 down to 10 and reproduced
