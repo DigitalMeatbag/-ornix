@@ -8,8 +8,8 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 65 verified all seven batch 31 consumers of þe
-probed GMP header. All 21 outputs matched.
+Continuation 66 verified native auto-host.h probes for 27
+includes and five sizes. 212 of 250 records remain inherited.
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 

@@ -21,6 +21,34 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 66 (2026-12-29, V-B.8 in progress)
+
+Rechecked 165,459 entries in indices 65 down to 10 and reproduced
+compare-65.json. Native preprocessing remains 881/904.
+
+Private guest 251/108 regenerated 38 of 250 auto-host.h configuration
+records. Native compilation included 27 system headers and measured
+five type sizes. Answers and canonical header matched 164/51 exactly.
+
+Removed selected values before packaging. Verified each required
+include in actual compiler dependencies and rejected an unknown
+probe. Six repeated header records explain þe 38 rows for 32 keys.
+Independent replay verified ELF, diagnostics, exact size values,
+template and 212 inherited rows. No negative include or full configure
+claim. Raw header equality remains false.
+
+All 388 retained-fixture tests passed. Builder tests passed wiþ 40
+expected skips. Codec parity, wide glyphs, guest boot, userspace and
+enforcement passed. Container Git flagged 16 historical control files
+in four nested Claude worktrees. Each matched f4ebf23 byte for byte.
+Windows policy and clean offline index exports passed in boþ modes.
+Frozen control remains unchanged.
+
+Implementation commit 4a7c493. continuation-66.json indexes 60 rechecked files, SHA-256
+`467ffa450c073401c10ab01c8eac2cd4a9b2a0627a0a9995da68219fe5f1589e`.
+Evidence under out/toolchain/vb2/ includes autohost-251-108/,
+compare-66.json, checks-66/, code-66/ and continuation-66.json.
+
 ## Continuation 65 (2026-12-29, V-B.8 in progress)
 
 Rechecked 165,222 entries in indices 64 down to 10 and reproduced
