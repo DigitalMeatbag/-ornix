@@ -275,8 +275,10 @@ def generation(number):
     import toolchain_emit
     import toolchain_attrtab
     import toolchain_md_output
+    import toolchain_automata
     groups = {221: toolchain_md_headers, 223: toolchain_joins,
-              225: toolchain_emit, 227: toolchain_attrtab, 229: toolchain_md_output}
+              225: toolchain_emit, 227: toolchain_attrtab, 229: toolchain_md_output,
+              231: toolchain_automata}
     first = number if number % 2 else number - 1
     if first not in groups:
         raise ValueError('Reserved machine generator pair')
@@ -284,7 +286,7 @@ def generation(number):
 
 
 def plan(base, number):
-    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230):
+    if number not in (216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232):
         raise ValueError('Reserved RTL run')
     root, prior, flags, args, _ = references(base)
     if number == 216:

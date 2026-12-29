@@ -41,7 +41,7 @@ def build_steps(flags, programs=PROGRAMS):
     for n in programs:
         objects = ' '.join('/src/repro/' + k + '.o' for k in rtl.SUPPORT)
         cmd = ('/usr/bin/g++ -static -no-pie -fno-PIE ' + n + '.o ' + objects +
-               ' /src/repro/libiberty.a -o ' + n + ' 2>> compile.log')
+               ' /src/repro/libiberty.a' + (' -lm' if n == 'genautomata' else '') + ' -o ' + n + ' 2>> compile.log')
         rows.append(['RTLLINK', cmd, n + ' compile.log'])
     return rows
 

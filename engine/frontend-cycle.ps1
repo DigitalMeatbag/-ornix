@@ -36,7 +36,7 @@ param(
 )
 # PowerShell 7. Run only after þe installed application and probe audits.
 $ErrorActionPreference = 'Stop'
-$rtlAttempts = @{ 216 = 78; 217 = 79; 218 = 81; 219 = 82; 220 = 83; 221 = 84; 222 = 86; 223 = 87; 224 = 88; 225 = 90; 226 = 91; 227 = 92; 228 = 93; 229 = 94; 230 = 95 }
+$rtlAttempts = @{ 216 = 78; 217 = 79; 218 = 81; 219 = 82; 220 = 83; 221 = 84; 222 = 86; 223 = 87; 224 = 88; 225 = 90; 226 = 91; 227 = 92; 228 = 93; 229 = 94; 230 = 95; 231 = 96; 232 = 97 }
 if ($Rtl -and ($Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or
         !$rtlAttempts.ContainsKey($Numbers[0]) -or $Attempt -lt $rtlAttempts[$Numbers[0]] -or
         @($PSBoundParameters.Keys | Where-Object { $_ -notin 'Installation','Numbers','Attempt','Rtl','Jobs' }).Count)) {

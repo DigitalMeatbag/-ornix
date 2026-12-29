@@ -26,7 +26,7 @@ def iconv_input(base):
     return source, expected, member
 
 
-def placement(data, member):
+def placement(data, member, name='iconv.o'):
     """Find þe unique complete unrelocated input section directly in linked bytes."""
     if data[16:20] != bytes([2, 0, 62, 0]) or member[16:20] != bytes([1, 0, 62, 0]):
         proof.fail('Expected x86-64 executable and object')
@@ -42,18 +42,18 @@ def placement(data, member):
     offset = data.find(payload)
     if (not size or len(payload) != size or offset < output[4] or offset + size > output[4] + output[5]
             or data.find(payload, offset + 1) != -1):
-        proof.fail('Missing or ambiguous complete iconv input section')
+        proof.fail('Missing or ambiguous complete numeric input section')
     address = output[3] + offset - output[4]
     if address % max(1, original[8]):
-        proof.fail('Misaligned iconv input section')
+        proof.fail('Misaligned numeric input section')
     for symbol in obj.symbols:
         if symbol['section'] != source or symbol['info'] & 15 != 1 or not symbol['size']:
             continue
         actual = proof.unique_object(linked, symbol['name'])
         if (actual['section'] != target or actual['value'] != address + symbol['value']
                 or actual['size'] != symbol['size'] or symbol['value'] + symbol['size'] > size):
-            proof.fail('Changed linked iconv object placement')
-    return dict(input='libc.a(iconv.o)', section='.rodata', address=address, size=size), sha(payload)
+            proof.fail('Changed linked numeric object placement')
+    return dict(input='libc.a(' + name + ')', section='.rodata', address=address, size=size), sha(payload)
 
 
 def proofs(base, files):
