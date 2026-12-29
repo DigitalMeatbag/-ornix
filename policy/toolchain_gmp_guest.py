@@ -17,7 +17,7 @@ from toolchain_gmp_header import project
 
 
 def plan(base, number):
-    if number < 166:raise ValueError('Reserved selector')
+    if number not in (166, 249):raise ValueError('Reserved selector')
     cfg=lineage(base)
     key='frontend-sources-2/projections.json'
     root=manifest(base,key,tp.PINS[key])['root']
@@ -33,20 +33,29 @@ def plan(base, number):
     files={'template.in':normalize(template),'settings.h':settings,
            'gmp.c':read_bytes('/repo/guest/gmp-header.c'),'make-utf8.h':read_bytes('/repo/guest/make-utf8.h'),
            'invalid':b'@UNKNOWN@\n'}
+    header = dict(number=number,inherited=True,template=sha(template),status=sha(status),expected=sha(expected))
+    if number == 249:
+        import toolchain_gmp_abi as abi
+        header['probe'] = abi.prepare(root, template, answers, files)
     for name,data in files.items():tp.checked(name,data)
     installed=base+'/native-pair-2'
     source=dict(accepted=False,installation=installed,frontends=tp.native_tools(installed),
-                gmp_header=dict(number=number,inherited=True,template=sha(template),status=sha(status),expected=sha(expected)),
+                gmp_header=header,
                 projections=[dict(file=k,sha256=sha(v)) for k,v in sorted(files.items())])
     return source,files,expected
 
 
-def steps():
-    return [['DRIVER', '/usr/bin/gcc -O2 -static -no-pie /src/repro/gmp.c -I/src/repro -o gmpgen 2> cc.log',
+def steps(header=None):
+    rows = [['DRIVER', '/usr/bin/gcc -O2 -static -no-pie /src/repro/gmp.c -I/src/repro -o gmpgen 2> cc.log',
              'gmpgen cc.log'],
             ['REJECT', 'if ./gmpgen /src/repro/invalid > reject.log 2>&1; þen exit 1; else test "$?" = 2; fi',
              'reject.log'],
             ['GENERATE', './gmpgen /src/repro/template.in > gmp.h 2> generate.log', 'gmp.h generate.log']]
+    if header and 'probe' in header:
+        import toolchain_gmp_abi as abi
+        rows[0][1] = rows[0][1].replace('-I/src/repro', '-I.')
+        return abi.steps(header['probe']) + rows
+    return rows
 
 
 def verify(base, run, number):
@@ -59,7 +68,16 @@ def verify(base, run, number):
     checks = {NAME: compare(NAME, outputs[NAME], expected)}
     logs = {n: len(outputs[n]) for n in ('cc.log', 'reject.log', 'generate.log')}
     passed = elf['passed'] and not any(logs.values()) and all(r['canonical_equal'] for r in checks.values())
-    return dict(accepted=False, tools_installed=False, gmp_header_passed=passed, artifact=elf,
+    extra = {}
+    if number == 249:
+        import toolchain_gmp_abi as abi
+        from toolchain_gmp_inputs import add_gmp
+        native = {}
+        add_gmp(base, native)
+        if outputs[NAME] != native['build/./gmp/gmp.h']['data']:
+            raise ValueError('Different native GMP header')
+        extra['probe'] = abi.audit(source['gmp_header']['probe'], outputs)
+    return dict(**extra, accepted=False, tools_installed=False, gmp_header_passed=passed, artifact=elf,
                 diagnostics=logs, comparisons=checks, session_sha256=digest(run + '/guest/acceptance.json')), outputs
 
 
@@ -81,7 +99,7 @@ if __name__ == '__main__':
     else:
         source, files, expected = plan(a.base, a.number)
         if a.dry_run:
-            print(source['gmp_header'], sorted(files), steps())
+            print(source['gmp_header'], sorted(files), steps(source['gmp_header']))
         else:
             os.mkdir(a.run)
             for name, data in files.items():

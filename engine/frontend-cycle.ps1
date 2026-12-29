@@ -75,8 +75,8 @@ if ($CxxConfig -and ($Stdint -or $GmpHeader -or $AutoHost -or $Wrapper -or $Vers
 if ($Stdint -and ($GmpHeader -or $AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 168 -or $Attempt -lt 55)) {
     Write-Error 'Choose one stdint generation run from 168, attempt 55 using native-pair-2'
 }
-if ($GmpHeader -and ($AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 166 -or $Attempt -lt 53)) {
-    Write-Error 'Choose one GMP substitution run from 166, attempt 53 using native-pair-2'
+if ($GmpHeader -and ($AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -notin 166,249 -or $Attempt -lt 53 -or ($Numbers[0] -eq 249 -and $Attempt -lt 106))) {
+    Write-Error 'Choose one GMP substitution run 166/53 or 249/106 using native-pair-2'
 }
 if ($AutoHost -and ($Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or
         $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or
