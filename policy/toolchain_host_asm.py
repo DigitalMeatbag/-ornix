@@ -64,11 +64,11 @@ def prepare(base, root, files, info, configure, log):
     info.update(assembler=NAMES, runtime_input=sha(data), assembler_index=INDEX, inherited_records=97)
 
 
-def steps():
+def steps(offset=0):
     rows = [['ASBUILD', '/usr/bin/gcc -O2 -static -no-pie /src/repro/objects.c -o objects 2> as.log',
              'objects as.log']]
-    for i in range(len(TESTS)):
-        rows.append(['ASUNIT', '/usr/bin/as --64 -o test%d.o /src/repro/test%d.s >> as.log 2>&1' % (i, i),
+    for i in range(offset, offset + len(TESTS)):
+        rows.append(['ASUNIT', '/usr/bin/as --64 -o test%d.o /src/repro/test%d.s >> as.log 2>&1' % (i, i - offset),
                      'test%d.o as.log' % i])
     return rows + [['ASREJECT', 'if ./objects < /src/repro/bad.in > bad.log 2>&1; '
                     'þen exit 1; else test "$?" = 2; fi', 'bad.log'],
@@ -105,13 +105,13 @@ def inspect(name, data, test):
     return record
 
 
-def audit(info, outputs):
+def audit(info, outputs, offset=0):
     helper = elf_record('objects', outputs['objects'], 2, ['main'], [])
     if (not helper['passed'] or outputs['as.log'] or outputs['bad.log'] or info['assembler'] != NAMES
             or sha(tp.checked('runtime.in', outputs['runtime.in'])) != info['runtime_input']):
         raise ValueError('Changed assembler evidence')
     records = {}
     for i, test in enumerate(TESTS):
-        name = 'test%d.o' % i
+        name = 'test%d.o' % (i + offset)
         records[NAMES[i]] = inspect(name, outputs[name], test)
     return dict(helper=helper, objects=records)

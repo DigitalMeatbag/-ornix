@@ -378,7 +378,7 @@ def dependencies(data, item):
     return names
 
 
-def check_image(run, source, inputs):
+def check_image(run, source, inputs, headers=None):
     scratch = tempfile.TemporaryDirectory()
     try:
         root = scratch.name
@@ -387,6 +387,9 @@ def check_image(run, source, inputs):
         installed = load(source['installation'] + '/package/package.json')['installed']
         if any(digest(root + k) != v for k, v in installed.items()):
             raise ValueError('Changed installed tools')
+        for name, expected in (headers or {}).items():
+            if digest(root + name) != expected:
+                raise ValueError('Changed installed header ' + name)
         prefix = root + '/src/repro/'
         found = {folder[len(prefix):] + '/' + file if folder != prefix else file
                  for folder, _, names in os.walk(prefix) for file in names}
