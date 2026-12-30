@@ -1,5 +1,6 @@
 """Require exact configuration provenance and native GAS behavior."""
 import os
+import struct
 import unittest
 from toolchain_as import load, read_bytes
 from toolchain_autohost import steps
@@ -8,6 +9,36 @@ import toolchain_host_gas as gas
 
 
 class Gas(unittest.TestCase):
+    def test_sections(self):
+        rows = steps(262)
+        units = [v[1] for v in rows if v[0] == 'GASUNIT'][-3:]
+        self.assertEqual([v.split()[1:3] for v in units],
+                         [['--64', '-o'], ['--64', '--fatal-warnings'], ['--64', '--fatal-warnings']])
+        self.assertEqual([v[2].split()[0] for v in rows if v[0] in ('MAPOBJ', 'ASUNIT', 'GASUNIT')
+                          and v[2][:4] == 'test'], [f'test{i}.o' for i in range(22)])
+        self.assertEqual(sum(v[0] == 'ASVERSION' for v in rows), 1)
+
+    @unittest.skipUnless(os.environ.get('GLYPH_AS_FIXTURES'), 'Needs retained section objects')
+    def test_section_evidence(self):
+        run = os.environ['GLYPH_AS_FIXTURES'] + '/autohost-262-121'
+        info = load(run + '/inputs/projections.json')['autohost']['probe']
+        files = {n: read_bytes(run + '/guest/artifacts/' + n)
+                 for _, _, products in gas.steps(3, 262) for n in products.split()}
+        report = gas.audit(info, files, 3, 262)
+        self.assertEqual(report['skipped'], [23823, 23891])
+        self.assertEqual(report['checks']['HAVE_AS_LEB128']['payload'], '04800a8e78')
+        for name, label, field in [('test8.o', '.data', None), ('test9.o', 'foo1', 11),
+                                   ('test10.o', '.rodata.str', 8), ('test10.o', '.rodata.str', 56)]:
+            data = bytearray(files[name])
+            image = Image(data)
+            i = image.names.index(label)
+            table, = struct.unpack_from('<Q', data, 40)
+            pos = image.sections[i][4] if field is None else table + 64*i + field
+            data[pos] ^= 1
+            self.assertRaises(ValueError, gas.audit, info, dict(files, **{name: bytes(data)}), 3, 262)
+        for name in ('version.log', 'as.log'):
+            self.assertRaises(ValueError, gas.audit, info, dict(files, **{name: b'warning'}), 3, 262)
+
     def test_trace(self):
         test = (1, 2, 'WEAK', '.weak', '.weak foobar')
         lines = ['checking assembler for .weak', "    $as_echo '.weak foobar' > conftest.s"]
