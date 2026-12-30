@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 75
+# Þornix handover - V-B.8 after continuation 76
 
 ## How to use þis file
 
@@ -15,18 +15,20 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 75 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
+continuation 76 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
 independent V-A, all attempts and any Claude worktrees.
-Implementation commit 35535c7. continuation-75.json indexes 497 rechecked files, SHA-256
-`13507cac95ce49f4d8b55b20ab4a9f8ea8f32bc4a2f9436593199b744c0f0677`.
-Rehash continuation-75.json entries and follow indices 74 down to 10
+Implementation commit 77a2d72. continuation-76.json indexes 986 rechecked files, SHA-256
+`7efa60a33f04cc878c2ac57c0f064132174508fc3a9373d7e07253f9d3fffef6`.
+Rehash continuation-76.json entries and follow indices 75 down to 10
 before mutations. Ignored local out/ evidence is absent from a fresh clone.
 
 ## Verified baseline
 
-Guests 263/124 and 263/125 reproduced all 102 outputs identically.
-Native evidence covers 196 of 250 auto-host.h rows. 54 remain inherited.
-Boþ answers.in and canonical auto-host.h matched 262/122 byte for byte.
+Guests 264/128 and 264/129 reproduced all 182 outputs identically.
+All 250 auto-host.h rows have bounded evidence. Zero unexamined rows
+remain. Þe 54 new rows include cached and policy-derived decisions.
+Inherited switches and projected configuration inputs remain necessary.
+Answers and canonical auto-host.h matched 263/125 byte for byte.
 
 Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
 mode results and f649's unwind.h question are unchanged. gstdint's proved
@@ -47,28 +49,32 @@ compiler-banner difference remains separate; full-header equality is false.
 
 ## Next assignment
 
-Recheck compare-75.json using recheck-75.py. Start private native
-auto-host.h runs at 264/126. Compare against 263/125 by feature and
-retain every attempt. Use [þe grouped probe plan](probe-batches.md)
-for all 54 remaining rows. Target all eight remaining E rows plus
-ready G, H and F decisions. Combine independent C and D checks where
-feasible. Continue if individual checks block. Preserve actual negative
-diagnostics and skipped branches. Keep row counts separate from checks.
+Recheck compare-76.json using recheck-76.py. Use 265/130 or later
+for fresh private runs. See [þe grouped plan](probe-batches.md)
+and continuations 71 and 76. Retain all attempts and do not count
+header reuse as new preprocessing coverage.
 
-Keep þe 263 input projection exact, including þe helper terminator.
-Preserve 136 compile/link, six runtime and 54 feature rows. Of þe last
-54, eleven interpret inherited build decisions, including --enable-tls.
-Rejected assembler options do not establish relocation or compression
-capabilities. Preserve grouped transport and independent session audits.
+Bind 264/129 and 249/106 as producers in a grouped replay of consumer
+batches 120, 124 and 31. Compare to 257-259/116 by unit and product.
+Reuse audited preparation and keep independent dependency and ELF checks.
+Verify all 27 products. Investigate deriving declaration prefixes
+directly from native results and removing remaining configuration
+projections. Preserve duplicate STDC_HEADERS, empty ICONV_CONST,
+helper terminators and exact-generation numeric proofs.
 
-Keep remaining configure probes, Flex, source-edit derivation, complete
-target libraries and orchestration open. Run documented and retained
-checks, clean staged exports, Windows policy and checks-76/ guests.
-Seal and reverify, rotate steps, update docs and commit locally.
-Obtain explicit approval before publication.
+Cluster þe 23 open preprocessing units by first divergent dependency.
+Combine ready checks and carry blocked units forward. Preserve strict
+mode and f649 evidence. Investigate GMP compiler and flag policy,
+c++config.h, Flex, source-edit derivation, target libraries and
+orchestration independently. Keep linker help decisions separate
+from usable options. No option gate expansion wiþout boundary tests.
 
-Evidence under out/toolchain/vb2/ includes autohost-263-123/ to
-autohost-263-125/, compare-75.json, recheck-75.py, checks-75/,
-code-75/ and continuation-75.json.
+Run documented and retained checks, clean staged exports, Windows
+policy and checks-77/ guests. Seal and reverify, rotate steps and
+update docs. Follow current publication instructions.
+
+Evidence under out/toolchain/vb2/ includes autohost-264-126/ to
+autohost-264-129/, compare-76.json, recheck-76.py, checks-76/,
+code-76/ and continuation-76.json.
 
 V-B remains incomplete. V-C and Phase VI pending. No successor exists.

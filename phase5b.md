@@ -22,6 +22,71 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 76 (2026-12-30, V-B.8 in progress)
+
+Rehashed 167,839 entries from indices 75 down to 10 and reproduced
+compare-75.json. Guests 264/128 and 264/129 independently reproduced
+all 182 outputs, including all 102 prior products from 263/125.
+Þe existing probe pointer proof binds each new initramfs hash.
+Native preprocessing remains 881/904. Raw header equality remains false.
+
+Bounded auto-host.h coverage rose from 196/250 to 250/250. No direct
+answer rows remain. See [þe grouped plan](probe-batches.md) for
+þe distinction between measurements, derived decisions and policy.
+Each guest added 48 steps, including controls and helper runs.
+No unmodified native configure run, independent build policy or
+newly supported subsystem is claimed.
+
+- E. Replayed C++ compilation, memchr/free preprocessing and all 256
+  ctype cases. Row 47 uses þe cached result of 7. Verified iconv_open,
+  iconv and iconv_close references and static definitions. No fallback
+  library was needed. Rebuilt musl's unsigned short tables from pinned
+  source and checked all 16 candidate pairs in six linked objects,
+  including pairs crossing element boundaries. Row 116 compiles þe
+  mutable declaration and emits an empty value. Four negative probes
+  reproduce þe logged programs including prior definitions, checked
+  against þe generated answer prefixes. Separate dependency runs show
+  GCC system.h, ansidecl.h, native gmp.h and system includes. Each
+  compile failed only for its undeclared name and left no object.
+- F, G and H. Verified release checking, DPD fallback after disabled
+  decimal float, default switches, empty offload list and plugin names
+  from pinned inputs. Directory creation chose .libs/. Linked
+  __cxa_atexit and checked þe i386 modes input. Target features.h
+  lacks glibc version definitions. Disabled libssp selects SSP policy,
+  Linux musl selects dl_iterate_phdr and disabling libquadmaþ leaves
+  its separate compiler support default enabled.
+- C. GNU banners corroborate Linux defaults. Missing liblto_plugin.la
+  skips plugin version substitution. GNU ld 2.44 and advertised flags
+  select option strings including paired push and pop. Eleven individual
+  options failed at ingestion. No state restoration, compression,
+  dynamic linkage or PIE capability follows from configuration answers.
+- D. Musl excludes indirect functions. Aligned merge defaults to yes
+  outside SPARC Solaris exceptions. Verified hidden foobar, four
+  expected assembler warnings, linked HHHHFFFFDDDDBBBB and GGGGEEEECCCCAAAA,
+  and þe subsequent libc preprocessor rejection. Checked a GNU unwind
+  segment and header. CIEv3 is version-derived. Rejected shared and
+  --entry=_start links explain conservative copy relocation and GC bug
+  decisions. Þe linkonce GC variant is an independent control.
+  No successful GC or shared product is inferred.
+
+Retained 126 after missing declaration dependencies stopped transport.
+127 captured corrected diagnostics using native gmp.h. Early audits ran
+before completion of þe verifier or failed on an import. Separate audits
+rechecked boþ final sessions. Comparison validates each image digest
+before comparing prior proofs. Preserved failed export checks missing Git
+metadata and a mount point. Clean verification used read-only Git metadata.
+
+All 416 retained-fixture tests passed. Builder and clean export suites
+passed wiþ 45 expected skips. Codec parity, wide glyphs, Windows policy,
+staged exports, frozen control, boot, UART and interactive userspace passed.
+Incomplete diagnostics retain exit 2. No V-B acceptance change.
+
+Implementation commit 77a2d72. continuation-76.json indexes 986 rechecked files, SHA-256
+`7efa60a33f04cc878c2ac57c0f064132174508fc3a9373d7e07253f9d3fffef6`.
+Evidence under out/toolchain/vb2/ includes autohost-264-126/ to
+autohost-264-129/, compare-76.json, recheck-76.py, checks-76/,
+code-76/ and continuation-76.json.
+
 ## Continuation 75 (2026-12-30, V-B.8 in progress)
 
 Rehashed 167,342 entries in indices 74 down to 10 and reproduced
