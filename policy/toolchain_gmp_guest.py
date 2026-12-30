@@ -17,7 +17,7 @@ from toolchain_gmp_header import project
 
 
 def plan(base, number):
-    if number not in (166, 249):raise ValueError('Reserved selector')
+    if number not in (166, 249, 275):raise ValueError('Reserved selector')
     cfg=lineage(base)
     key='frontend-sources-2/projections.json'
     root=manifest(base,key,tp.PINS[key])['root']
@@ -34,8 +34,15 @@ def plan(base, number):
            'gmp.c':read_bytes('/repo/guest/gmp-header.c'),'make-utf8.h':read_bytes('/repo/guest/make-utf8.h'),
            'invalid':b'@UNKNOWN@\n'}
     header = dict(number=number,inherited=True,template=sha(template),status=sha(status),expected=sha(expected))
-    if number == 249:
+    if number in (249, 275):
         import toolchain_gmp_abi as abi
+        if number == 275:
+            key = 'frontend-inputs-1/resolution.json'
+            policy = abi.compiler_policy(manifest(base, key, tp.PINS[key]))
+            if any(normalize(answers[k]) != v for k, v in policy.items()):
+                raise ValueError('GMP configuration and compile traces disagree')
+            answers.update(policy)
+            header.update(compiler_recipes=166, resolution=tp.PINS[key])
         header['probe'] = abi.prepare(root, template, answers, files)
     for name,data in files.items():tp.checked(name,data)
     installed=base+'/native-pair-2'
@@ -69,7 +76,7 @@ def verify(base, run, number):
     logs = {n: len(outputs[n]) for n in ('cc.log', 'reject.log', 'generate.log')}
     passed = elf['passed'] and not any(logs.values()) and all(r['canonical_equal'] for r in checks.values())
     extra = {}
-    if number == 249:
+    if number in (249, 275):
         import toolchain_gmp_abi as abi
         from toolchain_gmp_inputs import add_gmp
         native = {}

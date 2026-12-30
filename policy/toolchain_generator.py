@@ -132,6 +132,10 @@ def cpp_display(data):
 
 
 def cpp_glyphs(data):
+    return cpp_display(cpp_identifier_gates(data))
+
+
+def cpp_identifier_gates(data):
     old = b"  if (*buffer->cur == '$')"
     new = b'''  if (buffer->cur + 1 < buffer->rlimit && buffer->cur[0] == 195
       && (buffer->cur[1] == 158 || buffer->cur[1] == 190)) {
@@ -150,7 +154,7 @@ def cpp_glyphs(data):
         if data.count(old) != 1:
             raise ValueError('Preprocessor identifier start anchor mismatch')
         data = data.replace(old, new)
-    return cpp_display(data)
+    return data
 
 
 def pattern_cases(data):

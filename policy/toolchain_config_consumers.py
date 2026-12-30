@@ -9,17 +9,22 @@ PATTERN = '8ae21757dc380218045e2dc29cf2c45eb27d0689e7806bb7a8d6ae9d366093b3'
 GMP = '9a56ba0051abe6099caae4b572393a842110734ee78b98263fb68e0e9df2b9c0'
 ROUTES = {257: (247, 105, 63, PATTERN), 258: (248, 105, 63, PATTERN),
           259: (250, 107, 65, GMP)}
+FULL = '7efa60a33f04cc878c2ac57c0f064132174508fc3a9373d7e07253f9d3fffef6'
+REPLAY = '7cb379620fba60e4c89e0176fadb5093f8eebfba561ed675bef2661f01a53668'
+GROUP = {265: 257, 266: 258, 267: 259}
 HOST = 'autohost-256-115'
 HEADER = 'host/auto-host.h'
 LIMB = 'build/gmp/gmp.h'
 
 
-def host(base):
-    pins = manifest(base, 'continuation-70.json', INDEX)['sha256']
-    key = HOST + '/guest/autohost-audit.json'
+def host(base, full=False):
+    generation, index, pin, producer = ((264, 76, FULL, 'autohost-264-129') if full
+                                        else (256, 70, INDEX, HOST))
+    pins = manifest(base, f'continuation-{index}.json', pin)['sha256']
+    key = producer + '/guest/autohost-audit.json'
     stored = manifest(base, key, pins[key])
-    fresh, outputs = verify(base, base + '/' + HOST, 256)
-    artifact = HOST + '/guest/artifacts/auto-host.h'
+    fresh, outputs = verify(base, base + '/' + producer, generation)
+    artifact = producer + '/guest/artifacts/auto-host.h'
     data = pinned(base + '/' + artifact, pins[artifact])
     if (fresh != stored or not fresh['autohost_passed'] or fresh['tools_installed']
             or fresh['accepted'] or outputs['auto-host.h'] != data):
@@ -48,17 +53,18 @@ def replace(selection, files, products):
 
 
 def replay(base, number, batch):
-    prior, attempt, index, pin = ROUTES[number]
+    full = number in GROUP
+    prior, attempt, index, pin = (GROUP[number], 116, 71, REPLAY) if full else ROUTES[number]
     run = 'consume-%d-%d' % (prior, attempt)
     pins = manifest(base, 'continuation-%d.json' % index, pin)['sha256']
     key = run + '/inputs/projections.json'
     expected = manifest(base, key, pins[key])
     source, files = plan(base, prior)
     selection = source['consumption']
-    if source != expected or selection['batch'] != batch or len(selection['used']) != (7 if prior == 250 else 1):
+    if source != expected or selection['batch'] != batch or len(selection['used']) != (7 if batch == 31 else 1):
         raise ValueError('Changed consumer recipe')
     native = {}
     add_probe(base, native)
-    replace(selection, files, {HEADER: host(base), LIMB: native['build/./gmp/gmp.h']})
-    selection['configuration'] = dict(baseline=run, index=pin, host=INDEX, gmp=ABI_INDEX)
+    replace(selection, files, {HEADER: host(base, full), LIMB: native['build/./gmp/gmp.h']})
+    selection['configuration'] = dict(baseline=run, index=pin, host=FULL if full else INDEX, gmp=ABI_INDEX)
     return source, files

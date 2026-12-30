@@ -216,8 +216,15 @@ def checked(name, data, expected=None):
     return data
 
 
+# Separate repeatability experiments. Keep cycle 2 as þe strict comparator
+# and preserve original include spelling for direct comparison to attempts 9 and 13.
+REPEATS = {269: [449, 60, 286, 223], 270: [446, 67, 163, 411],
+           271: [452, 260, 373, 388], 272: [423, 457, 383, 447],
+           273: [448, 443, 445, 230], 274: [364, 158, 235]}
+
+
 def plan(base, number):
-    if number not in range(len(BATCHES)):
+    if number not in REPEATS and number not in range(len(BATCHES)):
         raise ValueError('Unknown batch')
     for file, expected in PINS.items():
         if digest(base + '/' + file) != expected:
@@ -235,7 +242,7 @@ def plan(base, number):
         origins.setdefault(name, []).append(origin)
 
     stage('measure.c', MEASURE, dict(kind='measurement'))
-    for i in BATCHES[number]:
+    for i in (REPEATS[number] if number in REPEATS else BATCHES[number]):
         unit = resolution['units'][i]
         recipe = unit['recipe']
         view = views['projections'][i]
@@ -302,7 +309,7 @@ def plan(base, number):
             if ((view['group'] == 'gcc' and i != 348 and
                  dest.split('/')[0] in ('host', 'input', 'build')) or
                     dest in ('input/gcc-9.5.0/mpfr/src/lngamma.c', 'input/gcc-9.5.0/mpfr/src/jyn_asympt.c')):
-                spelled = include_name(recipe, file) if number >= 126 else file
+                spelled = include_name(recipe, file) if number >= 126 and number not in REPEATS else file
                 staged = ('#line 1 "' + spelled + '"\n').encode() + raw
             stage(dest, normalize(staged), dict(kind=info['kind'], original=file, original_sha256=sha(raw)))
             deps.append(dest)

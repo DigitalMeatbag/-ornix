@@ -1,4 +1,4 @@
-"""Reproduce gmp.h using inherited answers in a private guest."""
+"""Reproduce c++config.h using inherited answers in a private guest."""
 import argparse
 import json
 import os
@@ -15,6 +15,25 @@ import toolchain_preprocess as tp
 NAME = 'c++config.h'
 
 
+STAMPS = ('namespace-version', 'visibility', 'extern-template', 'dual-abi',
+          'cxx11-abi', 'allocator-new', 'float128')
+
+
+def stamp_values(make):
+    lines = make.splitlines()
+    result = {}
+    for name in STAMPS:
+        target = b'stamp-' + name.encode()
+        if lines.count(target + b':') != 1:
+            raise ValueError('Ambiguous stamp rule')
+        i = lines.index(target + b':')
+        values = ([b"'define _GLIBCXX_USE_FLOAT128 1'", b"'undef _GLIBCXX_USE_FLOAT128'"]
+                  if name == 'float128' else [b'0', b'1'])
+        value, = [v for v in values if lines[i+1:i+2] == [b'\techo ' + v + b' > ' + target]]
+        result[name] = value.strip(b"'")
+    return result
+
+
 def plan(base,number):
     if number<170:raise ValueError('Reserved selector')
     cfg=lineage(base);key='frontend-sources-2/projections.json'
@@ -22,7 +41,8 @@ def plan(base,number):
     folder=root+'/build/'+sub
     make=pinned(folder+'Makefile',cfg['files'][sub+'Makefile'])
     template=pinned(root+'/input/gcc-9.5.0/libstdc++-v3/include/bits/c++config',cfg['files']['libstdc++-v3/include/bits/c++config'])
-    stamps={n:read_bytes(folder+'stamp-'+n).strip() for n in ['namespace-version','visibility','extern-template','dual-abi','cxx11-abi','allocator-new','float128']}
+    stamps = (stamp_values(make) if number == 276 else
+              {n: read_bytes(folder+'stamp-'+n).strip() for n in STAMPS})
     date=read_bytes(root+'/input/gcc-9.5.0/gcc/DATESTAMP').strip()
     release=read_bytes(root+'/input/gcc-9.5.0/gcc/BASE-VER').strip().split(b'.')[0]
     config=read_bytes(folder+'../config.h')

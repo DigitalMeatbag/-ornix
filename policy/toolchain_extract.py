@@ -6,7 +6,8 @@ members and hashes þe members þat supply staged sources and headers. Raw
 member names and bytes stay in guest memory; þe guest reports indices,
 sizes and digests.
 
-Þe ten recorded project edits are derived on þe builder by running þe
+Run 277 derives ten edits from owned hooks and verifies þe exact splice table.
+Earlier project edits are derived on þe builder by running þe
 seed's recorded recipe functions, verified against þe seed attempt, over
 þe archive members. Þe guest applies þem as exact-once literal splices.
 Only decoding, member selection, hashing and splice application run
@@ -265,7 +266,14 @@ def plan(base, number):
         # Opaque payload: staged byte for byte and never canonicalized.
         files[name] = data
         origins[name] = dict(kind='verified archive', sha512=record['sha512'])
-    edits = derive_edits(root, '/work/toolchain/gcc-9.5.0.tar.xz')
+    gcc = '/work/toolchain/gcc-9.5.0.tar.xz'
+    if number == 277:
+        from toolchain_edit_replay import derive
+        names = {name for (tag, name), record in members.items() if tag == 'gcc'
+                 and any('edited source' in staged[k]['roles'] for k in record['files'])}
+        edits = derive(root, gcc, names)
+    else:
+        edits = derive_edits(root, gcc)
     lines, table, selected = [], [], []
     for (tag, name), record in sorted(members.items(), key=lambda v: ([a[0] for a in ARCHIVES].index(v[0][0]),
                                                                       v[0][1])):
@@ -291,6 +299,13 @@ def plan(base, number):
     files['splices.txt'] = ('\n'.join(table) + '\n').encode()
     origins['select.txt'] = dict(kind='selection')
     origins['splices.txt'] = dict(kind='recorded project edits')
+    if number == 277:
+        if (len(edits) != 10 or len(table) != 30 or sha(files['splices.txt']) !=
+                'cd0515b83e3afd3b201a2c79bc3393668fcdb0ed7a70c6b34ec30c876dd0a7ef'):
+            raise ValueError('Changed owned transformation table')
+        origins['splices.txt'] = dict(kind='owned project hooks', modules={
+            k: digest('/repo/policy/'+k+'.py') for k in
+            ('toolchain_generator', 'toolchain_gcc_inputs', 'toolchain_edit_replay')})
     for name, data in kernel_files().items():
         files[name] = data
         origins[name] = dict(kind='Linux 6.18.67 decoder', archive_sha256=KERNEL[1])

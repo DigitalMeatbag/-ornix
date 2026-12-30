@@ -54,6 +54,44 @@ def prepare(base, root, files, info, configure, log):
         files[f'd{n}.s'] = (body.replace('$sh_flags', '"a"').replace('$sh_type', '%progbits')+'\n').encode()
 
 
+def declaration(n, answers):
+    rows, separator, template = answers.partition(b'\n\n')
+    rows = rows.split(b'\n')
+    require(separator and template and len(rows) == 250 and rows[6] == rows[46] == b'STDC_HEADERS 1'
+            and rows[115] == b'ICONV_CONST ', 'native answer stream')
+    key = DECL[n]
+    macro = 'HAVE_DECL_' + key.upper()
+    require(rows[n-1] == (macro + ' 0').encode(), key)
+    prefix = b'/* confdefs.h */\n' + b''.join(b'#define ' + row + b'\n' for row in rows[:n-1])
+    body = '/* end confdefs.h.  */\n'
+    if n == 119:
+        body += '\n'
+    body += f'#undef {macro}\n#define {macro} 1\n'
+    if n != 119:
+        body += '\n'
+    body += '#include "ansidecl.h"\n#include "system.h"\n'
+    if n == 172:
+        body += '#ifdef HAVE_LDFCN_H\n#undef FREAD\n#undef FWRITE\n#include <ldfcn.h>\n#endif\n\n'
+    body += '\nint\nmain ()\n{\n#ifndef ' + key + '\n'
+    if n == 119:
+        body += '#ifdef __cplusplus\n  (void) basename((const char*) 0);\n#else\n  (void) basename;\n#endif\n#endif\n\n'
+    else:
+        body += f'char *(*pfn) = (char *(*)) {key} ;\n#endif\n'
+    return prefix + (body + '  ;\n  return 0;\n}\n').encode()
+
+
+def derive_programs(base, files, info):
+    # Prior native generation breaks þe cycle. Logged programs are comparison oracles only.
+    from toolchain_config_consumers import FULL
+    pins = manifest(base, 'continuation-76.json', FULL)['sha256']
+    key = 'autohost-264-129/guest/artifacts/answers.in'
+    answers = pinned(base + '/' + key, pins[key])
+    programs = {f'e{n}.cpp': declaration(n, answers) for n in DECL}
+    require(all(files[k] == v for k, v in programs.items()), 'logged declaration mismatch')
+    files.update(programs)
+    info.update(native_answers=key, answers_sha256=sha(answers))
+
+
 def steps():
     rows = []
 
@@ -284,6 +322,10 @@ def audit(base, info, files, outputs):
             'empty definition or cached answer')
     require(b'memchr' in outputs['e8.ii'] and b'free' in outputs['e9.ii'] and
             outputs['ctype.log'] == b'passed\n', 'ANSI headers')
+    if 'native_answers' in info:
+        require(sha(outputs['answers.in']) == info['answers_sha256'] and
+                all(files[f'e{n}.cpp'] == declaration(n, outputs['answers.in']) for n in DECL),
+                'native declaration replay')
     answers = outputs['answers.in'].splitlines()
     for n, key in DECL.items():
         prefix = files[f'e{n}.cpp'].splitlines()[1:n]

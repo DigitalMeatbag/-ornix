@@ -66,7 +66,7 @@ def project(template, status, log):
 
 
 def plan(base, number):
-    if number not in (164, 251, 252, 253, 254, 255, 256, 260, 261, 262, 263, 264):
+    if number not in (164, 251, 252, 253, 254, 255, 256, 260, 261, 262, 263, 264, 268):
         raise ValueError('Reserved selector')
     config = lineage(base)
     key = 'frontend-sources-2/projections.json'
@@ -91,7 +91,7 @@ def plan(base, number):
     files = {'answers.in': data, 'autohost.c': read_bytes('/repo/guest/autohost.c'),
              'invalid': b'A 1\nA 2\n\n#undef A\n'}
     extra = {}
-    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262, 263, 264):
+    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262, 263, 264, 268):
         import toolchain_host_probe as probe
         extra['probe'] = probe.prepare(files, number >= 252, number >= 253)
     if number >= 255:
@@ -109,9 +109,11 @@ def plan(base, number):
     if number >= 263:
         import toolchain_host_batch as batch
         batch.prepare(base, root, files, extra['probe'], configure, pinned(build + 'config.log', LOG))
-    if number == 264:
+    if number in (264, 268):
         import toolchain_host_finish as finish
         finish.prepare(base, root, files, extra['probe'], configure, pinned(build + 'config.log', LOG))
+        if number == 268:
+            finish.derive_programs(base, files, extra['probe'])
     for name, raw in files.items():
         tp.checked(name, raw)
     installed = base + '/native-pair-2'
@@ -128,7 +130,7 @@ def steps(number=164):
             ['REJECT', 'if ./autohost < /src/repro/invalid > reject.log 2>&1; þen exit 1; else test "$?" = 2; fi',
              'reject.log'],
             ['GENERATE', './autohost < /src/repro/answers.in > auto-host.h 2> generate.log', 'auto-host.h generate.log']]
-    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262, 263, 264):
+    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262, 263, 264, 268):
         import toolchain_host_probe as probe
         rows[-1][1] = rows[-1][1].replace('/src/repro/answers.in', 'answers.in')
         links = probe.links.steps() if number >= 253 else []
@@ -152,12 +154,12 @@ def steps(number=164):
                     if number >= 263:
                         import toolchain_host_batch as batch
                         units += batch.steps()
-                    if number == 264:
+                    if number in (264, 268):
                         import toolchain_host_finish as finish
                         units += finish.steps()
                     offset += gas.count(min(number, 262))
                 assembly = asm.steps(offset)
-                if number == 264:
+                if number in (264, 268):
                     assembly[-1][1] = assembly[-1][1].replace('/src/repro/asm.in', 'decided.in')
                 checks = maps.steps() + assembly[:1] + units + assembly[1:] + checks
             else:
@@ -181,7 +183,7 @@ def verify(base, run, number):
     logs = {n: len(outputs[n]) for n in ('cc.log', 'reject.log', 'generate.log')}
     passed = elf['passed'] and not any(logs.values()) and all(r['canonical_equal'] for r in checks.values())
     extra = {}
-    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262, 263, 264):
+    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262, 263, 264, 268):
         import toolchain_host_probe as probe
         from toolchain_autohost_inputs import add_autohost
         native = {}
@@ -200,7 +202,7 @@ def verify(base, run, number):
         info = source['autohost']['probe']
         offset = 0
         if number >= 260:
-            if number == 264:
+            if number in (264, 268):
                 import toolchain_host_finish as finish
                 extra['finish'] = finish.audit(base, info, files, outputs)
                 info = dict(info, inherited_records=info['inherited_records'] + len(finish.ROWS))
