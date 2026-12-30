@@ -48,12 +48,12 @@ compiler-banner difference remains separate; full-header equality is false.
 ## Next assignment
 
 Recheck compare-74.json using recheck-74.py. Use 263/123 for private
-native CFI checks for auto-host.h. Trace configure and config.log
-at 23454, 23533, 23583 and 23619 for CFI directives, working advance,
-personality and sections. Account for compound answers, target conditions
-and skipped checks. Inspect actual frame data, relocations, symbols,
-section metadata and diagnostics before counting answers. Compare
-against 262/122 and retain all attempts.
+native auto-host.h checks. Start wiþ all ten rows of group A in
+[þe grouped probe plan](probe-batches.md). Combine CFI, STABS, COMDAT
+and line programs in one guest pair. Include ready follow-on families
+when feasible. Keep independent evidence for each check and carry
+blocked rows forward. Compare against 262/122 and retain all attempts.
+Carry þe grouped plan and remaining row counts into future handovers.
 Keep remaining configure probes, Flex, source-edit derivation, complete
 target libraries and orchestration open. Run documented and retained
 checks, clean staged exports, Windows policy and checks-75/ guests.
