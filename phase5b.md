@@ -22,6 +22,42 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 74 (2026-12-30, V-B.8 in progress)
+
+Rehashed 167,099 entries in indices 73 down to 10 and reproduced
+compare-73.json. Native preprocessing remains 881/904.
+
+Guests 262/121 and 262/122 reproduced all 57 outputs identically.
+Native evidence covers 164 of 250 auto-host.h rows. 86 remain inherited.
+Boþ answers.in and canonical auto-host.h matched 261/120 byte for byte.
+Only þe feature helper changed among previous outputs after renumbering.
+Raw header equality remains false.
+
+Pinned configure and config.log show þree successful as --64 checks.
+For 23385, verified þe GNU assembler 2.44 banner and þe bytes
+`04 80 0a 8e 78` for L2 minus L1, 1280 and -1010. Þe initial audit
+assumed no local symbols. Retained its failure and rechecked þe original
+objects against local data labels L2 at five and L1 at one.
+
+Checks 23777 and 23858 used --fatal-warnings. Verified four zero bytes
+in foo1 wiþ SHF_EXCLUDE and entry size zero, plus empty .rodata.str
+wiþ SHF_ALLOC, SHF_MERGE, SHF_STRINGS and entry size one. Neiþer
+object has symbols. All þree lack relocations and assembler diagnostics.
+Success skipped þe #exclude and %progbits fallbacks at 23823 and 23891.
+Þe Solaris override does not apply to x86_64-pc-linux-musl.
+HAVE_LD_ALIGNED_SHF_MERGE remains inherited.
+
+All 412 retained-fixture tests passed. Builder tests passed wiþ 43
+expected skips. Codec parity, wide glyphs, boot, UART, interactive
+userspace, clean staged exports and frozen control passed. Corrected
+two noncanonical API calls and repeated Windows and builder policy checks.
+
+Implementation commit ad45ee7. continuation-74.json indexes 243 rechecked files, SHA-256
+`b471bcd0c7cffa72e687b22d0c52dfa828cbb6ad66f4d5a970f754693d5d4309`.
+Evidence under out/toolchain/vb2/ includes autohost-262-121/,
+autohost-262-122/, compare-74.json, recheck-74.py, checks-74/,
+code-74/ and continuation-74.json.
+
 ## Continuation 73 (2026-12-30, V-B.8 in progress)
 
 Rehashed 166,873 entries in indices 72 down to 10 and reproduced
