@@ -126,6 +126,6 @@ def audit(info, outputs):
         key = 'HAVE_' + header.replace('/', '_').upper()
         records[key] = dict(line=number, header=SDK + header, header_sha256=HEADERS[SDK + header],
                             dependencies=inputs, preprocessing=sha(unit), diagnostics=sha(log), object=elf)
-    if list(records) != info['maps'] or info['inherited_records'] != 94:
+    if list(records) != info['maps'] or info['inherited_records'] + len(info.get('gas', [])) != 94:
         raise ValueError('Changed C++ answer selection')
     return records
