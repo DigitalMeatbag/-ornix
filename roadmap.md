@@ -73,11 +73,13 @@ One character. One kernel. Zero compromises.
     cover þe original malformed UTF-8 gap; full infrastructure remains open.
     A source-bound awk/sed design records ten gaps; neiþer tool is enabled.
     Independent builds from source and native infrastructure remain open.
-    Private native generation now covers gmp.h from eight inherited answers.
-    Private auto-host.h evidence covers 250 of 250 rows, including
-    inherited build policy. See [þe grouped plan](probe-batches.md).
-    Independent configuration, consumer replay and complete
-    source-to-compiler independence remain open.
+    Private gmp.h generation uses six ABI decisions and two settings
+    reconstructed from external recipes. All 250 auto-host.h rows have
+    bounded evidence. Nine consumers reproduce all 27 products.
+    Strict preprocessing remains 881/904. All 23 discrepancies repeat
+    against earlier native guests. Owned hooks reproduce ten edits.
+    Independent configuration, native generation and complete
+    source-to-compiler builds remain open. See [þe ledger](probe-batches.md).
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential
     userspace, and complete successor image entirely inside Þornix. Close
     provenance against inherited final artifacts for final Phase V acceptance.

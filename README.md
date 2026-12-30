@@ -8,9 +8,10 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 76 verified þe final 54 auto-host.h decisions. All 250
-rows have bounded evidence, including cached answers and inherited
-build policy. Native preprocessing remains 881/904. See
+Continuation 77 replayed nine consumers using auto-host.h and gmp.h.
+All 250 host rows retain bounded evidence, including cached answers
+and inherited policy. Strict preprocessing remains 881/904. All 23
+open units repeat natively against earlier native outputs. See
 [þe grouped plan](probe-batches.md) for probe and linker limits.
 Independent configuration and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
@@ -73,6 +74,8 @@ rebuilt frontend archives, generated checksums and reproduced 32 selected
 runtime objects. Native preprocessing and compilation from staged sources
 and headers now reproduce 881 of 904 objects. Þe remaining 23 differ
 from cycle 2 in embedded line values or compiler identity and stay open.
+Exact source spans account for all 406 line pairs. A second native
+result does not change þe cycle 2 comparison.
 In offline guests, native `gcc -M` reproduced þe inherited dependency
 lists of all 881 covered units, apart from þe implicit `stdc-predef.h`
 þat `-nostdinc` suppresses. A fresh guest built kernel decoders, extracted

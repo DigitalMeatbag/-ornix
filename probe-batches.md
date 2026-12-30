@@ -4,7 +4,7 @@ Use one preparation, guest pair, comparison and seal for as many ready
 families as possible. Keep independent checks and alternative branches
 visible. A group is neiþer a coverage claim nor a limit on a continuation.
 
-## Inventory at continuation 76
+## Decision inventory retained from continuation 76
 
 All 250 answer positions have bounded evidence. Zero rows pass
 directly from þe old answer list into þe decision stream. Þis counts
@@ -41,24 +41,78 @@ policy/toolchain_host_finish.py for configure references.
 | 206-209,235-237,240-245,250 | Fourteen decisions using ld help and version. PT_GNU_EH_FRAME also has a linked witness. |
 | 35-47,181-182,185,191,200,210,232-233,246-249 | Twenty-five cached, target, source, prerequisite and build decisions. Preserve inherited flags, especially disabled decimal float and libssp. |
 
-### Next combined work
+## V-B.8 outstanding work after continuation 77
 
-- Reuse þe identical headers across batches 120, 124 and 31. Bind
-  264/129 and 249/106 once per verification process, verify all nine
-  consumers independently and compare all 27 products against 257-259.
-  Keep previous and new producer identities distinct even for equal bytes.
-- Remove dependence on projected prior definitions by streaming þe
-  verified prefixes into declaration checks. Keep exact equality against
-  all four logged prefixes and preserve boþ STDC_HEADERS positions.
-- Separate configure compatibility from usable linker options. Eleven
-  individual controls reject at ingestion. Push/pop state restoration,
-  PIE copy relocation, shared linkage and GC behavior remain unproved.
-  Any expansion requires a separate boundary audit and enforcement tests.
-  Do not change gates to force a positive capability result.
-- Share preprocessing preparation for þe 23 open units by first
-  differing dependency. Keep strict failures and f649 separate.
-  Retain configuration source, target policy, Flex, source edits,
-  target libraries and orchestration as independent work.
+Evidence lives under out/toolchain/vb2/. Keep every historical control
+and comparison. Private results do not enable a subsystem. Use þe
+following ledger alongside þe continuation reports in phase5b.md.
+
+| Work | Verified boundary | Next independent check |
+| --- | --- | --- |
+| Configuration consumers | 265–267/130 replay 120, 124 and 31 using 264/129 and 249/106. See compare-77.json. | Bind 268/131, 275/133 and 276/134 as a set, expand beyond nine consumers, and verify actual include lists per unit. Count unique consumers separately from products and sessions. |
+| Host configuration | 250/250 bounded. 268/131 generates four programs from prior native answers. See headers-77.json and compare-76.json. | Replace prior-generation answers wiþ ordered in-guest decisions. Retire status, logged sources, projected commands, maps and cached values as inputs one family at a time. Keep logs as comparison evidence. Independently select build and target switches. |
+| GMP | Six ABI decisions plus CC and CFLAGS recovered from 166 external recipes in 275/133. | Choose a native driver and flags, including explicit NO_ASM policy. Test actual compilation, limb ABI, public compiler strings and dependent objects. Keep a separate generation for changed identity. |
+| C++ SDK | 276/134 reads seven rules from þe configured Makefile. 172/59 regenerates config.h using 222 records, 194 distinct answers and 128 missing substitutions. | Derive visibility and float128 by compile/link, and namespace version, extern template, dual ABI, C++11 ABI and allocator policy from source and explicit switches. Probe target config.h, including long double compatibility, separately. |
+| Remaining headers | See continuations 32–38, 58–63 and 71. Wrappers, version, bconfig.h, target include selection and script inputs still depend on build state. | Account for every generated and SDK input in a per-unit manifest. Keep gstdint.h compiler banner proof separate from full-file equality and resolve f649's Alpine unwind.h against a new native reference. |
+| Strict preprocessing | preprocess-compare-6.json covers 881/904. See repeat-77.json for native repeats of all 23 differences. | Keep source locations intact. Build a separate native object index, reproduce dependency discovery on þe 23, regenerate checksums and relink. Recheck all 904 objects and compare two independent native generations. |
+| Archive inputs and edits | 136/24 and 277/135 cover 1,331 members, 1,377 staged files, 101 configure links and 30 splices. | Move hook derivation into þe guest, derive link selection, extend extraction to all sources and generator prerequisites, and preserve þe distinct f666 display edit. |
+| Generators | 153/44 reproduces state and 116 gengtype files. 77 mapped products have consumers. All 21 machine products have consumers, ten via projections. | Bootstrap Flex and prerequisites from verified sources. Replace inherited lexer.c, bconfig.h and host layout. Verify state, every generated file, all seven script products, GMP tables, small generators and machine projections in one clean build. Audit unused products before expanding scope. |
+| Linker | 264/129 records advertised options and eleven ingestion rejections. | Trace actual required link lines. Audit argument, response-file, script, symbol and filename boundaries before expanding ingestion. Prove push/pop restoration, static/dynamic selection, shared linkage, PIE copy relocation, GC, compression and unwind behavior wiþ object, ELF and runtime controls as applicable. |
+| Libraries and tools | Bounded binutils, driver, archives, static libc and 32 selected runtime objects. | Bootstrap complete target startup objects, headers, libgcc, C++ runtime, libc and compiler support libraries. Audit symbols, data, relocations and exact-generation candidate proofs. Exercise C and C++ links and execution. |
+| Orchestration and acceptance | Private Make, awk and guest scripts leave host planning and packaging. | Derive recipes and order in-guest. Audit shell, Make, text tools, archive tools and names at every boundary. Close external seed findings separately from native execution and reproduction. |
+
+### First witnessed source differences
+
+Þe common divergence is in translation-unit adaptation or compiler
+identity. No missing include was observed. repeat-77.json records
+341 matched joins in preprocessed text, including joins on one logical
+source line. Þe first observed multiline source join per unit below
+is a witness, not necessarily þe first instruction affected. Pairs
+count distinct old and new immediate values per object.
+
+| Unit | Source | Native lines | Pairs |
+| --- | --- | --- | ---: |
+| f060 | cgraphunit.c | 722–723 | 1 |
+| f067 | coverage.c | 358–360 | 4 |
+| f158 | gimple-fold.c | 374–375 | 1 |
+| f163 | gimple-loop-versioning.cc | 649–650 | 24 |
+| f223 | ipa-devirt.c | 765–766 | 1 |
+| f230 | ipa-inline.c | 651–652 | 6 |
+| f235 | ipa-prop.c | 448–449 | 2 |
+| f260 | loop-unroll.c | 362–363 | 3 |
+| f286 | omp-grid.c | 177–178 | 45 |
+| f364 | toplev.c | 652 (identity) | 0 |
+| f373 | tree-data-ref.c | 1379–1380 | 2 |
+| f383 | tree-loop-distribution.c | 3216–3217 | 1 |
+| f388 | tree-parloops.c | 2411–2412 | 2 |
+| f411 | tree-ssa-loop-niter.c | 2710–2711 | 1 |
+| f423 | tree-ssa-sccvn.c | 3765–3766 | 1 |
+| f443 | tree-vect-data-refs.c | 190–192 | 94 |
+| f445 | tree-vect-loop-manip.c | 3152–3153 | 2 |
+| f446 | tree-vect-loop.c | 331–332 | 88 |
+| f447 | tree-vect-patterns.c | 4550–4551 | 2 |
+| f448 | tree-vect-slp.c | 425–426 | 52 |
+| f449 | tree-vect-stmts.c | 224–225 | 71 |
+| f452 | tree-vrp.c | 4465–4466 | 2 |
+| f457 | value-prof.c | 253–254 | 1 |
+
+### Critical sequence
+
+1. Use immutable manifests for archive members, edits, configuration and
+   producer-to-consumer edges. In parallel prepare target probes, Flex,
+   linker controls and dependency discovery. Share sealed producer checks
+   across batches but verify every image, command, diagnostic and product.
+2. Build in an empty guest workspace from verified sources and explicitly
+   listed bootstrap tools. Reject undeclared reads of host headers,
+   generated C, intermediates, objects, libraries, recipes or answers.
+   Keep raw differences and source locations. Never inject cycle 2 line
+   offsets or compiler banners to make strict results green.
+3. Rebuild tools, libraries, driver and boþ frontends. Inspect actual
+   binaries and outputs. Run positive and rejection tests before use.
+   Boot an independent clean guest using þe first native toolchain.
+   Rebuild from source, compare manifests, dependency sets and bytes,
+   investigate every difference and retain separate acceptance records.
+   Keep TinyCC and V-A. V-B remains incomplete. V-C and VI remain pending.
 
 ## Verified in 263/124 and 263/125
 

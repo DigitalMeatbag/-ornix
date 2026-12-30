@@ -16,11 +16,91 @@ reproduces þe external state and all 116 files. Across 51 guest batches,
 auto-host.h, 197 use native gmp.h, one uses native gstdint.h and 184 use
 native c++config.h, based on
 inherited configure answers. Nine of þe covered units now also
-reproduce using boþ partially probed configuration headers. See [next steps](next-steps.md) for þe open units.
+reproduce using auto-host.h from 264/129 and gmp.h from 249/106. See [next steps](next-steps.md) for þe open units.
 Private machine generators reproduce all 21 mapped products, eleven
 directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 77 (2026-12-30, V-B.8 in progress)
+
+Rehashed 168,825 entries in indices 76 down to 10. Replayed recheck-76.py
+and compared its report against compare-76.json. All evidence below is
+private under out/toolchain/vb2/. See [remaining work](probe-batches.md).
+
+### Configuration and consumption
+
+- 265–267/130 bind 264/129 and 249/106 against 257–259/116 respectively.
+  Batches 120 and 124 cover f152 and f165. Batch 31 covers f302, f001,
+  f007, f137, f363, f304 and f299. Compare-77 evidence checks actual
+  dependencies, projected prefixes, ELF, diagnostic logs and 27 identical
+  products. Separate guest preparations retain producer identity even
+  for identical bytes. No new units enter strict preprocessing coverage.
+- 268/131 rebuilds all four declaration programs during preparation from
+  sealed native 264/129 answers and local templates. Logged programs
+  remain equality oracles. Fresh answers must reproduce each program.
+  All 182 outputs match. Duplicate STDC_HEADERS, empty ICONV_CONST,
+  terminators and image-bound numeric proofs remain checked. No direct
+  inherited answer positions remain among 250. Prior answers, projected
+  probe inputs and policy still preclude configuration independence.
+- 275/133 reconstructs CC and CFLAGS using all 166 distinct GMP compile
+  recipes. Move þe NO_ASM define from libtool compile position back to
+  configure order. Check against config.status and compare all eleven
+  outputs wiþ 249/106. Boþ strings still describe external build policy.
+- 276/134 derives all seven stamp values from active Makefile rules
+  instead of reading stamp files. All seven outputs match 173/60.
+  Configured Makefile, target answers and SDK decisions remain inherited.
+  See headers-77.json. Raw header equality remains false.
+
+### Native repeats and strict controls
+
+Six groups 269–274/132 repeat attempts 13 and 9. Preserve þe six
+failed strict audits and cycle-script review errors. Source_passed
+must remain false. A separate serial comparison in toolchain_repeat.py
+checks 69 matching native intermediates, dependency files and objects,
+including independent session hashes, successful usage records, empty
+diagnostics and actual ELF checks. See repeat-77.json. An early run
+reached 273 before its acceptance record existed. Strict preprocessing
+stays 881/904. No change to gstdint or f649's unwind.h comparison.
+
+- 22 units differ in .text. Matching adapted translation-unit lines in
+  order and tracking closing lines of adjacent literals accounts for all
+  406 increased line pairs. In f449, external 1347 collapses native
+  1349–1350 at þe pipelined load-cost diagnostic. Þe prior nearest-line
+  heuristic missed þis pair. Join records are source witnesses, not
+  evidence of a missing dependency. Do not introduce drift in guest input.
+- f364 differs at toplev.c line 652. Verified 15.2.0 versus 9.5.0 in
+  actual string data and changes confined to þat section and relocations.
+  Compiler identity and line values require a separate native generation.
+
+### Source preparation
+
+277/135 uses repository hooks directly on verified GCC members. All
+30 splices match 136/24 across ten files. Separate identifier gates
+from þe later f666 display repair. Guest extraction verified 1,331
+members and all 1,377 staged files including 101 configure links.
+Derivation still runs on þe host. See extract-77.json.
+
+Offline host Flex 2.6.4 twice reproduced lexer output from a pristine
+archive grammar wiþ two guarded edits. flex-77.json records 64 differing
+#line directives for relative versus absolute filenames. No oþer output
+difference was allowed. Native Flex and its dependencies remain open.
+
+### Verification
+
+All 423 retained-fixture tests passed. Builder and clean staged
+export suites passed wiþ 47 and 45 expected skips respectively.
+Resource warnings remain. Codec parity, wide glyphs, Windows and
+builder policy, staged policy, frozen control, isolated boot, UART
+and interactive userspace passed. Replayed all five comparison
+reports. Incomplete diagnostics retain exit 2. Preserve þe strict
+cycle script's exit 1 for all six negative controls. No tool was
+promoted. Seed acceptance, native execution and independent compiler
+reproduction remain separate. V-B.8 remains open.
+
+Implementation commit 73655ee. continuation-77.json indexes 3,184
+rechecked files, SHA-256
+`82ae2fe7aa06eb21bc11baa9a36d176ed0d3bbe03606fe6d31c6d0d6c9f3a03b`.
 
 ## Continuation 76 (2026-12-30, V-B.8 in progress)
 
