@@ -81,13 +81,13 @@ if ($GmpHeader -and ($AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $C
 if ($AutoHost -and ($Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or
         $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or
         $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or
-        $Attempt -lt 51 -or $Numbers.Count -ne 1 -or $Numbers[0] -notin 164,251,252,253,254,255,256,260,261,262 -or
+        $Attempt -lt 51 -or $Numbers.Count -ne 1 -or $Numbers[0] -notin 164,251,252,253,254,255,256,260,261,262,263 -or
         ($Numbers[0] -eq 251 -and $Attempt -lt 108) -or ($Numbers[0] -eq 252 -and $Attempt -lt 109) -or
         ($Numbers[0] -eq 253 -and $Attempt -lt 110) -or ($Numbers[0] -eq 254 -and $Attempt -lt 111) -or
         ($Numbers[0] -eq 255 -and $Attempt -lt 112) -or ($Numbers[0] -eq 256 -and $Attempt -lt 114) -or
         ($Numbers[0] -eq 260 -and $Attempt -lt 117) -or ($Numbers[0] -eq 261 -and $Attempt -lt 119) -or
-        ($Numbers[0] -eq 262 -and $Attempt -lt 121))) {
-    Write-Error 'Choose one configuration run 164/51, 251/108, 252/109, 253/110, 254/111, 255/112, 256/114, 260/117, 261/119 or 262/121 using native-pair-2'
+        ($Numbers[0] -eq 262 -and $Attempt -lt 121) -or ($Numbers[0] -eq 263 -and $Attempt -lt 123))) {
+    Write-Error 'Choose one configuration run 164/51, 251/108, 252/109, 253/110, 254/111, 255/112, 256/114, 260/117, 261/119, 262/121 or 263/123 using native-pair-2'
 }
 if ($Wrapper -and ($VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or
         $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or

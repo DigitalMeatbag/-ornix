@@ -396,7 +396,9 @@ async def rebuild(pkg, check):
         if b'STEP_OK\n' in output:
             files.update(products.split())
     await check('HELPER', '/usr/bin/gcc -O2 -I/src/guest /src/guest/evidence.c -o evidence')
-    groups = transport_batches(files) if pkg.get('cc1_stage') in ('native make rebuild', 'private gengtype execute') else [sorted(files)]
+    split = (pkg.get('cc1_stage') in ('native make rebuild', 'private gengtype execute')
+             or any(key == 'GASBATCH' for key, _, _ in pkg['steps']))
+    groups = transport_batches(files) if split else [sorted(files)]
     for group in groups:
         await check('TRANSPORT', "printf '\\n' && ./evidence " + ' '.join(group), 3600)
     return files
@@ -410,7 +412,8 @@ def session(base, run):
     for _, _, products in steps:
         outputs.update(products.split())
     count = 1
-    if 'makebuild' in source or source.get('gtype', {}).get('mode') == 'execute':
+    if ('makebuild' in source or source.get('gtype', {}).get('mode') == 'execute'
+            or any(key == 'GASBATCH' for key, _, _ in steps)):
         count = len(transport_batches(outputs | set(load(run + '/package/package.json')['resolved'])))
     markers = [v[0] for v in steps] + ['HELPER'] + ['TRANSPORT'] * count
     pkg, files = verify_session(base, run, markers, outputs, source.get('installation', base + '/native-installed-1'))

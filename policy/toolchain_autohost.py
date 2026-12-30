@@ -66,7 +66,7 @@ def project(template, status, log):
 
 
 def plan(base, number):
-    if number not in (164, 251, 252, 253, 254, 255, 256, 260, 261, 262):
+    if number not in (164, 251, 252, 253, 254, 255, 256, 260, 261, 262, 263):
         raise ValueError('Reserved selector')
     config = lineage(base)
     key = 'frontend-sources-2/projections.json'
@@ -91,7 +91,7 @@ def plan(base, number):
     files = {'answers.in': data, 'autohost.c': read_bytes('/repo/guest/autohost.c'),
              'invalid': b'A 1\nA 2\n\n#undef A\n'}
     extra = {}
-    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262):
+    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262, 263):
         import toolchain_host_probe as probe
         extra['probe'] = probe.prepare(files, number >= 252, number >= 253)
     if number >= 255:
@@ -105,7 +105,10 @@ def plan(base, number):
         maps.prepare(base, root, files, extra['probe'], configure, pinned(build + 'config.log', LOG))
     if number >= 261:
         import toolchain_host_gas as gas
-        gas.prepare(base, root, files, extra['probe'], configure, pinned(build + 'config.log', LOG), number)
+        gas.prepare(base, root, files, extra['probe'], configure, pinned(build + 'config.log', LOG), min(number, 262))
+    if number == 263:
+        import toolchain_host_batch as batch
+        batch.prepare(base, root, files, extra['probe'], configure, pinned(build + 'config.log', LOG))
     for name, raw in files.items():
         tp.checked(name, raw)
     installed = base + '/native-pair-2'
@@ -122,7 +125,7 @@ def steps(number=164):
             ['REJECT', 'if ./autohost < /src/repro/invalid > reject.log 2>&1; þen exit 1; else test "$?" = 2; fi',
              'reject.log'],
             ['GENERATE', './autohost < /src/repro/answers.in > auto-host.h 2> generate.log', 'auto-host.h generate.log']]
-    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262):
+    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262, 263):
         import toolchain_host_probe as probe
         rows[-1][1] = rows[-1][1].replace('/src/repro/answers.in', 'answers.in')
         links = probe.links.steps() if number >= 253 else []
@@ -142,8 +145,11 @@ def steps(number=164):
                 units = []
                 if number >= 261:
                     import toolchain_host_gas as gas
-                    units = gas.steps(offset, number)
-                    offset += gas.count(number)
+                    units = gas.steps(offset, min(number, 262))
+                    if number == 263:
+                        import toolchain_host_batch as batch
+                        units += batch.steps()
+                    offset += gas.count(min(number, 262))
                 assembly = asm.steps(offset)
                 checks = maps.steps() + assembly[:1] + units + assembly[1:] + checks
             else:
@@ -167,7 +173,7 @@ def verify(base, run, number):
     logs = {n: len(outputs[n]) for n in ('cc.log', 'reject.log', 'generate.log')}
     passed = elf['passed'] and not any(logs.values()) and all(r['canonical_equal'] for r in checks.values())
     extra = {}
-    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262):
+    if number in (251, 252, 253, 254, 255, 256, 260, 261, 262, 263):
         import toolchain_host_probe as probe
         from toolchain_autohost_inputs import add_autohost
         native = {}
@@ -186,12 +192,16 @@ def verify(base, run, number):
         info = source['autohost']['probe']
         offset = 0
         if number >= 260:
+            if number == 263:
+                import toolchain_host_batch as batch
+                extra['batch'] = batch.audit(info, files, outputs)
+                info = dict(info, inherited_records=info['inherited_records'] + len(batch.ROWS))
             extra['maps'] = maps.audit(info, outputs)
             offset = len(maps.TESTS)
         if number >= 261:
             import toolchain_host_gas as gas
-            extra['gas'] = gas.audit(info, outputs, offset, number)
-            offset += gas.count(number)
+            extra['gas'] = gas.audit(info, outputs, offset, min(number, 262))
+            offset += gas.count(min(number, 262))
         extra['assembler'] = asm.audit(info, outputs, offset)
     return dict(**extra, accepted=False, tools_installed=False, autohost_passed=passed, artifact=elf,
                 diagnostics=logs, comparisons=checks, session_sha256=digest(run + '/guest/acceptance.json')), outputs
