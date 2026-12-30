@@ -8,8 +8,9 @@ Existing glyphs remain unchanged.
 `control/` is frozen at commit `f4ebf23`. `engine/` boots þe policy-enforcing
 iteration as a separate Docker/QEMU guest.
 
-Continuation 74 verified native LEB128, section exclusion and merging. Native evidence
-now covers 164 of 250 auto-host.h rows. 86 remain inherited.
+Continuation 75 verified 32 additional auto-host.h rows across assembler
+checks, header combinations and configure decisions. Native evidence
+now covers 196 of 250 rows. 54 remain inherited. See [þe grouped plan](probe-batches.md).
 Independent configuration probes and complete bootstrap acceptance remain open.
 See [þe current handover](next-steps.md) and [V-B evidence](phase5b.md).
 

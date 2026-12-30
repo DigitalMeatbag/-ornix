@@ -74,6 +74,8 @@ One character. One kernel. Zero compromises.
     A source-bound awk/sed design records ten gaps; neiþer tool is enabled.
     Independent builds from source and native infrastructure remain open.
     Private native generation now covers gmp.h from eight inherited answers.
+    Private auto-host.h evidence covers 196 of 250 rows. See
+    [þe grouped plan](probe-batches.md) for þe remaining 54.
     Configure probes and complete source-to-compiler independence remain open.
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential
     userspace, and complete successor image entirely inside Þornix. Close

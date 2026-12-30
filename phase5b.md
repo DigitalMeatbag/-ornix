@@ -22,6 +22,64 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 75 (2026-12-30, V-B.8 in progress)
+
+Rehashed 167,342 entries in indices 74 down to 10 and reproduced
+compare-74.json. Native preprocessing remains 881/904.
+
+Guests 263/124 and 263/125 reproduced all 102 outputs identically.
+Native evidence covers 196 of 250 auto-host.h rows. 54 remain inherited.
+Boþ answers.in and canonical auto-host.h matched 262/122 byte for byte.
+Only þe feature helper changed among earlier products. Raw header
+equality remains false. No new guest tool or subsystem was enabled.
+
+Þe 32 additional answers comprise ten A, nine B, two E and eleven G.
+Each guest ran 23 assembler invocations including two controls, plus
+þree C++ compilations. Eleven rows instead use native interpretation
+of six empty package assignments, four unconditional extension definitions
+and explicit --enable-tls. Þe TLS switch is inherited build policy.
+It skipped 24776 and provides no evidence of TLS relocation capability.
+See [þe grouped plan](probe-batches.md) for row and configure references.
+
+- a0-a3 verify CIE/FDE instructions, a 75040-byte advance_loc4 over
+  zero padding, þe undefined personality symbol and boþ frame sections.
+  Row 195 requires a0 and a1. Solaris and Windows exceptions do not
+  apply to x86_64-pc-linux-musl.
+- a4 checks boþ STABS entries and string offsets. a5 used --fatal-warnings
+  and yielded COMDAT signature .foo, flags 1 and grouped .text member 5.
+  GNU success bypassed boþ alternative syntaxes.
+- a6 and a7 emit no instructions or line rows. Separate a17 records
+  line 2 at PC 0 wiþ is_stmt 0 and discriminator 7, þen line 3 at
+  PC 1 wiþ is_stmt 1 and discriminator 0. a8 emits line 3. a9 rejects
+  conflicting file slot 1 wiþ þe expected diagnostic and no object.
+  a10 requires LEB128 and emits two zero view values. a11 omits --64
+  and accepts line zero silently, wiþ stderr captured separately.
+- a12-a16 and empty a18 reject ordered --64 --32 at option ingestion.
+  No 32-bit relocation conclusion follows. a19 assembles successfully.
+  a20 rejects compression wiþ no warning match, a21 rejects zlib-gnu
+  and a22 rejects þe plain retry. Þe resulting zero and two empty
+  option strings describe þe restricted tool. No zlib capability is inferred.
+- h17 uses þe default includes wiþ __EXTENSIONS__. h48 combines
+  sys/types.h, sys/time.h and time.h. h49 combines string.h and strings.h.
+  Checked independent dependencies, main objects and empty diagnostics.
+  h17 still assumes STDC_HEADERS. Rows 7 and 47 remain open.
+
+Retained 263/123 after a duplicated preprocessor directive at h48.
+Initial 124 and 125 audit calls preceded completion of þe decoder.
+Separate audits and comparison rechecked boþ original sessions.
+Generation 263 preserves þe helper's final CRLF in its private input
+projection across LF checkouts. Transport uses bounded command batches.
+
+All 414 retained-fixture tests passed. Builder tests passed wiþ 44
+expected skips. Codec parity, wide glyphs, Windows policy, clean staged
+exports, frozen control, boot, UART and interactive userspace passed.
+
+Implementation commit 35535c7. continuation-75.json indexes 497 rechecked files, SHA-256
+`13507cac95ce49f4d8b55b20ab4a9f8ea8f32bc4a2f9436593199b744c0f0677`.
+Evidence under out/toolchain/vb2/ includes autohost-263-123/ to
+autohost-263-125/, compare-75.json, recheck-75.py, checks-75/,
+code-75/ and continuation-75.json. Incomplete diagnostics retain exit 2.
+
 ## Continuation 74 (2026-12-30, V-B.8 in progress)
 
 Rehashed 167,099 entries in indices 73 down to 10 and reproduced
