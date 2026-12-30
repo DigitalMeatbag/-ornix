@@ -22,6 +22,43 @@ directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
 
+## Continuation 73 (2026-12-30, V-B.8 in progress)
+
+Rehashed 166,873 entries in indices 72 down to 10 and reproduced
+compare-72.json. Native preprocessing remains 881/904.
+
+Guests 261/119 and 261/120 reproduced all 53 outputs identically.
+Native evidence covers 161 of 250 auto-host.h rows. 89 remain inherited.
+Boþ answers.in and canonical auto-host.h matched 260/118 byte for byte.
+
+Pinned GCC configure checks 22688, 22725, 22797, 22845 and 22881
+match five successful config.log invocations of as --64. Replayed
+þeir exact snippets. Verified empty text aligned to four and sixteen
+bytes for .balign/.p2align and maximum skip. For .subsection -1,
+label2 is at zero and label1 at two. Þe original .weak and .weakref
+snippets emit identical objects wiþ no symbols or relocations.
+
+A separate guest object checks distinct fill bytes, skips eight bytes
+of requested padding and accepts seven. Its two R_X86_64_64 relocations
+at offsets 16 and 24 target undefined weak foobar and barfnot, wiþ
+zero addends. Þe alias is absent. Checked section layouts, GNU property
+notes and empty assembler diagnostics. Þis adds five answers, bringing
+coverage to 136 compile/link, six runtime and 19 object-backed rows.
+Only þe feature helper changed among previous outputs after renumbering.
+Canonical equality still differs from raw header equality.
+
+All 410 retained-fixture tests passed. Builder tests passed wiþ 42
+expected skips. Codec parity, wide glyphs, boot, UART, interactive
+userspace, Windows and builder policy, clean staged exports and frozen
+control passed. Preserved þe smoke run wiþ PowerShell startup errors
+and repeated it cleanly using -NoProfile.
+
+Implementation commit d5cdc2e. continuation-73.json indexes 226 rechecked files, SHA-256
+`8204162106dfd15ec432c16e976c3be62adb5b64172e231b6d37d8232840211a`.
+Evidence under out/toolchain/vb2/ includes autohost-261-119/,
+autohost-261-120/, compare-73.json, recheck-73.py, checks-73/,
+code-73/ and continuation-73.json.
+
 ## Continuation 72 (2026-12-29, V-B.8 in progress)
 
 Rechecked 166,670 entries in indices 71 down to 10 and reproduced
