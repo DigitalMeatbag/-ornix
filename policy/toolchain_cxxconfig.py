@@ -41,7 +41,7 @@ def plan(base,number):
     folder=root+'/build/'+sub
     make=pinned(folder+'Makefile',cfg['files'][sub+'Makefile'])
     template=pinned(root+'/input/gcc-9.5.0/libstdc++-v3/include/bits/c++config',cfg['files']['libstdc++-v3/include/bits/c++config'])
-    stamps = (stamp_values(make) if number == 276 else
+    stamps = (stamp_values(make) if number in (276, 284) else
               {n: read_bytes(folder+'stamp-'+n).strip() for n in STAMPS})
     date=read_bytes(root+'/input/gcc-9.5.0/gcc/DATESTAMP').strip()
     release=read_bytes(root+'/input/gcc-9.5.0/gcc/BASE-VER').strip().split(b'.')[0]
@@ -65,6 +65,14 @@ def plan(base,number):
     def array(n,items):return 'static const char *const '+n+'[] = {'+','.join(json.dumps(normalize(v).decode(),ensure_ascii=False) for v in items)+'};\n'
     settings=(array('keys',[a for a,b in pairs])+array('values',[b for a,b in pairs])+array('config_keys',[a for a,b in changes])+array('config_values',[b for a,b in changes])+'#define COUNT '+str(len(pairs))+'\n#define CONFIG_COUNT '+str(len(changes))+'\n').encode()
     files={'settings.h':settings,'template.in':normalize(template),'config.in':normalize(config),'gmp.c':read_bytes('/repo/guest/cxxconfig.c'),'make-utf8.h':read_bytes('/repo/guest/make-utf8.h')}
+    if number == 284:
+        files['features.cpp'] = read_bytes('/repo/guest/sdk-features.cpp')
+        for i, macro in [(3, b'SDK_VISIBLE'), (8, b'SDK_QUAD')]:
+            literal = b'"'+pairs[i][1]+b'"'
+            if settings.count(literal) != 1:
+                raise ValueError('Changed capability field')
+            settings = settings.replace(literal, macro)
+        files['settings.h'] = b'#include <features-local.h>\n' + settings
     native_config=None
     if number>=173:
         from toolchain_sdkconfig_inputs import config_input
@@ -80,12 +88,35 @@ def plan(base,number):
     return source,files,expected
 
 
-def steps():
-    return [['DRIVER', '/usr/bin/gcc -O2 -static -no-pie /src/repro/gmp.c -I/src/repro -o gmpgen 2> cc.log',
+def steps(number=None):
+    rows = [['DRIVER', '/usr/bin/gcc -O2 -static -no-pie /src/repro/gmp.c -I/src/repro -o gmpgen 2> cc.log',
              'gmpgen cc.log'],
             ['REJECT', 'if ./gmpgen invalid > reject.log 2>&1; þen exit 1; else test "$?" = 2; fi',
              'reject.log'],
             ['GENERATE', './gmpgen > c++config.h 2> generate.log', 'c++config.h generate.log']]
+
+
+    if number != 284:
+        return rows
+    rows[0][1] = rows[0][1].replace('-I/src/repro', '-I. -I/src/repro')
+    return [['FEATURES', '/usr/bin/g++ -Werror -c /src/repro/features.cpp -o features.o', 'features.o'],
+            ['FLINK', '/usr/bin/gcc -static -no-pie features.o -o features', 'features'],
+            ['FRUN', './features > features-local.h', 'features-local.h']] + rows
+
+
+def capabilities(outputs):
+    from toolchain_evidence import Image
+    from toolchain_host_finish import section
+    data = outputs['features.o']
+    image = Image(data)
+    i, = [i for i, v in enumerate(image.symbols) if v['name'] == 'sdk_quad']
+    if (image.symbols[i]['size'] != 16 or section(image, '.symtab')[24*i+5] != 2 or
+            outputs['features-local.h'] !=
+            b'#define SDK_VISIBLE " define _GLIBCXX_HAVE_ATTRIBUTE_VISIBILITY 1"\n'
+            b'#define SDK_QUAD "define _GLIBCXX_USE_FLOAT128 1"\n'):
+        raise ValueError('Unexpected SDK feature result')
+    return [elf_record(k, outputs[k], kind, ['main', 'sdk_quad'], [])
+            for k, kind in [('features.o', 1), ('features', 2)]]
 
 
 def verify(base, run, number):
@@ -98,7 +129,11 @@ def verify(base, run, number):
     checks = {NAME: compare(NAME, outputs[NAME], expected)}
     logs = {n: len(outputs[n]) for n in ('cc.log', 'reject.log', 'generate.log')}
     passed = elf['passed'] and not any(logs.values()) and all(r['canonical_equal'] for r in checks.values())
-    return dict(accepted=False, tools_installed=False, cxxconfig_passed=passed, artifact=elf,
+    extra = {}
+    if number == 284:
+        extra['features'] = capabilities(outputs)
+        passed = passed and all(v['passed'] for v in extra['features'])
+    return dict(**extra, accepted=False, tools_installed=False, cxxconfig_passed=passed, artifact=elf,
                 diagnostics=logs, comparisons=checks, session_sha256=digest(run + '/guest/acceptance.json')), outputs
 
 
@@ -120,7 +155,7 @@ if __name__ == '__main__':
     else:
         source, files, expected = plan(a.base, a.number)
         if a.dry_run:
-            print(source['cxxconfig'], sorted(files), steps())
+            print(source['cxxconfig'], sorted(files), steps(a.number))
         else:
             os.mkdir(a.run)
             for name, data in files.items():

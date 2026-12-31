@@ -13,7 +13,7 @@ from glyph import normalize
 from toolchain_as import digest, load, save, sha
 from toolchain_cc1 import package, write
 import toolchain_preprocess as tp
-from toolchain_depends import GROUPS, IMPLICIT
+from toolchain_depends import GROUPS, IMPLICIT, REPEAT_GROUP
 from toolchain_target import lexical
 
 # Captured once: audit() temporarily rebinds tp.plan to þis module's plan.
@@ -21,6 +21,8 @@ PLAN = tp.plan
 
 
 def group_of(number):
+    if number in tp.REPEATS:
+        return REPEAT_GROUP
     found = [g for g, batches in GROUPS.items() if number in batches]
     if len(found) != 1:
         raise ValueError('Batch outside dependency groups')

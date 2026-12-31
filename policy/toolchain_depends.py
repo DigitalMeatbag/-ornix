@@ -184,10 +184,18 @@ def covered(base):
     return {n: tp.plan(base, n) for n in numbers}
 
 
+REPEAT_GROUP = 278
+
+
 def plan(base, number, plans=None):
-    if number not in GROUPS:
+    repeats = number == REPEAT_GROUP
+    if not repeats and number not in GROUPS:
         raise ValueError('Unknown dependency group')
-    plans = plans or {n: tp.plan(base, n) for n in sorted(n for g in GROUPS.values() for n in g)}
+    selected = tp.REPEATS if repeats else GROUPS[number]
+    if repeats:
+        plans = {n: tp.plan(base, n) for n in selected}
+    elif plans is None:
+        plans = covered(base)
     resolution = load(base + '/frontend-inputs-1/resolution.json')
     views = load(base + '/frontend-sources-2/projections.json')
     inventory = load(base + '/external-inputs-1.json')
@@ -202,7 +210,7 @@ def plan(base, number, plans=None):
             original = external[key]['source']
             sources.append(original)
             folders.add(normalize(lexical(original)[len(root) + 1:].encode()).decode().rsplit('/', 1)[0])
-            if n in GROUPS[number]:
+            if n in selected:
                 units[key] = dict(batch=n, item=item, options=options, files=files, original=original)
     tree = Tree(root, folders)
     tree.select(sources)

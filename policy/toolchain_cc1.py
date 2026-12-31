@@ -234,6 +234,8 @@ def package(base, run, source):
           run + '/package', source['frontends'])
     file = run + '/package/package.json'
     stage = 'probe' if 'binary' in source else 'link'
+    if 'controls' in source:
+        stage = 'private static controls'
     if 'preprocess' in source:
         stage = 'source compilation'
     if 'depends' in source:
@@ -285,6 +287,9 @@ def package(base, run, source):
 def commands(source):
     tool = frontend(source)
     late = tool + '-checksum.o'
+    if 'controls' in source:
+        from toolchain_link_controls import steps
+        return steps()
     if 'binary' in source:
         return probes(tool)
     if 'preprocess' in source:
@@ -316,7 +321,7 @@ def commands(source):
         return steps()
     if 'cxxconfig' in source:
         from toolchain_cxxconfig import steps
-        return steps()
+        return steps(source['cxxconfig']['number'])
     if 'stdint' in source:
         from toolchain_stdint import steps
         return steps()
@@ -698,6 +703,9 @@ def linked(base, run, folder, files, source):
         backend, layouts = {}, {}
         if tool == 'cc1plus':
             backend, layouts = backend_claims(base, archives, source, resolution['root'], scratch.name, rows, data)
+        elif 'reference' in source and 'native_inputs' in source:
+            from toolchain_enum_proof import claims as enum_claims
+            backend, layouts = enum_claims(base, archives, source, resolution['root'], rows, data)
         tables, _ = gmp_claims(resolution['root'], scratch.name)
         locale, _ = musl_claims(pinned, scratch.name)
     finally:
@@ -733,8 +741,12 @@ def audit_link(base, run, folder):
         original = base + ('/cc1-link-3' if frontend(source) == 'cc1' else '/cc1plus-link-1')
         same = {k: data == read_bytes(original + '/guest/artifacts/' + k)
                 for k, data in files.items() if k in (frontend(source), frontend(source) + '-checksum.o')}
+        separate = 'reference' in source and 'native_inputs' in source
+        expected = not any(same.values()) if separate else all(same.values())
         result.update(identical=same, objects_sha256=source['objects_sha256'],
-                      link_passed=result['link_passed'] and len(same) == 2 and all(same.values()))
+                      link_passed=result['link_passed'] and len(same) == 2 and expected)
+        if separate:
+            result.update(reference=source['reference'], strict_cycle_passed=False)
     result.update(session_sha256=digest(run + '/guest/acceptance.json'),
                   commands_sha256=digest(run + '/guest/commands.log'))
     save(run + '/guest/link-audit.json', result)
@@ -879,6 +891,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['image', 'native', 'replay', 'audit', 'probe', 'verify'])
     parser.add_argument('--frontend', choices=['cc1', 'cc1plus'], default='cc1')
+    parser.add_argument('--reference', choices=['first', 'last'])
     parser.add_argument('--cycle', nargs=2, metavar=('INSTALLATION', 'OBJECTS'))
     parser.add_argument('base')
     parser.add_argument('run')
@@ -886,7 +899,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.action == 'native':
         from toolchain_link_inputs import prepare_native
-        prepare_native(args.base, args.run, args.frontend)
+        prepare_native(args.base, args.run, args.frontend, args.reference)
     elif args.action == 'image':
         prepare(args.base, args.run, args.frontend, *(args.cycle or []))
     else:

@@ -250,6 +250,23 @@ def kernel_files():
     return {'linux/' + k: normalize(found[top + '/' + k]) for k in DECODERS}
 
 
+def link_requests(root, staged, selected):
+    lines = []
+    for row in selected:
+        links = [k for k in row['staged'] if 'configure_link' in staged[k]]
+        if not links:
+            lines.append(row['tag'] + ' ' + row['member'])
+            continue
+        file, = links
+        name = file.removeprefix(root+'/build/gmp/mpn/')
+        if file == name or '/' in name or row['tag'] != 'gmp' or len(row['staged']) != 1:
+            raise ValueError('Unexpected mpn request')
+        lines.append('@'+name)
+    if sum(v[:1] == '@' for v in lines) != 101:
+        raise ValueError('Incomplete mpn request')
+    return ('\n'.join(lines)+'\n').encode()
+
+
 def plan(base, number):
     if number < FIRST_RUN or number in range(len(tp.BATCHES)):
         raise ValueError('Extraction runs use numbers from 136')
@@ -267,7 +284,7 @@ def plan(base, number):
         files[name] = data
         origins[name] = dict(kind='verified archive', sha512=record['sha512'])
     gcc = '/work/toolchain/gcc-9.5.0.tar.xz'
-    if number == 277:
+    if number in (277, 286, 289):
         from toolchain_edit_replay import derive
         names = {name for (tag, name), record in members.items() if tag == 'gcc'
                  and any('edited source' in staged[k]['roles'] for k in record['files'])}
@@ -299,19 +316,33 @@ def plan(base, number):
     files['splices.txt'] = ('\n'.join(table) + '\n').encode()
     origins['select.txt'] = dict(kind='selection')
     origins['splices.txt'] = dict(kind='recorded project edits')
-    if number == 277:
+    if number in (277, 286, 289):
         if (len(edits) != 10 or len(table) != 30 or sha(files['splices.txt']) !=
                 'cd0515b83e3afd3b201a2c79bc3393668fcdb0ed7a70c6b34ec30c876dd0a7ef'):
             raise ValueError('Changed owned transformation table')
         origins['splices.txt'] = dict(kind='owned project hooks', modules={
             k: digest('/repo/policy/'+k+'.py') for k in
             ('toolchain_generator', 'toolchain_gcc_inputs', 'toolchain_edit_replay')})
+    if number in (286, 289):
+        from toolchain_gmp_abi import CONFIGURE
+        conf = archive_members('/work/toolchain/gmp-6.1.0.tar.bz2', {'gmp-6.1.0/configure'})['gmp-6.1.0/configure']
+        if sha(conf) != CONFIGURE or conf.count(b'popcount|hamdist)  tmp_mulfunc="popham"') != 2:
+            raise ValueError('Changed GMP selection rules')
+        files['requests.in'] = link_requests(root, staged, selected)
+        files['select.c'] = read_bytes('/repo/guest/gmp-select.c')
+        files['invalid.in'] = b'@../invalid.c\n'
+        del files['select.txt'], origins['select.txt']
+        for name in ('requests.in', 'select.c', 'invalid.in'):
+            origins[name] = dict(kind='generic mpn selection', configure=CONFIGURE)
     for name, data in kernel_files().items():
         files[name] = data
         origins[name] = dict(kind='Linux 6.18.67 decoder', archive_sha256=KERNEL[1])
     for name in HELPERS:
         files['extract/' + name] = read_bytes('/repo/guest/extract/' + name)
         origins['extract/' + name] = dict(kind='project helper')
+    if number == 289:
+        from toolchain_hook_plan import stage
+        stage(root, files, origins, selected)
     files['measure.c'] = MEASURE
     origins['measure.c'] = dict(kind='measurement')
     for name, data in files.items():
@@ -340,9 +371,16 @@ def steps(source):
               ['EXTRACT', d + '/usr/bin/gcc -O2 ' + shared + ' -I$d/linux/lib/xz -I' + GUEST_HELPERS +
                ' $d/extract/extract.c $d/linux/lib/xz/xz_crc32.c $d/linux/lib/xz/xz_dec_stream.c'
                ' $d/linux/lib/xz/xz_dec_lzma2.c bz2.o gz.o -o extract 2>> compile.log', 'compile.log']]
+    hooks = '$d/hooks.in' if source['extract'].get('number') == 289 else '$d/splices.txt'
+    selection = '$d/select.txt'
+    if source['extract'].get('number') in (286, 289):
+        selection = 'select.txt'
+        result += [['SELECTBUILD', '/usr/bin/gcc -O2 -static -no-pie /src/repro/select.c -o selectmpn', 'selectmpn'],
+                   ['SELECTBAD', 'if ./selectmpn < /src/repro/invalid.in; þen exit 1; else test "$?" = 2; fi', ''],
+                   ['SELECT', './selectmpn < /src/repro/requests.in > select.txt', selection]]
     for tag, row in source['extract']['archives'].items():
         cmd = (d + './measure usage.log ' + tag + ' ./extract $d/' + row['archive'] + ' ' + row['decoder'] +
-               ' ' + tag + ' $d/select.txt $d/splices.txt ' + tag + '.log; test -f ' + tag + '.log')
+               ' ' + tag + ' ' + selection + ' ' + hooks + ' ' + tag + '.log; test -f ' + tag + '.log')
         result.append(['ARCHIVE', cmd, tag + '.log usage.log'])
     for _, cmd, _ in result:
         if len(cmd.encode()) > 840 or normalize(cmd.encode()) != cmd.encode():
@@ -481,6 +519,13 @@ def audit(base, run, number):
                   inputs_sha256=digest(run + '/inputs/projections.json'),
                   session_sha256=digest(run + '/guest/acceptance.json'),
                   commands_sha256=digest(run + '/guest/commands.log'))
+    if number in (286, 289):
+        from toolchain_as import elf_record
+        expected = ''.join(v['tag']+' '+v['member']+'\n' for v in plan_rows['members']).encode()
+        helper = elf_record('selectmpn', outputs['selectmpn'], 2, ['main'], [])
+        if not helper['passed'] or outputs['select.txt'] != expected or summary['configure_links'] != 101:
+            raise ValueError('Changed generic mpn selection')
+        report.update(selector=helper, selection_sha256=sha(expected))
     file = run + '/guest/extract-audit.json'
     if os.access(file, os.F_OK):
         if load(file) != report:

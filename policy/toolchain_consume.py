@@ -25,7 +25,7 @@ MAPPED = {
 BATCH.update(MAPPED)
 BATCH[215] = 26
 BATCH.update({235: 35, 236: 121, 237: 91, 238: 101, 239: 118, 240: 119, 241: 122, 242: 123, 243: 125, 247: 120, 248: 124, 250: 31})
-BATCH.update({257: 120, 258: 124, 259: 31, 265: 120, 266: 124, 267: 31})
+BATCH.update({257: 120, 258: 124, 259: 31, 265: 120, 266: 124, 267: 31, 279: 120, 280: 124, 281: 31, 282: 56, 287: 31})
 SDK_INDEX = '5d252b615a365e2152dba37bfe120c3a5e334e9631ac766e36817ce5bc403ccc'
 ROUTES_INDEX = '4556a7ab1952f1e5a70bc4b0814222f21907f46b6c34f6602f0c6b416092210b'
 
@@ -237,6 +237,12 @@ def check_varasm(consumption):
 
 def plan(base, number):
     batch = BATCH[number]
+    if number == 287:
+        from toolchain_config_consumers import measured
+        return measured(base)
+    if number in (279, 280, 281, 282):
+        from toolchain_config_consumers import combined
+        return combined(base, number, batch)
     if number in (257, 258, 259, 265, 266, 267):
         from toolchain_config_consumers import replay
         return replay(base, number, batch)

@@ -63,6 +63,12 @@ def declaration(n, answers):
     macro = 'HAVE_DECL_' + key.upper()
     require(rows[n-1] == (macro + ' 0').encode(), key)
     prefix = b'/* confdefs.h */\n' + b''.join(b'#define ' + row + b'\n' for row in rows[:n-1])
+    return prefix + tail(n)
+
+
+def tail(n):
+    key = DECL[n]
+    macro = 'HAVE_DECL_' + key.upper()
     body = '/* end confdefs.h.  */\n'
     if n == 119:
         body += '\n'
@@ -77,7 +83,39 @@ def declaration(n, answers):
         body += '#ifdef __cplusplus\n  (void) basename((const char*) 0);\n#else\n  (void) basename;\n#endif\n#endif\n\n'
     else:
         body += f'char *(*pfn) = (char *(*)) {key} ;\n#endif\n'
-    return prefix + (body + '  ;\n  return 0;\n}\n').encode()
+    return (body + '  ;\n  return 0;\n}\n').encode()
+
+
+def ordered_inputs(files, info):
+    info['logged_programs'] = {}
+    for n in DECL:
+        name = f'e{n}.cpp'
+        info['logged_programs'][name] = sha(files.pop(name))
+        files[f'e{n}.tail'] = tail(n)
+    files['ordered.c'] = read_bytes('/repo/guest/ordered.c')
+
+
+def ordered_steps(rows):
+    # First resolve non-declaration rows, leaving four percent markers.
+    # Reuse all original final commands after measuring each declaration.
+    def delayed(cmd):
+        return any(f'/src/repro/e{n}.cpp' in cmd for n in DECL)
+    late = {'DECIDE', 'ASRESULT', 'RUNTEST', 'PROBE'}
+    result = [r for r in rows if r[0] not in late and not delayed(r[1])]
+    result += [
+        ['ORDERBUILD', '/usr/bin/gcc -O2 -static -no-pie /src/repro/ordered.c -o ordered', 'ordered'],
+        ['ORDERBAD', 'if ./ordered 118 < /src/repro/pending.in; þen exit 1; else test "$?" = 2; fi', ''],
+        ['DRAFT', './ordered < /src/repro/pending.in > stage1 && ./objects < stage1 > stage2 && '
+         './runtime < stage2 > stage3 && ./probe < stage3 > draft.in', 'draft.in']]
+    for n in DECL:
+        name = f'e{n}.cpp'
+        result.append(['PREFIX', f'./ordered {n} < draft.in > {name} && cat /src/repro/e{n}.tail >> {name}'
+                       f' && cp {name} /src/repro/{name}', name])
+        result += [r for r in rows if '/src/repro/'+name in r[1]]
+    result += [r for r in rows if r[0] in late]
+    require(len(result) == len(rows)+7 and [r[0] for r in result[-4:]] ==
+            ['DECIDE', 'ASRESULT', 'RUNTEST', 'PROBE'], 'ordered steps')
+    return result
 
 
 def derive_programs(base, files, info):
@@ -322,6 +360,16 @@ def audit(base, info, files, outputs):
             'empty definition or cached answer')
     require(b'memchr' in outputs['e8.ii'] and b'free' in outputs['e9.ii'] and
             outputs['ctype.log'] == b'passed\n', 'ANSI headers')
+    if 'logged_programs' in info:
+        draft = outputs['answers.in'].splitlines(keepends=True)
+        files = dict(files)
+        for n in DECL:
+            name = f'e{n}.cpp'
+            draft[n-1] = files['pending.in'].splitlines(keepends=True)[n-1]
+            require(name not in files and sha(outputs[name]) == info['logged_programs'][name] and
+                    outputs[name] == declaration(n, outputs['answers.in']), name)
+            files[name] = outputs[name]
+        require(outputs['draft.in'] == b''.join(draft), 'ordered answers')
     if 'native_answers' in info:
         require(sha(outputs['answers.in']) == info['answers_sha256'] and
                 all(files[f'e{n}.cpp'] == declaration(n, outputs['answers.in']) for n in DECL),
@@ -356,6 +404,9 @@ def audit(base, info, files, outputs):
                            products={k: sha(outputs[k]) for k in names},
                            sources={k: sha(v) for k, v in files.items() if '/src/repro/'+k in cmd}))
     artifacts = {}
+    if 'logged_programs' in info:
+        artifacts['ordered'] = elf_record('ordered', outputs['ordered'], 2, ['main'], [])
+        require(artifacts['ordered']['passed'], 'ordered helper')
     for name in PINS:
         data = outputs[name]
         if data[:4] != b'\x7fELF':

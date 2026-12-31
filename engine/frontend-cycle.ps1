@@ -4,7 +4,9 @@ param(
     [int[]]$Numbers = (0..19),
     [ValidateRange(1,20)][int]$Jobs = 4,
     [switch]$Links,
+    [switch]$Controls,
     [switch]$NativeInputs,
+    [ValidateSet('first','last')][string]$Reference,
     [switch]$Support,
     [switch]$Preprocess,
     [switch]$Depends,
@@ -69,26 +71,26 @@ if ($Smallgen -and ($Headers -or $Generate -or $Extract -or $Preprocess -or $Dep
 if ($SDKConfig -and ($CxxConfig -or $Stdint -or $GmpHeader -or $AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 172 -or $Attempt -lt 59)) {
     Write-Error 'Choose one SDK configuration run from 172, attempt 59 using native-pair-2'
 }
-if ($CxxConfig -and ($Stdint -or $GmpHeader -or $AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 170 -or $Attempt -lt 57 -or ($Numbers[0] -eq 276 -and $Attempt -lt 134))) {
+if ($CxxConfig -and ($Stdint -or $GmpHeader -or $AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 170 -or $Attempt -lt 57 -or ($Numbers[0] -eq 276 -and $Attempt -lt 134) -or ($Numbers[0] -eq 284 -and $Attempt -lt 141))) {
     Write-Error 'Choose one SDK generation run from 170, attempt 57 using native-pair-2'
 }
 if ($Stdint -and ($GmpHeader -or $AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -lt 168 -or $Attempt -lt 55)) {
     Write-Error 'Choose one stdint generation run from 168, attempt 55 using native-pair-2'
 }
-if ($GmpHeader -and ($AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -notin 166,249,275 -or $Attempt -lt 53 -or ($Numbers[0] -eq 249 -and $Attempt -lt 106) -or ($Numbers[0] -eq 275 -and $Attempt -lt 133))) {
+if ($GmpHeader -and ($AutoHost -or $Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or $Links -or $Support -or $Relink -or $Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or $Numbers[0] -notin 166,249,275,283 -or ($Numbers[0] -eq 283 -and $Attempt -lt 140) -or $Attempt -lt 53 -or ($Numbers[0] -eq 249 -and $Attempt -lt 106) -or ($Numbers[0] -eq 275 -and $Attempt -lt 133))) {
     Write-Error 'Choose one GMP substitution run 166/53, 249/106 or 275/133 using native-pair-2'
 }
 if ($AutoHost -and ($Wrapper -or $VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or
         $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or
         $Depends -or $Installation -ne 'native-pair-2' -or $Links -or $Support -or $Relink -or
-        $Attempt -lt 51 -or $Numbers.Count -ne 1 -or $Numbers[0] -notin 164,251,252,253,254,255,256,260,261,262,263,264,268 -or
+        $Attempt -lt 51 -or $Numbers.Count -ne 1 -or $Numbers[0] -notin 164,251,252,253,254,255,256,260,261,262,263,264,268,285 -or
         ($Numbers[0] -eq 251 -and $Attempt -lt 108) -or ($Numbers[0] -eq 252 -and $Attempt -lt 109) -or
         ($Numbers[0] -eq 253 -and $Attempt -lt 110) -or ($Numbers[0] -eq 254 -and $Attempt -lt 111) -or
         ($Numbers[0] -eq 255 -and $Attempt -lt 112) -or ($Numbers[0] -eq 256 -and $Attempt -lt 114) -or
         ($Numbers[0] -eq 260 -and $Attempt -lt 117) -or ($Numbers[0] -eq 261 -and $Attempt -lt 119) -or
         ($Numbers[0] -eq 262 -and $Attempt -lt 121) -or ($Numbers[0] -eq 263 -and $Attempt -lt 123) -or ($Numbers[0] -eq 264 -and $Attempt -lt 126) -or
-        ($Numbers[0] -eq 268 -and $Attempt -lt 131))) {
-    Write-Error 'Choose one configuration run 164/51, 251/108, 252/109, 253/110, 254/111, 255/112, 256/114, 260/117, 261/119, 262/121, 263/123, 264/126 or 268/131 using native-pair-2'
+        ($Numbers[0] -eq 268 -and $Attempt -lt 131) -or ($Numbers[0] -eq 285 -and $Attempt -lt 142))) {
+    Write-Error 'Choose one configuration run 164/51, 251/108, 252/109, 253/110, 254/111, 255/112, 256/114, 260/117, 261/119, 262/121, 263/123, 264/126, 268/131 or 285/142 using native-pair-2'
 }
 if ($Wrapper -and ($VersionHeader -or $Gtype -or $Consumers -or $AwkProbe -or $Recipe -or $MakeBuild -or
         $MakeProbe -or $Smallgen -or $Headers -or $Generate -or $Extract -or $Preprocess -or $Depends -or
@@ -124,6 +126,7 @@ $consumerAttempts = @{
     240 = 101; 241 = 101; 242 = 101; 243 = 101; 247 = 105; 248 = 105; 250 = 107
     257 = 116; 258 = 116; 259 = 116
     265 = 130; 266 = 130; 267 = 130
+    279 = 139; 280 = 139; 281 = 139; 282 = 139; 287 = 146
 }
 if ($Consumers -and ($AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or
         $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
@@ -161,6 +164,14 @@ if (($Support -or $Relink) -and ($Installation -ne 'native-pair-2' -or $Links -o
 }
 if ($Relink -and ($SupportAttempt -lt 1 -or $LinkAttempt -lt 1)) {
     Write-Error 'Specify audited support and link attempts'
+}
+if ($Controls -and ($Installation -ne 'native-pair-2' -or $Attempt -lt 145 -or
+        $Numbers.Count -ne 1 -or $Numbers[0] -ne 288 -or
+        @($PSBoundParameters.Keys | Where-Object { $_ -notin 'Installation','Numbers','Attempt','Controls','Jobs' }).Count)) {
+    Write-Error 'Choose private controls 288/145 using native-pair-2'
+}
+if ($Reference -and (!$NativeInputs -or $Attempt -lt 137)) {
+    Write-Error 'Choose private native inputs after attempt 136'
 }
 if ($NativeInputs -and (!$Links -or $Installation -ne 'native-pair-2')) {
     Write-Error 'Native inputs require cycle 2 links and native-pair-2'
@@ -214,7 +225,14 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:Rtl) {
+        if ($using:Controls) {
+            $runner = '/repo/policy/toolchain_link_controls.py'
+            $dest = "$base/controls-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest"
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" --audit
+            if (!([IO.File]::Exists("$using:repo/$dest/guest/controls.json"))) { Write-Error "Review $dest" }
+        } elseif ($using:Rtl) {
             $runner = '/repo/policy/toolchain_rtl.py'
             $dest = "$base/rtl-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest" $number
@@ -392,7 +410,8 @@ foreach ($number in $tasks) {
             if ($using:NativeInputs) {
                 $link = "$base/native-$number-link-$attempt"
                 $probe = "$base/native-$number-probe-$attempt"
-                Invoke-CycleStage $runner native "/$base" "/$link" --frontend $number
+                $extra = if ($using:Reference) { @('--reference', $using:Reference) } else { @() }
+                Invoke-CycleStage $runner native "/$base" "/$link" --frontend $number @extra
             } else {
                 Invoke-CycleStage $runner image "/$base" "/$link" --frontend $number --cycle $installed "/$using:index"
             }

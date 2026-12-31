@@ -68,3 +68,66 @@ def replay(base, number, batch):
     replace(selection, files, {HEADER: host(base, full), LIMB: native['build/./gmp/gmp.h']})
     selection['configuration'] = dict(baseline=run, index=pin, host=FULL if full else INDEX, gmp=ABI_INDEX)
     return source, files
+
+
+def combined(base, number, batch):
+    """Share sealed plans and producer audits across four private guests."""
+    from toolchain_reference import PIN
+    pins = manifest(base, 'continuation-77.json', PIN)['sha256']
+    producers = manifest(base, 'headers-77.json', pins['headers-77.json'])['runs']
+    prior = {279: 'consume-265-130', 280: 'consume-266-130',
+             281: 'consume-267-130', 282: 'consume-182-69'}[number]
+    key = prior + '/inputs/projections.json'
+    pin = '5ea92da4d76caa0e02784d84af9c382c9745bafd1d95d29b1e2126676503f77e' if number == 282 else pins[key]
+    source = manifest(base, key, pin)
+    files = {r['file']: pinned(base+'/'+prior+'/inputs/'+r['file'], r['sha256']) for r in source['projections']}
+    selection = source['consumption']
+    if selection['batch'] != batch or set(selection['used']) != set(source['preprocess']):
+        raise ValueError('Changed configuration group')
+    sdk, = [k for k in files if k.split('/')[-2:] == ['bits', 'c++config.h']]
+    for target, producer in [(HEADER, 'autohost-268-131'), (LIMB, 'gmp-header-275-133'), (sdk, 'cxxconfig-276-134')]:
+        name = target.split('/')[-1]
+        artifact = producer + '/guest/artifacts/' + name
+        data = pinned(base+'/'+artifact, pins[artifact])
+        if (producers[producer]['outputs'][name] != sha(data) or
+                producers[producer]['session'] != pins[producer+'/guest/acceptance.json']):
+            raise ValueError('Changed producer')
+        projected = project(files[target], data)
+        files[target] = projected
+        selection['targets'][target] = dict(product=name, artifact=artifact, native_sha256=sha(data),
+                                            prefix_bytes=len(projected)-len(data), projected_sha256=sha(projected))
+        for unit, item in source['preprocess'].items():
+            if target not in item['dependencies']:
+                raise ValueError('Missing configuration dependency ' + unit)
+            selection['used'][unit] = sorted(set(selection['used'][unit]) | {name})
+    selection['configuration'] = dict(baseline=prior, plan=pin, index=PIN)
+    return source, files
+
+
+PROBES = {
+    'auto-host.h': ('autohost-285-144', 'autohost', 'c5811045dafb4cd5033286544a5b8a7cf4c98cf07498522e9b44be3a124e5fc4'),
+    'gmp.h': ('gmp-header-283-140', 'gmp_header', 'e40437489b74e5eeadce2503f95baf027ed7de39a8341b8064991ee8d79ac207'),
+    'c++config.h': ('cxxconfig-284-141', 'cxxconfig', '8146b16cc92c6452a8f5dfcdfb51b2e42cabbbf834e7fd2a3b954176f0c201ae')}
+
+
+def measured(base):
+    source, files = combined(base, 281, 31)
+    selection = source['consumption']
+    projections = {v['file']: v for v in source['projections']}
+    for name, (producer, kind, pin) in PROBES.items():
+        folder = producer+'/guest/'
+        report = manifest(base, folder+kind+'-audit.json', pin)
+        session = manifest(base, folder+'acceptance.json', report['session_sha256'])
+        target, = [k for k, v in selection['targets'].items() if v['product'] == name]
+        row = selection['targets'][target]
+        artifact = folder+'artifacts/'+name
+        data = pinned(base+'/'+artifact, session['artifacts'][name])
+        if (not report[kind+'_passed'] or report['accepted'] or report['tools_installed']
+                or sha(data) != report['comparisons'][name]['canonical']
+                or (sha(data) != row['native_sha256']) != (name == 'gmp.h')):
+            raise ValueError('Changed native configuration')
+        files[target] = files[target][:row['prefix_bytes']] + data
+        projections[target]['sha256'] = sha(files[target])
+        row.update(native_sha256=sha(data), projected_sha256=sha(files[target]), artifact=artifact)
+    selection['configuration']['probes'] = {k: v[2] for k, v in PROBES.items()}
+    return source, files
