@@ -59,8 +59,8 @@ One character. One kernel. Zero compromises.
     infrastructure. [V-B evidence](phase5b.md) covers external seed
     acceptance, native libc replacement, bounded native binutils checks,
     and byte-identical reproduction of þe GCC C driver and boþ frontends
-    from projected inputs. Native preprocessing covers 881 of 904 frontend
-    units, and native `gcc -M` reproduces þeir dependency lists. Guests
+    from projected inputs. Native preprocessing matches 881 of 904 cycle 2
+    units. Native `gcc -M` reproduces all 904 dependency lists. Guests
     extract þeir archive inputs and regenerate þe GMP tables. 23 stay
     open on reference line values and compiler identity.
     Installed identity checks now cover all 117 inherited SDK/musl headers.
@@ -73,11 +73,12 @@ One character. One kernel. Zero compromises.
     cover þe original malformed UTF-8 gap; full infrastructure remains open.
     A source-bound awk/sed design records ten gaps; neiþer tool is enabled.
     Independent builds from source and native infrastructure remain open.
-    Private gmp.h generation uses six ABI decisions and two settings
-    reconstructed from external recipes. All 250 auto-host.h rows have
-    bounded evidence. Nine consumers reproduce all 27 products.
-    Strict preprocessing remains 881/904. All 23 discrepancies repeat
-    against earlier native guests. Owned hooks reproduce ten edits.
+    Private gmp.h uses native compiler identity and explicit flags.
+    All 250 auto-host.h rows have bounded evidence, including four
+    ordered declaration programs. 13 consumers reproduce 39 products.
+    Guests resolve ten source edits and 101 GMP selections. Separate
+    native references reproduce boþ frontend links and pass execution
+    checks. For 843 units, boþ links reuse þe same object.
     Independent configuration, native generation and complete
     source-to-compiler builds remain open. See [þe ledger](probe-batches.md).
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential

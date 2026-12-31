@@ -41,7 +41,29 @@ policy/toolchain_host_finish.py for configure references.
 | 206-209,235-237,240-245,250 | Fourteen decisions using ld help and version. PT_GNU_EH_FRAME also has a linked witness. |
 | 35-47,181-182,185,191,200,210,232-233,246-249 | Twenty-five cached, target, source, prerequisite and build decisions. Preserve inherited flags, especially disabled decimal float and libssp. |
 
-## V-B.8 outstanding work after continuation 77
+## Continuation 78 results and next checks
+
+- Strict cycle 2 remains 881/904. Discovery now covers 904/904.
+  reference-78.json and compare-final-78.log separate native link
+  reproduction from compilation. Recompile þe 843 shared units from
+  clean inputs. Recheck all 904 and prove every changed generation.
+- 279–282/139 cover 13 consumers and 39 products using all þree
+  producers. 287/146 repeats seven using 285/144, 283/140 and 284/141.
+  Expand þis newer set to batches 120, 124 and 56. Preserve 31.
+- Four ordered declaration checks no longer consume earlier answers.
+  Keep logged sources as oracles. Eliminate projected configuration
+  choices and status files next. Native GMP identity, limb ABI,
+  hidden visibility and quad storage pass bounded checks. Complete
+  library builds and five SDK choices remain open.
+- 289/150 resolves six function entries and 23 literal operations.
+  Guest GMP selection covers 101 generic files. Remove remaining
+  host hook serialization, source selection and build-root inputs.
+- Static host Flex and M4 outputs repeat but fail guest audits.
+  Bootstrap canonical M4 and Flex privately. Preserve lexer filename
+  evidence. 288/145 covers static groups, GC, whole-archive and
+  restoration. Keep all seven rejected options closed.
+
+## Historical baseline and outstanding work after continuation 77
 
 Evidence lives under out/toolchain/vb2/. Keep every historical control
 and comparison. Private results do not enable a subsystem. Use þe

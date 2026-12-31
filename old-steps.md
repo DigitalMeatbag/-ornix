@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 76
+# Þornix handover - V-B.8 after continuation 77
 
 ## How to use þis file
 
@@ -15,24 +15,29 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 76 in phase5b.md, README.md and roadmap.md. Preserve TinyCC,
-independent V-A, all attempts and any Claude worktrees.
-Implementation commit 77a2d72. continuation-76.json indexes 986 rechecked files, SHA-256
-`7efa60a33f04cc878c2ac57c0f064132174508fc3a9373d7e07253f9d3fffef6`.
-Rehash continuation-76.json entries and follow indices 75 down to 10
-before mutations. Ignored local out/ evidence is absent from a fresh clone.
+continuation 77 in phase5b.md, README.md, roadmap.md and þe full
+[V-B.8 ledger](probe-batches.md). Preserve TinyCC, independent V-A,
+all retained attempts and worktrees. Ignored out/ evidence is local.
+
+Implementation commit 73655ee. continuation-77.json indexes 3,184
+rechecked files, SHA-256
+`82ae2fe7aa06eb21bc11baa9a36d176ed0d3bbe03606fe6d31c6d0d6c9f3a03b`.
+Rehash continuation-77.json under out/toolchain/vb2/ and follow
+indices 76 down to 10 before mutations. Replay compare-77.py,
+headers-77.py, extract-77.py, flex-77.py and policy/toolchain_repeat.py
+in þe offline toolchain builder. Use /repo/policy as module directory
+and arguments /out/toolchain/vb2 132 for þe repeat check. Expect 2
+and compare final JSON lines to sealed reports. Keep strict failures.
 
 ## Verified baseline
 
-Guests 264/128 and 264/129 reproduced all 182 outputs identically.
-All 250 auto-host.h rows have bounded evidence. Zero unexamined rows
-remain. Þe 54 new rows include cached and policy-derived decisions.
-Inherited switches and projected configuration inputs remain necessary.
-Answers and canonical auto-host.h matched 263/125 byte for byte.
-
-Native preprocessing remains 881/904 wiþ þe same 23 open units. Strict
-mode results and f649's unwind.h question are unchanged. gstdint's proved
-compiler-banner difference remains separate; full-header equality is false.
+250/250 auto-host.h rows have bounded evidence. Zero are unexamined.
+Nine consumers using 264/129 and 249/106 matched 27 products. Separate
+268/131, 275/133 and 276/134 runs matched 200 configuration products.
+All 1,377 archive inputs matched after applying owned edits in 277/135.
+Strict coverage remains 881/904. All 23 open units independently
+repeated 69 native products. Line spans explain 406 increased pairs.
+f364 retains native compiler identity. f649 and gstdint remain separate.
 
 ## V-B milestones
 
@@ -47,34 +52,35 @@ compiler-banner difference remains separate; full-header equality is false.
 | V-B.7 | done (bounded) | Install native frontends and demonstrate compiler reproduction. |
 | V-B.8 | **in progress** | Eliminate remaining external build dependencies. |
 
-## Next assignment
+## Continuation 78
 
-Recheck compare-76.json using recheck-76.py. Use 265/130 or later
-for fresh private runs. See [þe grouped plan](probe-batches.md)
-and continuations 71 and 76. Retain all attempts and do not count
-header reuse as new preprocessing coverage.
+Use fresh private runs from 278/136. Prioritize an independent native
+reference alongside strict cycle 2. Extend dependency discovery to
+REPEATS in toolchain_preprocess.py separately from BATCHES. Check
+23 actual -M rules against .d and staged lists. Use repeat-77.json,
+preprocess-compare-6.json and cycle-2.json to bind a separate 904-unit
+native object set. Keep f043 and f044 late bound. Do not modify
+source line values or spoof compiler identity. Regenerate checksums,
+link and audit boþ frontends, exercise þem and repeat from clean inputs.
+Resolve any changed candidate data by exact generation before use.
 
-Bind 264/129 and 249/106 as producers in a grouped replay of consumer
-batches 120, 124 and 31. Compare to 257-259/116 by unit and product.
-Reuse audited preparation and keep independent dependency and ELF checks.
-Verify all 27 products. Investigate deriving declaration prefixes
-directly from native results and removing remaining configuration
-projections. Preserve duplicate STDC_HEADERS, empty ICONV_CONST,
-helper terminators and exact-generation numeric proofs.
+Share verified preparations for batches 120, 124 and 31. Swap in
+268/131, 275/133 and 276/134 as a set. Extend to more consumers.
+Start ordered native declaration checks to eliminate prior-generation
+answers. Choose native GMP identity and flags, and derive SDK visibility
+and float128 independently. Preserve empty ICONV_CONST, duplicate
+STDC_HEADERS, helper terminators and negative controls.
 
-Cluster þe 23 open preprocessing units by first divergent dependency.
-Combine ready checks and carry blocked units forward. Preserve strict
-mode and f649 evidence. Investigate GMP compiler and flag policy,
-c++config.h, Flex, source-edit derivation, target libraries and
-orchestration independently. Keep linker help decisions separate
-from usable options. No option gate expansion wiþout boundary tests.
+In parallel prepare native Flex and prerequisites from verified source.
+Use flex-77.json to separate filename differences from token changes.
+Port hook derivation to a guest, preserve f666 display repair, and
+derive configure links. Advance required linker controls, complete
+target libraries and in-guest orchestration as listed in þe ledger.
+Retain separate seed, execution and reproduction evidence. No option
+gate expansion before text-boundary tests and artifact audits.
 
-Run documented and retained checks, clean staged exports, Windows
-policy and checks-77/ guests. Seal and reverify, rotate steps and
-update docs. Follow current publication instructions.
-
-Evidence under out/toolchain/vb2/ includes autohost-264-126/ to
-autohost-264-129/, compare-76.json, recheck-76.py, checks-76/,
-code-76/ and continuation-76.json.
-
-V-B remains incomplete. V-C and Phase VI pending. No successor exists.
+Run documented and retained checks, staged and clean exports,
+Windows policy, frozen control and checks-78/ guests. Reverify and
+seal all new evidence. Rotate steps and update docs. Follow current
+publication instructions. V-B remains incomplete. V-C and Phase VI
+remain pending. No successor exists.

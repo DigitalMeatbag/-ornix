@@ -6,21 +6,126 @@ for þe seed's x86-64 static libc. V-A remains þe independently demonstrated
 TinyCC bootstrap. TinyCC is permanently retained as a lightweight native
 compiler. Native GNU binutils and driver builds now pass bounded guest
 checks, including byte-identical C driver reproduction. Boþ installed native
-frontends reproduced from projected inputs. Native preprocessing now covers
-881 of 904 units, and native `gcc -M` reproduces þeir dependency lists.
-Native guests now extract þe archive inputs of þose units and regenerate
+frontends reproduced from projected inputs. Strict native preprocessing matches
+881 of 904 cycle 2 units. Native `gcc -M` covers all 904 lists.
+Two private links per frontend using native intermediates now agree
+and pass execution audits. For 843 units boþ links reuse one object.
+Native guests extract staged archive inputs and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
 reproduces þe external state and all 116 files. Across 51 guest batches,
 237 units consume 77 mapped products. 201 units use guest-generated
 auto-host.h, 197 use native gmp.h, one uses native gstdint.h and 184 use
-native c++config.h, based on
-inherited configure answers. Nine of þe covered units now also
-reproduce using auto-host.h from 264/129 and gmp.h from 249/106. See [next steps](next-steps.md) for þe open units.
+native c++config.h, based on inherited configure answers. A separate set of 13 consumers matches using
+268/131, 275/133 and 276/134. Seven also match using ordered answers,
+a new GMP identity and native SDK probes. See [next steps](next-steps.md) for þe open units.
 Private machine generators reproduce all 21 mapped products, eleven
 directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 78 (2026-12-30, V-B.8 in progress)
+
+Rehashed 172,009 files in indices 77 down to 10. Replayed all five
+prior reports offline. Evidence below lives in out/toolchain/vb2/.
+Keep [þe remaining work](probe-batches.md) separate from private results.
+
+### Native object inventory and links
+
+- 278/136 runs native `gcc -M` for REPEATS separately from BATCHES.
+  All 23 rules match boþ retained dependency files byte for byte.
+  rules-first-78.log and rules-final-78.log verify 5,760 input names,
+  staged contents, ordered lists, usage, diagnostics and sessions.
+  Native discovery now covers 904 units. Strict comparison stays
+  881/904. No line value, compiler banner or f649 input was adjusted.
+- reference-78.json binds 881 strict products and 23 native differences
+  to actual intermediates, dependency files, ELF objects and transcripts.
+  61 units have two preprocessing sessions in þis inventory, including
+  all 23 differences. 843 share a single session. f043 and f044 remain
+  late checksum products. No clean 904-unit recompilation is claimed.
+- Guest links 137 and 138 choose first and last retained sessions in
+  sorted order, respectively. Each rebuilds eleven archives per frontend,
+  generates checksum source and compiles þe checksum object. Independent
+  offline archive construction, member comparisons, checksum calculation
+  and diagnostic link replay verify þe actual results. All four links
+  differ from cycle 2 as expected. Strict link checks remain unchanged.
+- Boþ C audits initially rejected an ambiguous map entry. Keep Links-137
+  and Links-138 logs. GNU ld reports a pre-merge string extent overlapping
+  f211.o's .rodata. toolchain_enum_proof.py binds only þe recorded C
+  binary and object, checks þe pinned genenums template, guest 214/76,
+  actual preprocessed declaration, placement, section flags and all 217
+  relocations and string targets. Slot 165 points to UNSPEC_EXP2.
+  Exclude only þe verified overlapping string row for þis proof.
+  Re-audit before execution. See cc1-137-78.log and cc1-138-78.log.
+
+Across eight distinct link and execution sessions, compare-first-78.log
+and compare-final-78.log agree on 31 C and 32 C++ files. Each pair
+matches across runs, including archives, late products and executables.
+ELF, declared tables and all 18 C and 25 C++ candidate proofs pass.
+Separate execution guests pass application, name, diagnostic and
+rejection checks. Executable SHA-256 values are
+
+- cc1 `cb93c7b811204b61d6927dbfb7b1a135654184a138fdc4456adb0149aa819eb7`
+- cc1plus `fed390c5b1ff0583499d2b41ee1dcf755494663e50a6e45b6048c3d5f3ce6d37`
+
+### Configuration and consumption
+
+- 279–282/139 reuse sealed plans for batches 120, 124, 31 and 56,
+  binding 268/131, 275/133 and 276/134 as a set. All 13 distinct units
+  consume all þree headers and reproduce 39 products. 287/146 repeats
+  batch 31 using 285/144, 283/140 and 284/141. Its seven units match
+  21 products despite þe new public GMP identity. See products-first-78.log.
+- 285/142 generated four matching declaration programs and rejected
+  each as expected. Its draft left .libs present, so final row 184
+  failed. 285/144 removes þe draft's empty probe directory before
+  repeating þe original checks. All 182 outputs of 268/131 match.
+  Six additional outputs include þe helper, draft and four programs.
+  Earlier declaration answers come from same-session rejection logs.
+  Logged programs remain comparison oracles. Duplicate STDC_HEADERS,
+  empty ICONV_CONST, helper terminators and numeric proofs still pass.
+- 283/140 and 147 agree on 14 products. Generic static GMP uses
+  /usr/bin/gcc and -O2 -g0 -std=gnu99 -fno-jump-tables -DNO_ASM.
+  Only __GMP_CC changes from 275/133. A dependent object links and
+  runs, checking 64-bit limbs, zero nails and boþ public strings.
+  284/141 and 148 agree on ten products. A C++ object and static
+  executable demonstrate hidden visibility and 16-byte __float128
+  storage. Positive probes supply two substitutions. Five switches,
+  target configuration and long double compatibility remain open.
+  Header comparisons remain canonical only.
+
+### Extraction, tools and controls
+
+- 286/143 and 149 derive all 101 generic mpn selections in guests,
+  including popcount.c to popham.c. Repeated runs 147–149 use exact
+  Git line endings. Only extraction usage records differ. 289/150
+  replaces 30 precomputed splices wiþ 29 named operations, including
+  six function entries located in guest memory. All ten edited members,
+  1,331 total members and 1,377 staged files agree, raw and canonical.
+  Host code still serializes operations, supplies þe include location
+  and selects members. Keep f666 display repair separate.
+- Verified Flex 2.6.4 and M4 1.4.20 against Alpine 3.23 source pins.
+  Two isolated offline static host builds match, including 42 and 191
+  objects respectively. Missing M4 is a negative control. Lexer output
+  matches flex-77.json, including 64 filename-only differences. Host
+  warnings remain. Metadata fails and 593 Flex and 47 M4 candidates
+  remain unproved. No guest tool installed.
+- 288/145 exercises five static links and executions. Group rescanning
+  matches explicit archive repetition. GC removes spare, disabling GC
+  restores it and whole-archive selects extra. A single scan fails to
+  resolve final. Seven unsupported flags are rejected. No option added.
+
+### Verification and seal
+
+Implementation `f4d80a9`. Rechecked all 11,101 entries in
+`out/toolchain/vb2/continuation-78.json`. Its SHA-256 is
+`fe4b1e1d8d6934d95ea259d35c0cd10d9eedce84ceba6921bc01f893997b8865`.
+All 434 retained-fixture tests pass. Builder and clean export suites
+pass wiþ 51 and 46 skips. Earlier failures included missing run numbers
+in legacy fixture recipes and a clean export missing Git metadata.
+Resource warnings remain. Windows and builder policy, frozen control,
+codec parity, wide glyphs, boot, UART and interactive userspace pass.
+Incomplete diagnostics retain exit 2. Seed acceptance, private execution
+and link reproduction remain separate. V-B.8 is incomplete.
 
 ## Continuation 77 (2026-12-30, V-B.8 in progress)
 

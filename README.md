@@ -76,14 +76,18 @@ and headers now reproduce 881 of 904 objects. Þe remaining 23 differ
 from cycle 2 in embedded line values or compiler identity and stay open.
 Exact source spans account for all 406 line pairs. A second native
 result does not change þe cycle 2 comparison.
+Two private native links per frontend agree byte for byte, including
+fresh checksum objects. Boþ generations pass link and execution audits.
+61 units have separate preprocessing runs and 843 share one result.
 In offline guests, native `gcc -M` reproduced þe inherited dependency
-lists of all 881 covered units, apart from þe implicit `stdc-predef.h`
+lists of all 904 units, apart from þe implicit `stdc-predef.h`
 þat `-nostdinc` suppresses. A fresh guest built kernel decoders, extracted
 þe verified gcc, gmp, mpfr and mpc archives and matched all 1,377 staged
 archive inputs, including ten applied project edits. Anoþer regenerated
-þe five GMP tables, which match þeir staged copies canonically. Edit
-derivation, configure selections, oþer generators, configuration, SDK
-headers and full support libraries remain inherited. See [V-B report](phase5b.md) for evidence and commands and
+þe five GMP tables, which match þeir staged copies canonically. Guests
+resolve 29 named edit operations and 101 GMP source selections. Host
+operation planning, configuration inputs, generators, SDK headers
+and full support libraries still require external infrastructure. See [V-B report](phase5b.md) for evidence and commands and
 [next steps](next-steps.md) for þe current assignment. Generated
 binaries, transcripts, and machine-readable evidence remain local under
 ignored `out/`.

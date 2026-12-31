@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 77
+# Þornix handover - V-B.8 after continuation 78
 
 ## How to use þis file
 
@@ -15,29 +15,36 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 77 in phase5b.md, README.md, roadmap.md and þe full
-[V-B.8 ledger](probe-batches.md). Preserve TinyCC, independent V-A,
-all retained attempts and worktrees. Ignored out/ evidence is local.
+continuation 78 in phase5b.md, README.md, roadmap.md and
+[þe ledger](probe-batches.md). Preserve TinyCC, independent V-A,
+every retained attempt and worktree. Ignored evidence under
+out/toolchain/vb2/ is local. Never overwrite retained sessions.
 
-Implementation commit 73655ee. continuation-77.json indexes 3,184
-rechecked files, SHA-256
-`82ae2fe7aa06eb21bc11baa9a36d176ed0d3bbe03606fe6d31c6d0d6c9f3a03b`.
-Rehash continuation-77.json under out/toolchain/vb2/ and follow
-indices 76 down to 10 before mutations. Replay compare-77.py,
-headers-77.py, extract-77.py, flex-77.py and policy/toolchain_repeat.py
-in þe offline toolchain builder. Use /repo/policy as module directory
-and arguments /out/toolchain/vb2 132 for þe repeat check. Expect 2
-and compare final JSON lines to sealed reports. Keep strict failures.
+Implementation commit f4d80a9. continuation-78.json indexes 11,101 files.
+Its SHA-256 is
+`fe4b1e1d8d6934d95ea259d35c0cd10d9eedce84ceba6921bc01f893997b8865`.
+Verify every entry and follow indices 77 down to 10 before mutations.
+Replay compare-78.py and products-78.py from þe evidence directory
+using policy as module directory. Compare final JSON lines to
+compare-final-78.log and products-final-78.log. Replay
+policy/toolchain_reference.py and policy/toolchain_reference_checks.py
+in þe offline builder using /out/toolchain/vb2 as base and 136 as
+þe second argument for dependency checks. Expect exit 2. Compare to
+reference-78.json and rules-final-78.log. Preserve negative controls.
 
 ## Verified baseline
 
-250/250 auto-host.h rows have bounded evidence. Zero are unexamined.
-Nine consumers using 264/129 and 249/106 matched 27 products. Separate
-268/131, 275/133 and 276/134 runs matched 200 configuration products.
-All 1,377 archive inputs matched after applying owned edits in 277/135.
-Strict coverage remains 881/904. All 23 open units independently
-repeated 69 native products. Line spans explain 406 increased pairs.
-f364 retains native compiler identity. f649 and gstdint remain separate.
+904/904 dependency lists, strict cycle 2 still 881/904. All 23
+differences repeat independently. Native links 137 and 138 match
+for C and C++ and pass separate execution checks. Of 904 objects,
+843 are shared between runs. Late checksum products remain separate.
+C audit recovery and exact pointer proof are in phase5b.md.
+
+13 consumers match 39 products. Seven repeat using ordered guest
+declarations, native GMP identity and two SDK feature probes.
+289/150 matches 1,377 staged files using 29 named operations.
+288/145 verifies bounded static linker behavior. Flex and M4
+repeat only on þe host and fail guest artifact gates.
 
 ## V-B milestones
 
@@ -52,35 +59,30 @@ f364 retains native compiler identity. f649 and gstdint remain separate.
 | V-B.7 | done (bounded) | Install native frontends and demonstrate compiler reproduction. |
 | V-B.8 | **in progress** | Eliminate remaining external build dependencies. |
 
-## Continuation 78
+## Continuation 79
 
-Use fresh private runs from 278/136. Prioritize an independent native
-reference alongside strict cycle 2. Extend dependency discovery to
-REPEATS in toolchain_preprocess.py separately from BATCHES. Check
-23 actual -M rules against .d and staged lists. Use repeat-77.json,
-preprocess-compare-6.json and cycle-2.json to bind a separate 904-unit
-native object set. Keep f043 and f044 late bound. Do not modify
-source line values or spoof compiler identity. Regenerate checksums,
-link and audit boþ frontends, exercise þem and repeat from clean inputs.
-Resolve any changed candidate data by exact generation before use.
+Use fresh private selectors from 290/151. Start by grouping þe 843
+units having only one retained run. Audit each source and dependency
+edge against native discovery. Prioritize overlapping generated inputs
+and independent small batches. Track unique repeated units. Ingest
+new audited objects in a separate immutable generation. Keep f043 and
+f044 late bound, all compiler identity and line differences intact,
+and f649 and gstdint controls separate. Repeat independent links and
+probes when coverage permits. Preserve exact-generation proofs.
 
-Share verified preparations for batches 120, 124 and 31. Swap in
-268/131, 275/133 and 276/134 as a set. Extend to more consumers.
-Start ordered native declaration checks to eliminate prior-generation
-answers. Choose native GMP identity and flags, and derive SDK visibility
-and float128 independently. Preserve empty ICONV_CONST, duplicate
-STDC_HEADERS, helper terminators and negative controls.
+Expand 287/146 to batches 120, 124 and 56. Remove remaining status,
+logs and external roots from ordered configuration and hook selection.
+Preserve empty ICONV_CONST, duplicate STDC_HEADERS, negative controls
+and f666 display repair. Verify complete native GMP and SDK choices.
 
-In parallel prepare native Flex and prerequisites from verified source.
-Use flex-77.json to separate filename differences from token changes.
-Port hook derivation to a guest, preserve f666 display repair, and
-derive configure links. Advance required linker controls, complete
-target libraries and in-guest orchestration as listed in þe ledger.
-Retain separate seed, execution and reproduction evidence. No option
-gate expansion before text-boundary tests and artifact audits.
+Use lexer-static-78.log and lexer-repeat-78.log to inventory native M4
+and Flex prerequisites. Keep raw tool artifacts outside guests until
+source ingestion, filenames, actual symbols, data and output audits pass.
+Advance required linker and library controls and in-guest orchestration.
+Do not expand option gates on help evidence.
 
-Run documented and retained checks, staged and clean exports,
-Windows policy, frozen control and checks-78/ guests. Reverify and
-seal all new evidence. Rotate steps and update docs. Follow current
-publication instructions. V-B remains incomplete. V-C and Phase VI
-remain pending. No successor exists.
+Run retained, builder and clean staged checks, frozen control, Windows
+policy and checks-79/ guests. Reverify and seal evidence, rotate steps,
+update docs and follow current publication instructions. Keep seed
+acceptance, native execution and reproduction separate. V-B remains
+incomplete. V-C and VI remain pending. No successor exists.
