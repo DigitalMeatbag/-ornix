@@ -36,19 +36,31 @@ def selection(base, tool):
 
 
 REFERENCE = '683c358c04ab45a41f46d6452ccc5fd233c12d602b00d1946e38bfa545314547'
+SECOND = 'f6cb062859ec2cfb20c971c3ed2e8780f351a3b0a70aadc751459a68e31bfd66'
 
 
 def reference(base, source, side):
     from toolchain_reference import read
-    if side not in ('first', 'last'):
+    if side not in ('first', 'last', 'packed-first', 'packed-second'):
         raise ValueError('Unknown native selection')
     objects = read(base + '/reference-78.json', REFERENCE)['objects']
-    source.update(reference=side, objects_sha256=REFERENCE)
+    second = side == 'packed-second'
+    if second:
+        group = read(base+'/reference-79.json', SECOND)
+        if group['reference'] != REFERENCE or group['repeated'] != 904 or group['strict'] != 881:
+            raise ValueError('Changed compilation generation')
+        for key, row in objects.items():
+            pair = group['objects'][key]
+            if (min(row['sessions']) != pair['first'] or row['products'] != pair['products'] or
+                    row['strict'] != pair['strict'] or pair['first'] == pair['second']):
+                raise ValueError('Changed compilation pair')
+        objects = group['objects']
+    source.update(reference=side, objects_sha256=SECOND if second else REFERENCE)
     for item in source['members'].values():
         key = item['projection']
         row = objects[key]
         name = key.split('.')[0] + '.o'
-        run = sorted(row['sessions'])[0 if side == 'first' else -1]
+        run = row['second'] if second else sorted(row['sessions'])[-1 if side == 'last' else 0]
         if row['strict'] != (item['sha256'] == row['products'][name]):
             raise ValueError('Changed strict relationship')
         for k in ('audit_sha256', 'usage', 'peak_bytes', 'basis'):
@@ -99,12 +111,22 @@ def prepare_native(base, run, tool, side=None):
     write(folder + '/linksum.c', generator(source['checksum_args']))
     write(folder + '/checksum-options', ('/usr/bin/gcc ' + source['flags'] + ' -lstdc++ -lm\n').encode())
     source['projections'] = [dict(file=k, sha256=digest(folder + '/' + k)) for k in sorted(os.listdir(folder))]
+    if side in ('packed-first', 'packed-second'):
+        from toolchain_pack import enable
+        from toolchain_frontend_guest import MEASURE
+        files = {'measure.c': MEASURE}
+        source['projections'].append(dict(file='measure.c', sha256=sha(MEASURE)))
+        enable(base, source, files)
+        for name, data in files.items():
+            write(folder+'/'+name, data)
     save(folder + '/projections.json', source)
     package(base, run, source)
 
 
 def steps(source):
     result = []
+    if source.get('reference') in ('packed-first', 'packed-second'):
+        result.append(['MEASURE', '/usr/bin/gcc -O2 /src/repro/measure.c -o measure', ''])
     for lib, names in source['archives'].items():
         for i in range(0, len(names), 90):
             cmd = 'cd /src/repro && /usr/bin/ar rcsD ' + lib + ' ' + ' '.join(names[i:i+90])
@@ -128,6 +150,10 @@ def verify_products(base, run, source, files):
     expected = {v['projection'].split('.')[0] + '.o': v['sha256'] for v in source['members'].values()}
     expected['linksum.c'] = sha(generator(source['checksum_args']))
     expected['checksum-options'] = sha(('/usr/bin/gcc ' + source['flags'] + ' -lstdc++ -lm\n').encode())
+    if source.get('reference') in ('packed-first', 'packed-second'):
+        from toolchain_pack import BINARY
+        from toolchain_frontend_guest import MEASURE
+        expected.update({'measure.c': sha(MEASURE), 'pack.bin': BINARY})
     if expected != {v['file']: v['sha256'] for v in source['projections']}:
         raise ValueError('Unexpected native inputs')
     prior = base + '/cycle-' + tool + '-link-2/inputs/projections.json'

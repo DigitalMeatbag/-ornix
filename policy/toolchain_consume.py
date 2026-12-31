@@ -23,6 +23,7 @@ MAPPED = {
     206: 84, 207: 85, 208: 88, 209: 94, 210: 36, 211: 37, 212: 32,
 }
 BATCH.update(MAPPED)
+BATCH.update({290: 120, 291: 124, 292: 56})
 BATCH[215] = 26
 BATCH.update({235: 35, 236: 121, 237: 91, 238: 101, 239: 118, 240: 119, 241: 122, 242: 123, 243: 125, 247: 120, 248: 124, 250: 31})
 BATCH.update({257: 120, 258: 124, 259: 31, 265: 120, 266: 124, 267: 31, 279: 120, 280: 124, 281: 31, 282: 56, 287: 31})
@@ -237,9 +238,13 @@ def check_varasm(consumption):
 
 def plan(base, number):
     batch = BATCH[number]
-    if number == 287:
+    if number in (287, 290, 291, 292):
         from toolchain_config_consumers import measured
-        return measured(base)
+        source, files = measured(base, {287: 281, 290: 279, 291: 280, 292: 282}[number], batch)
+        if number != 287:
+            from toolchain_pack import enable
+            enable(base, source, files)
+        return source, files
     if number in (279, 280, 281, 282):
         from toolchain_config_consumers import combined
         return combined(base, number, batch)

@@ -110,8 +110,8 @@ PROBES = {
     'c++config.h': ('cxxconfig-284-141', 'cxxconfig', '8146b16cc92c6452a8f5dfcdfb51b2e42cabbbf834e7fd2a3b954176f0c201ae')}
 
 
-def measured(base):
-    source, files = combined(base, 281, 31)
+def measured(base, group=281, batch=31):
+    source, files = combined(base, group, batch)
     selection = source['consumption']
     projections = {v['file']: v for v in source['projections']}
     for name, (producer, kind, pin) in PROBES.items():

@@ -6,9 +6,10 @@ param(
     [switch]$Links,
     [switch]$Controls,
     [switch]$NativeInputs,
-    [ValidateSet('first','last')][string]$Reference,
+    [ValidateSet('first','last','packed-first','packed-second')][string]$Reference,
     [switch]$Support,
     [switch]$Preprocess,
+    [switch]$Fresh,
     [switch]$Depends,
     [switch]$Extract,
     [switch]$Generate,
@@ -38,6 +39,29 @@ param(
 )
 # PowerShell 7. Run only after þe installed application and probe audits.
 $ErrorActionPreference = 'Stop'
+if ($Fresh) {
+    if ($Installation -ne 'native-pair-2' -or $Attempt -lt 156 -or !$PSBoundParameters.ContainsKey('Numbers') -or
+        !$Numbers.Count -or @($Numbers | Sort-Object -Unique).Count -ne $Numbers.Count -or
+        @($PSBoundParameters.Keys | Where-Object { $_ -notin 'Installation','Numbers','Attempt','Fresh','Jobs' }).Count) {
+        Write-Error 'Choose private fresh batches alone using native-pair-2'
+    }
+    $schedule = py -X utf8 policy/toolchain_fresh.py out/toolchain/vb2 --overlap
+    if ($LASTEXITCODE -ne 2) { Write-Error 'Invalid fresh inventory' }
+    $queue = @($schedule | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.number -in $Numbers })
+    if ($queue.Count -ne $Numbers.Count) { Write-Error 'Unknown fresh batch' }
+    $Numbers = $queue.number
+    foreach ($n in $Numbers) {
+        if ([IO.Directory]::Exists("$PWD/out/toolchain/vb2/fresh-$n-$Attempt")) { Write-Error 'Retained fresh attempt' }
+    }
+    $available = docker run --rm --network none glyph-toolchain-builder:local grep MemAvailable /proc/meminfo
+    if ($LASTEXITCODE -or $available -notmatch '^MemAvailable:\s+(\d+) kB') { Write-Error 'Unknown memory' }
+    $free = [long]$Matches[1]
+    # Reserve 4 GiB for concurrent work and budget a full guest plus host decoding per job.
+    $peak = ($queue | Measure-Object peak -Maximum).Maximum
+    $budget = 1048576 + $(if ($peak -gt 524288) { $peak } else { 524288 })
+    while ($Jobs -gt 0 -and $Jobs * $budget + 4194304 -gt $free) { $Jobs-- }
+    if ($Jobs -lt 1) { Write-Error 'Insufficient guest memory' }
+}
 $rtlAttempts = @{ 216 = 78; 217 = 79; 218 = 81; 219 = 82; 220 = 83; 221 = 84; 222 = 86; 223 = 87; 224 = 88; 225 = 90; 226 = 91; 227 = 92; 228 = 93; 229 = 94; 230 = 95; 231 = 96; 232 = 97; 233 = 98; 234 = 100; 244 = 102; 245 = 103; 246 = 104 }
 if ($Rtl -and ($Installation -ne 'native-pair-2' -or $Numbers.Count -ne 1 -or
         !$rtlAttempts.ContainsKey($Numbers[0]) -or $Attempt -lt $rtlAttempts[$Numbers[0]] -or
@@ -127,6 +151,7 @@ $consumerAttempts = @{
     257 = 116; 258 = 116; 259 = 116
     265 = 130; 266 = 130; 267 = 130
     279 = 139; 280 = 139; 281 = 139; 282 = 139; 287 = 146
+    290 = 151; 291 = 151; 292 = 151
 }
 if ($Consumers -and ($AwkProbe -or $Recipe -or $MakeBuild -or $MakeProbe -or $Smallgen -or $Headers -or
         $Generate -or $Extract -or $Preprocess -or $Depends -or $Installation -ne 'native-pair-2' -or $Links -or
@@ -225,7 +250,14 @@ foreach ($number in $tasks) {
             docker run @mounts @args 2>&1 | ForEach-Object { $_.ToString() }
             if ($LASTEXITCODE -ne 2) { Write-Error "Failed stage $args" }
         }
-        if ($using:Controls) {
+        if ($using:Fresh) {
+            $runner = '/repo/policy/toolchain_fresh.py'
+            $dest = "$base/fresh-$number-$attempt"
+            Invoke-CycleStage $runner "/$base" "/$dest" $number
+            Invoke-CycleGuest $dest
+            Invoke-CycleStage $runner "/$base" "/$dest" $number --audit
+            if (![IO.File]::Exists("$using:repo/$dest/guest/repeat.json")) { Write-Error "Review $dest" }
+        } elseif ($using:Controls) {
             $runner = '/repo/policy/toolchain_link_controls.py'
             $dest = "$base/controls-$number-$attempt"
             Invoke-CycleStage $runner "/$base" "/$dest"
@@ -441,7 +473,7 @@ $failed = $group | Where-Object State -ne 'Completed'
 $group | Receive-Job -ErrorAction Continue
 $group | Remove-Job
 if ($failed) { Write-Error 'Review failed cycle jobs' }
-if (!$Preprocess -and !$Depends -and !$Extract -and !$Generate -and !$Headers -and !$Smallgen -and !$MakeProbe -and !$MakeBuild -and !$Links -and !$Support -and !$Relink -and $Numbers.Count -eq 20) {
+if (!$Fresh -and !$Preprocess -and !$Depends -and !$Extract -and !$Generate -and !$Headers -and !$Smallgen -and !$MakeProbe -and !$MakeBuild -and !$Links -and !$Support -and !$Relink -and $Numbers.Count -eq 20) {
     $runs = @(0..19 | ForEach-Object { "/$base/cycle-batch-$_-$Attempt" })
     if ([IO.File]::Exists("$repo/$index")) { Write-Error "Retained index $index" }
     docker run @mounts /repo/policy/toolchain_frontend_batches.py "/$base/frontend-sources-2" "/$index" @runs --consolidate

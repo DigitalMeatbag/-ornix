@@ -170,6 +170,8 @@ async def run(image, out, package_sha, package=None):
             data = await proc.stdout.read(8192)
             if not data:
                 raise ValueError('Guest exited before ' + repr(token))
+            if package and 'pack.bin' in package.get('sources', {}) and len(transcript)+len(data) > 256*1024**2:
+                raise ValueError('Private serial budget exceeded')
             log.write(data)
             log.flush()
             transcript.extend(data)
@@ -196,12 +198,16 @@ async def run(image, out, package_sha, package=None):
                 stream.close()
 
     async def check(label, command, seconds=180):
+        start = time.monotonic()
+        before = len(transcript)
         marker = 'GCC_GUEST_' + label + '_OK'
         await send(command + " && printf '\\n" + marker +
                    "\\n' || printf '\\nGCC_GUEST_FAIL\\n'")
         output = await until(('\n' + marker + '\n').encode(), seconds)
         await until(b'# ')
         print(marker, flush=True)
+        if label == 'TRANSPORT':
+            print('TRANSFER', len(transcript)-before, time.monotonic()-start, flush=True)
         return output
 
     try:

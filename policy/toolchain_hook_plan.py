@@ -39,8 +39,9 @@ def operations(names, header):
     return rows
 
 
-def stage(root, files, origins, selected):
-    rows = operations({r['member'] for r in selected if 'edited_sha256' in r}, root+'/recipe/guest/gcc-text.h')
+def stage(root, files, origins, selected, local=False):
+    header = '/src/repro/gcc-text.h' if local else root+'/recipe/guest/gcc-text.h'
+    rows = operations({r['member'] for r in selected if 'edited_sha256' in r}, header)
     for item in selected:
         if item['member'] in rows:
             item['splices'] = len(rows[item['member']])

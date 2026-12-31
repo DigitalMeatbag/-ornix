@@ -285,6 +285,11 @@ def package(base, run, source):
 
 
 def commands(source):
+    if 'transport_trial' in source:
+        return [['MEASURE', '/usr/bin/gcc -O2 /src/repro/measure.c -o measure', ''],
+                ['SAMPLE', 'cp /src/repro/f001.* .', 'f001.ii f001.d f001.o']]
+    if 'pack_trial' in source:
+        return [['PACK', '/usr/bin/gcc -O2 -I/src/guest /src/repro/pack.c -o pack', 'pack']]
     tool = frontend(source)
     late = tool + '-checksum.o'
     if 'controls' in source:
@@ -401,6 +406,9 @@ async def rebuild(pkg, check):
         if b'STEP_OK\n' in output:
             files.update(products.split())
     await check('HELPER', '/usr/bin/gcc -O2 -I/src/guest /src/guest/evidence.c -o evidence')
+    if 'pack.bin' in pkg.get('sources', {}):
+        from toolchain_pack import transfer
+        return await transfer(pkg, check, files)
     split = (pkg.get('cc1_stage') in ('native make rebuild', 'private gengtype execute')
              or any(key == 'GASBATCH' for key, _, _ in pkg['steps']))
     groups = transport_batches(files) if split else [sorted(files)]
@@ -417,7 +425,10 @@ def session(base, run):
     for _, _, products in steps:
         outputs.update(products.split())
     count = 1
-    if ('makebuild' in source or source.get('gtype', {}).get('mode') == 'execute'
+    if 'transport_trial' in source:
+        count = 2
+    elif (any(v['file'] == 'pack.bin' for v in source['projections']) or
+            'makebuild' in source or source.get('gtype', {}).get('mode') == 'execute'
             or any(key == 'GASBATCH' for key, _, _ in steps)):
         count = len(transport_batches(outputs | set(load(run + '/package/package.json')['resolved'])))
     markers = [v[0] for v in steps] + ['HELPER'] + ['TRANSPORT'] * count
@@ -891,7 +902,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['image', 'native', 'replay', 'audit', 'probe', 'verify'])
     parser.add_argument('--frontend', choices=['cc1', 'cc1plus'], default='cc1')
-    parser.add_argument('--reference', choices=['first', 'last'])
+    parser.add_argument('--reference', choices=['first', 'last', 'packed-first', 'packed-second'])
     parser.add_argument('--cycle', nargs=2, metavar=('INSTALLATION', 'OBJECTS'))
     parser.add_argument('base')
     parser.add_argument('run')

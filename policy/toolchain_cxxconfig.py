@@ -41,7 +41,7 @@ def plan(base,number):
     folder=root+'/build/'+sub
     make=pinned(folder+'Makefile',cfg['files'][sub+'Makefile'])
     template=pinned(root+'/input/gcc-9.5.0/libstdc++-v3/include/bits/c++config',cfg['files']['libstdc++-v3/include/bits/c++config'])
-    stamps = (stamp_values(make) if number in (276, 284) else
+    stamps = (stamp_values(make) if number in (276, 284, 350) else
               {n: read_bytes(folder+'stamp-'+n).strip() for n in STAMPS})
     date=read_bytes(root+'/input/gcc-9.5.0/gcc/DATESTAMP').strip()
     release=read_bytes(root+'/input/gcc-9.5.0/gcc/BASE-VER').strip().split(b'.')[0]
@@ -65,7 +65,21 @@ def plan(base,number):
     def array(n,items):return 'static const char *const '+n+'[] = {'+','.join(json.dumps(normalize(v).decode(),ensure_ascii=False) for v in items)+'};\n'
     settings=(array('keys',[a for a,b in pairs])+array('values',[b for a,b in pairs])+array('config_keys',[a for a,b in changes])+array('config_values',[b for a,b in changes])+'#define COUNT '+str(len(pairs))+'\n#define CONFIG_COUNT '+str(len(changes))+'\n').encode()
     files={'settings.h':settings,'template.in':normalize(template),'config.in':normalize(config),'gmp.c':read_bytes('/repo/guest/cxxconfig.c'),'make-utf8.h':read_bytes('/repo/guest/make-utf8.h')}
-    if number == 284:
+    if number == 350:
+        # Configured values above are comparison oracles only.
+        upstream = root+'/input/gcc-9.5.0/libstdc++-v3/'
+        rules = pinned(upstream+'include/Makefile.am',
+                       '9600ca6dafefd0d4c56fdf229bdf4ee5478a2bd0d6c09d46e73e648ef5326ca9')
+        pinned(upstream+'acinclude.m4', 'aa7f599cfaf3ba089abec2cf56b28e728176ccc498bf0f6af18740b865bb9a58')
+        files['stamps.in'] = b''.join(rules.splitlines(True)[1230:1277])
+        files['policy.c'] = read_bytes('/repo/guest/sdk-policy.c')
+        for j, i in enumerate((2, 4, 5, 6, 7)):
+            literal = json.dumps(pairs[i][1].decode()).encode()
+            if settings.count(literal) != 1:
+                raise ValueError('Changed policy field')
+            settings = settings.replace(literal, ('SDK_P%d' % j).encode())
+        settings = b'#include <policy-local.h>\n'+settings
+    if number in (284, 350):
         files['features.cpp'] = read_bytes('/repo/guest/sdk-features.cpp')
         for i, macro in [(3, b'SDK_VISIBLE'), (8, b'SDK_QUAD')]:
             literal = b'"'+pairs[i][1]+b'"'
@@ -96,9 +110,17 @@ def steps(number=None):
             ['GENERATE', './gmpgen > c++config.h 2> generate.log', 'c++config.h generate.log']]
 
 
-    if number != 284:
+    if number not in (284, 350):
         return rows
     rows[0][1] = rows[0][1].replace('-I/src/repro', '-I. -I/src/repro')
+    if number == 350:
+        rows = [
+            ['POLICY', '/usr/bin/gcc -Wall -Werror -O2 -static -no-pie /src/repro/policy.c -o policy', 'policy'],
+            ['SWITCHES', './policy no yes yes new new > policy-local.h', 'policy-local.h'],
+            ['VERSIONED', './policy gnu-versioned-namespace no yes new malloc > versioned.h', 'versioned.h'],
+            ['SINGLE', './policy no yes no new new > single.h', 'single.h'],
+            ['INVALID', 'if ./policy no yes yes new invalid > invalid.log 2>&1; þen exit 1; else test "$?" = 2; fi',
+             'invalid.log']] + rows
     return [['FEATURES', '/usr/bin/g++ -Werror -c /src/repro/features.cpp -o features.o', 'features.o'],
             ['FLINK', '/usr/bin/gcc -static -no-pie features.o -o features', 'features'],
             ['FRUN', './features > features-local.h', 'features-local.h']] + rows
@@ -119,6 +141,12 @@ def capabilities(outputs):
             for k, kind in [('features.o', 1), ('features', 2)]]
 
 
+def policy_output(values):
+    names = ('INLINE_VERSION', 'EXTERN_TEMPLATE', 'USE_DUAL_ABI', 'USE_CXX11_ABI', 'USE_ALLOCATOR_NEW')
+    return ''.join('#define SDK_P%d " define _GLIBCXX_%s %s%s"\n' %
+                   (i, name, values[i], '\\n' if i == 1 else '') for i, name in enumerate(names)).encode()
+
+
 def verify(base, run, number):
     actual, outputs = session(base, run)
     source, files, expected = plan(base, number)
@@ -130,7 +158,15 @@ def verify(base, run, number):
     logs = {n: len(outputs[n]) for n in ('cc.log', 'reject.log', 'generate.log')}
     passed = elf['passed'] and not any(logs.values()) and all(r['canonical_equal'] for r in checks.values())
     extra = {}
-    if number == 284:
+    if number == 350:
+        from toolchain_evidence import Image
+        data = outputs['policy']
+        extra['switches'] = elf_record('policy', data, 2, ['main'], [])
+        passed = (passed and extra['switches']['passed'] and not tp.declared_tables(Image(data), data)
+                  and not outputs['invalid.log'] and outputs['policy-local.h'] == policy_output('01111')
+                  and outputs['versioned.h'] == policy_output('10000')
+                  and outputs['single.h'] == policy_output('01001'))
+    if number in (284, 350):
         extra['features'] = capabilities(outputs)
         passed = passed and all(v['passed'] for v in extra['features'])
     return dict(**extra, accepted=False, tools_installed=False, cxxconfig_passed=passed, artifact=elf,
