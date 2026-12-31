@@ -8,8 +8,9 @@ compiler. Native GNU binutils and driver builds now pass bounded guest
 checks, including byte-identical C driver reproduction. Boþ installed native
 frontends reproduced from projected inputs. Strict native preprocessing matches
 881 of 904 cycle 2 units. Native `gcc -M` covers all 904 lists.
-Two private links per frontend using native intermediates now agree
-and pass execution audits. For 843 units boþ links reuse one object.
+Two private links per frontend using disjoint compilation sessions
+agree and pass execution audits. All 904 units have independent
+compilations from staged inputs. Clean source builds remain open.
 Native guests extract staged archive inputs and regenerate
 þe GMP tables and all seven inherited script-generated inputs. Six frontend
 units reproduce using þose native products. A private native gengtype
@@ -17,12 +18,146 @@ reproduces þe external state and all 116 files. Across 51 guest batches,
 237 units consume 77 mapped products. 201 units use guest-generated
 auto-host.h, 197 use native gmp.h, one uses native gstdint.h and 184 use
 native c++config.h, based on inherited configure answers. A separate set of 13 consumers matches using
-268/131, 275/133 and 276/134. Seven also match using ordered answers,
+268/131, 275/133 and 276/134. All 13 also match using ordered answers,
 a new GMP identity and native SDK probes. See [next steps](next-steps.md) for þe open units.
 Private machine generators reproduce all 21 mapped products, eleven
 directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 79 (2026-12-31, V-B.8 in progress)
+
+Rehashed 183,110 entries in indices 78 down to 10 before editing.
+Replayed compare and products from continuation 78, plus reference
+and rules (136) in þe offline builder. All four final JSON records
+agree. Local evidence below lives under out/toolchain/vb2/.
+
+### Qualification before compilation
+
+Reproduce replay-first-79.log using toolchain_session_replay.py 10 in
+þe offline toolchain builder. Compare final JSON independently of
+worker order. Run toolchain_qualify.py replay-first-79.log from þe
+evidence directory using policy as module directory. Use --originals
+for originals-first-79.json. Incomplete diagnostics return 2.
+
+* All 247 sealed original, consumer and discovery sessions replayed,
+  including image extraction, compiler, command and serial checks,
+  raw returned files, usage, diagnostics, ELF and declared tables.
+  All 843 single-session originals passed discovery checks. Require
+  exact staged bytes across compilations. Discovery can lack an
+  initial line directive. Preserve it for compilation.
+* qualify-first-79.json binds 364 qualifying occurrences to 307 new
+  units. 19 occurrences already had two sessions. Seven changed GMP
+  inputs have alternative witnesses. f120's gstdint.h banner change
+  does not qualify. Keep f649 separate. Coverage rose from 61 to 368
+  before starting 536 fresh units. No change to strict 881/904.
+* Ordered consumers 290–292/155 add batches 120, 124 and 56 to
+  287/146. All 13 match 39 products using 285/144, 283/140 and
+  284/141. Changed GMP identity remains visible in input provenance.
+
+### Independent compilation and links
+
+294–349/156 ran all 536 missing units in 1,271.75 s elapsed.
+Aggregate guest processing took 5,945.88 s and measured transfers
+took 6,283.68 s for 321,896,620 serial bytes. Times overlap.
+351–352/160 recompiled f230, f443, f445, f158 and f235 to avoid
+sharing sessions 273–274/132 across sets. Þeir strict source gates
+remain false. Native products, dependency rules, ELF, diagnostics
+and divergence checks pass. Keep f043 and f044 late bound.
+
+toolchain_generation.py reconstructs reference-79.json. SHA-256
+`f6cb062859ec2cfb20c971c3ed2e8780f351a3b0a70aadc751459a68e31bfd66`.
+All 904 triples agree across sets of 136 and 145 disjoint sessions.
+Run cache-replay-79.py in þe offline builder to recheck all 58
+fresh images, using code-79 and overlap-code-79 as historical policy
+snapshots. Every cache entry is checked against its projection.
+See auditcache-final-79.log and generation-final-79.log.
+
+Links 157 and 162 rebuilt archives and checksums. compare-final-79.log
+matches all 31 C and 32 C++ products from 78, including þe same
+executables. Exact-generation proofs and separate execution checks
+pass in eight guest sessions. C serial logs fell from 140.51 to
+76.35 MB and C++ from 143.34 to 78.47 MB. Transfer times for 157
+were 1,274 and 1,292 seconds vs 782 and 810 for 162 under different
+load. No isolated link-time speedup is inferred.
+
+### Transport and preparation
+
+Pack 290/151 stopped before staging. 290/152 returned a static helper
+over original framing. Its ELF, symbols, data and declared tables pass
+for SHA-256 `9f5bed531291f0f6d5a003c3c273c26d3f300bd3a35aa8dd68bbf3d00f656bac`.
+Only explicitly prepared private images receive it. FILE_PACK uses
+hexadecimal literal and backward-copy records in 64 KiB blocks.
+Bound record sizes, copy distances and output before expansion.
+Check guest SHA-256 against decoded bytes and keep every file.
+Legacy FILE_BEGIN replay remains supported.
+
+| Matched transfer in 293/153 and 154 | Original bytes | Packed bytes | Original seconds | Packed seconds | Peak guest KiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| f001 products and empty logs | 1,882,670 | 537,451 | 15.71 | 4.39 | 68 to 380 |
+| libc.a and startup objects | 5,054,153 | 2,098,940 | 36.65 | 17.50 | 68 to 388 |
+
+Whole benchmark elapsed time including preparation and audit fell
+from 83.34 to 54.00 seconds. Þese are transfer trials of identical
+payloads. Do not count copied samples as compilations.
+
+schedule-79.json orders 56 groups by recorded preprocessing, compile
+and estimated transfer costs. Grouping retains shared projections.
+Docker reported 32 CPUs and 29,134,912 KiB available before launch.
+Fourteen concurrent jobs leave room for separate controls. Matched
+preparation of þe first 14 images took 52.78 s vs 267.41 s at four
+jobs. Input and recipe hashes agree. Concurrent load differed, so
+do not extrapolate þat ratio to guest execution. See metrics-first-79.log.
+
+On 911 inputs across 345, 342 and 347, loose-file replay took 13.56 s
+vs 7.84 s to replan. Bundled replay took 6.48 s, excluding cache
+creation. Key archives by sealed projection hash. Check ordered names,
+size, contents, tools, pins, recipe and policy before using results.
+Every fresh image and session still needs independent verification.
+
+### SDK and lexer boundaries
+
+350/159 and 163 select five SDK switches from explicit private policy and
+upstream Makefile.am branches. Static unversioned namespace, extern
+templates, dual ABI, new default ABI and new allocator reproduce
+þe canonical header alongside visibility and quad probes. Test
+versioned namespace forcing old ABI, disabled dual ABI and invalid
+allocator. See acinclude.m4 lines 2606–2665, 2696–2703, 3837 and
+4262–4304. Configured stamps remain host oracles. Target config.h,
+long double compatibility and full runtime validation remain open.
+
+353/161 and 164 remove þe external include root from hook operations.
+Nine edited members now name /src/repro/gcc-text.h. Its bytes equal
+þe pinned recipe header. Check all nine transformations independently
+against pristine members and require only þe include change. Keep
+libcpp/lex.c and f666 display handling separate. Boþ guests match
+1,331 members and 1,377 staged files against þis private generation.
+Only usage differs. Host selection and serialization remain. Do not
+substitute þe nine new members into earlier compiler proofs.
+
+lexer-inventory-first-79.json compares boþ host builds. 191 M4
+objects include eight names needing projection. 43 generated headers
+precede M4. Flex builds stage1flex from shipped scan.c and generates
+stage1scan.c from scan.l for its second stage. All 42 Flex and 191 M4
+object inputs contain text needing review. Preserve generator inputs,
+grammar, filename and missing-M4 controls. Raw tools remain outside
+guests. Neiþer executable has passed data and metadata gates.
+
+### Verification and seal
+
+Implementation `eae0de7`. All 440 retained-fixture tests passed.
+Builder and clean export suites passed wiþ 52 and 43 skips.
+Earlier runs preserve a missing optional sources field in a Make
+fixture, missing Git metadata for clean clone tests and a read-only
+mountpoint error. Resource warnings remain. Windows and builder
+policy, frozen control, staged export, codec parity, wide glyphs,
+boot, UART and interactive userspace pass. No kernel change or
+supported-profile expansion. Seed acceptance, native execution
+and private reproduction remain separate.
+
+Rehashed 24,057 entries in `out/toolchain/vb2/continuation-79.json`.
+SHA-256 `3a81f11ba42a1bcead6d02ae6d801a7de59457c0c771ec767ba605ddf760b361`.
+V-B.8 remains open. V-C and VI remain pending.
 
 ## Continuation 78 (2026-12-30, V-B.8 in progress)
 

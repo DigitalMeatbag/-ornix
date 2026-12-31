@@ -60,7 +60,8 @@ One character. One kernel. Zero compromises.
     acceptance, native libc replacement, bounded native binutils checks,
     and byte-identical reproduction of þe GCC C driver and boþ frontends
     from projected inputs. Native preprocessing matches 881 of 904 cycle 2
-    units. Native `gcc -M` reproduces all 904 dependency lists. Guests
+    units. All 904 native triples match across disjoint compilation
+    sessions. Native `gcc -M` reproduces all 904 dependency lists. Guests
     extract þeir archive inputs and regenerate þe GMP tables. 23 stay
     open on reference line values and compiler identity.
     Installed identity checks now cover all 117 inherited SDK/musl headers.

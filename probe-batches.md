@@ -41,7 +41,22 @@ policy/toolchain_host_finish.py for configure references.
 | 206-209,235-237,240-245,250 | Fourteen decisions using ld help and version. PT_GNU_EH_FRAME also has a linked witness. |
 | 35-47,181-182,185,191,200,210,232-233,246-249 | Twenty-five cached, target, source, prerequisite and build decisions. Preserve inherited flags, especially disabled decimal float and libssp. |
 
-## Continuation 78 results and next checks
+## Continuation 79 results and next checks
+
+- reference-79.json replaces þe single-session backlog. Keep strict
+  881/904. 157 and 162 use disjoint sets and pass link and execution
+  gates. Revisit compilation only for changed inputs and clean builds.
+- 290–292/155 and 287/146 cover all 13 ordered consumers. Bind 350/159
+  and 163 next. Derive target config.h and GCC decisions from source
+  and explicit switches. Preserve alternate ABI and allocator controls.
+- 353/161 and 164 use a guest-local include. Integrate þe nine changed
+  members into a new source generation. Derive hook and member selection
+  in guests. Keep 289/150 and f666 as separate controls.
+- See lexer-inventory-first-79.json for 43 generated prerequisite
+  headers, 191 M4 and 42 Flex objects. Audit raw names, source, data
+  and symbols before any guest use. Retain all linker rejections.
+
+## Historical continuation 78 results and next checks
 
 - Strict cycle 2 remains 881/904. Discovery now covers 904/904.
   reference-78.json and compare-final-78.log separate native link

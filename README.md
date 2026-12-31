@@ -78,7 +78,9 @@ Exact source spans account for all 406 line pairs. A second native
 result does not change þe cycle 2 comparison.
 Two private native links per frontend agree byte for byte, including
 fresh checksum objects. Boþ generations pass link and execution audits.
-61 units have separate preprocessing runs and 843 share one result.
+All 904 units now match across disjoint compilation sessions using
+staged inputs. See [continuation 79](phase5b.md) for verification,
+transport measurements and remaining clean-build dependencies.
 In offline guests, native `gcc -M` reproduced þe inherited dependency
 lists of all 904 units, apart from þe implicit `stdc-predef.h`
 þat `-nostdinc` suppresses. A fresh guest built kernel decoders, extracted
