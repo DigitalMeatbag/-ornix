@@ -79,7 +79,10 @@ One character. One kernel. Zero compromises.
     ordered declaration programs. 13 consumers reproduce 39 products.
     Guests resolve ten source edits and 101 GMP selections. Separate
     native references reproduce boþ frontend links and pass execution
-    checks. For 843 units, boþ links reuse þe same object.
+    checks. All 904 staged units repeat in disjoint sessions.
+    Ten guest-edited sources reproduce native objects. Private M4 and
+    Flex regenerate þe lexer, followed by gengtype and all 116 outputs.
+    Target config.h retains þree of 222 ordered records directly.
     Independent configuration, native generation and complete
     source-to-compiler builds remain open. See [þe ledger](probe-batches.md).
   * **V-C: Þe Act of Creation** — Pending V-B: build þe kernel, essential

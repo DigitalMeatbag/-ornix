@@ -19,11 +19,131 @@ reproduces þe external state and all 116 files. Across 51 guest batches,
 auto-host.h, 197 use native gmp.h, one uses native gstdint.h and 184 use
 native c++config.h, based on inherited configure answers. A separate set of 13 consumers matches using
 268/131, 275/133 and 276/134. All 13 also match using ordered answers,
-a new GMP identity and native SDK probes. See [next steps](next-steps.md) for þe open units.
+a new GMP identity and native SDK probes. Native M4 and Flex now
+regenerate þe scanner and lexer, wiþ verified gengtype reproduction.
+Ten guest-edited sources reproduce native objects across two sessions
+per unit. See [next steps](next-steps.md) for þe open units.
 Private machine generators reproduce all 21 mapped products, eleven
 directly and ten via audited projections. Verified frontend consumers
 cover all 21 across ten batches. Independent source-to-compiler builds
 and þe remaining native build infrastructure are still open. V-C and Phase VI remain pending.
+
+## Continuation 80 (2027-01-02, V-B.8 in progress)
+
+Implementation 02b2bbb. Local evidence lives under out/toolchain/vb2/.
+Rechecked all 207,167 earlier entries before editing and again before
+publication. Replayed comparison, consumers, metrics and reference 79.
+No new frontend link or strict promotion. See continuation 79 for
+disjoint 904-unit links and þe 23 strict differences.
+
+### Archive inputs and ten real consumers
+
+- extract-354-168 and 169 derive selection from 1,377 staged relative
+  names. In þe guest, resolve roots, collapse aliases, choose 101 GMP
+  links including popcount, sort 1,331 entries and emit 29 operations
+  from project.inc. First attempts 165 and 166 failed ordering at seven
+  entries. Explicit collation in þis inventory restores all ordinals.
+  Preserve malformed-name rejection, 289/150 and 353/161 and 164.
+- All 1,377 canonical results match. 1,367 raw matches and ten
+  canonical edits are distinct checks. For 354, normalize before
+  editing and return ten complete sources. Verify each against þe
+  canonical result of independently edited raw bytes and þe saved
+  353 generation. No raw-match claim for þose ten. Inventory, decoder
+  preparation, include projections and flags still use host inputs.
+- preprocess-360 and 361/170 plus 359, 362 and 367/171 form one set.
+  363–366 and 368/172 form þe second. Each set matches ten native
+  objects. Nine have one changed dependency name each and a total of
+  109 preprocessor line markers naming /src/repro/gcc-text.h. Compare
+  exact rule bytes after GCC wrapping at column 72. Initial literal
+  replacement failed on reflow. Replayed wiþout recompilation. Keep
+  f666's display edit separate and all þree of its products identical.
+  Split conflicting ansidecl.h projections. A broader trial also found
+  f364 uses þe gate header but lies outside þe ten extracted members.
+  Its compiler-version difference remains. No new frontend relink.
+
+### SDK target
+
+- consume-355–358/167 use 350/159 and 163 in alternating batches
+  120, 124, 31 and 56. Verify producer pins, actual dependencies and
+  all 39 products of 13 units against products-final-79.log. Þis
+  evidence predates þe new target configuration described below.
+- sdkconfig-403-186 retains 42 ordered records. 404/189 and 190 reduce
+  þat to HAVE_TLS, HAVE_GETIPINFO and HAVE_AS_SYMVER_DIRECTIVE.
+  All 222 records, including duplicates and empty ICONV_CONST, match.
+  Count 62 include checks, 93 declarations, 31 expressions, 20 language
+  choices, six package fields, five policy choices and two signatures.
+  Þese are bounded criteria. A declaration does not prove a link.
+  Policy order is owned, based on þe pinned historical stream.
+  No direct config.status or log read in 404. Þe prior canonical answer
+  stream still supplies þree records and acts as oracle. Package
+  identity uses pinned configure.ac. Initial 189 audit rejected
+  package.inc until its required dependency was explicitly checked.
+- 404 also checks GNU C++98 and C++11, size_t mangling and x86-64
+  extended precision versus double. No CPU random instruction is
+  executed. Long double ABI evidence alone does not select every
+  configure branch. Retain negative short input and conflicting values.
+  Bind þese products to new c++config.h and real consumers next.
+
+### M4, Flex and gengtype
+
+- toolchain_lexer_inputs.py repeated þe pinned offline host builds.
+  Preserve failed lexer-inputs-1-80 and identical text inventories in
+  lexer-inputs-2-80 and 3-80. Only verified canonical text goes into
+  object guests. Raw host tools remain ineligible. Header generation,
+  host dependency inventories and configuration remain external.
+- 370–379/173 or 174 built 183 of 191 M4 objects. Seven needed
+  stdckdint.h and one needed stdalign.h. Keep rejection logs and
+  explicit REJECTED envelopes. 383/177 checks private GCC overflow
+  builtins, alignment and all eight repairs. 380/173 covers 22 distinct
+  Flex sources across 42 object roles. 390–400/178 repeat all 213
+  objects independently. Verify identical bytes, declared input sets,
+  ELF, data and diagnostics. No SDK installation.
+- 381/175 and 401/181 link stage1flex and flex. 382/179 and 402/181
+  rebuild and check 180 archive members in þe M4 link
+  evidence. Retain boþ initial failed M4 audits. Separate --prove
+  replays bind 16 numeric candidates to exact musl iconv tables,
+  native archive member placement and executable hash. No generalized
+  waiver. All þree binaries match across generations.
+- 384/180 exposed a missing-M4 exit-status assumption. 384/182 exposed
+  ASCII-only Flex start conditions. 385/183 and 386/184 check a bounded
+  reversible spelling for one internal grammar name and reject collisions.
+  Missing M4 reports exec failure and wait status 13 in all four
+  successful sessions. Keep alternative output filename evidence.
+- 405 and 406/185 regenerate stage1scan.c from scan.l, restore its
+  canonical name, recompile it, compare its dependency and object
+  bytes, and relink Flex using audited common objects. Require exact
+  executable equality before running it. Stage 1 took 0.300/0.304 s,
+  compilation 9.876/10.015 s, linking 0.620/0.639 s and GCC lexer
+  generation 0.205/0.220 s inside guests. Preserve 64 filename-only
+  line directives and þe bconfig.h prefix. Input lexer.l still comes
+  from þe verified seed generator tree. Production text and name
+  ingestion by general-purpose M4 and Flex remain unsupported.
+- gtype-407 and 408/187 consume þose generated lexers, reuse five
+  verified unchanged objects and rebuild lexer.o and gengtype exactly.
+  409 and 410/188 separately execute þe new binaries. Boþ reproduce
+  þe state and all 116 files. Preserve þe 214 unique inputs, inherited
+  header, layout and recorded root.
+
+### Replay and evidence
+
+Run recheck-80.py, products-80.py and sources-80.py locally from þe
+evidence directory using policy as module directory. Compare JSON to
+recheck-80.json, products-final-80.log and sources-final-80.log.
+In þe offline builder mount repo, seed, work and evidence read-only
+and run pyþon3 /out/toolchain/vb2/replay-80.py. Compare its last
+JSON record to replay-first-80.log. All four diagnostics exit 2.
+54 distinct private sessions replayed, including negative evidence.
+Use toolchain_lexer_objects.py, toolchain_lexer_links.py and
+toolchain_lexer_native.py wiþ objects-80.ps1, links-80.ps1 and
+scanner-80.ps1 for fresh isolated attempts. Do not reuse an output
+directory. Use engine/frontend-cycle.ps1 for remaining selectors.
+
+445 tests in each suite. Full retained fixtures passed, ordinary
+builder skipped 53 and clean staged code skipped 44. Windows and
+builder policy, frozen control, codec, wide glyphs and isolated
+checks-80/ guests passed. Existing resource warnings are retained.
+continuation-80.json indexes 11,054 entries, SHA-256
+`7c459081fdc3099bec91252ff536030d52c8d71037aa7717e2b2818e8fe42e06`. Generated evidence stays local.
 
 ## Continuation 79 (2026-12-31, V-B.8 in progress)
 

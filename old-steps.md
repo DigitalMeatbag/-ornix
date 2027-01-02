@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 78
+# Þornix handover - V-B.8 after continuation 79
 
 ## How to use þis file
 
@@ -15,36 +15,39 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 78 in phase5b.md, README.md, roadmap.md and
+continuation 79 in phase5b.md, README.md, roadmap.md and
 [þe ledger](probe-batches.md). Preserve TinyCC, independent V-A,
-every retained attempt and worktree. Ignored evidence under
-out/toolchain/vb2/ is local. Never overwrite retained sessions.
+all attempts and worktrees. Keep seed acceptance, private execution
+and reproduction separate. No successor exists.
 
-Implementation commit f4d80a9. continuation-78.json indexes 11,101 files.
-Its SHA-256 is
-`fe4b1e1d8d6934d95ea259d35c0cd10d9eedce84ceba6921bc01f893997b8865`.
-Verify every entry and follow indices 77 down to 10 before mutations.
-Replay compare-78.py and products-78.py from þe evidence directory
-using policy as module directory. Compare final JSON lines to
-compare-final-78.log and products-final-78.log. Replay
-policy/toolchain_reference.py and policy/toolchain_reference_checks.py
-in þe offline builder using /out/toolchain/vb2 as base and 136 as
-þe second argument for dependency checks. Expect exit 2. Compare to
-reference-78.json and rules-final-78.log. Preserve negative controls.
+Implementation eae0de7. Under out/toolchain/vb2/, continuation-79.json
+indexes 24,057 files. Its SHA-256 is
+`3a81f11ba42a1bcead6d02ae6d801a7de59457c0c771ec767ba605ddf760b361`.
+Verify every entry and follow continuation-78.json down to 10 before
+mutations. Expect 207,167 entries including repeated index references.
+Use recheck-79.py for 78 down to 10. Do not rerun seal-79.py to
+discover new evidence. It records only continuation 79.
 
-## Verified baseline
+Replay compare-79.py, products-79.py and metrics-79.py from þe evidence
+directory using policy as module directory. Compare final JSON records
+to corresponding *-final-79.log files. Recreate reference-79.json using
+policy/toolchain_generation.py from þe repository root and
+out/toolchain/vb2 as argument. Expect exit 2. Compare JSON and retain
+þe exact original serialization. See replay-final-79.log,
+auditcache-final-79.log and phase5b.md for per-session replay.
+Use read-only seed and work volumes and offline builder after source
+preparation. Keep every failed attempt, including earlier test logs.
 
-904/904 dependency lists, strict cycle 2 still 881/904. All 23
-differences repeat independently. Native links 137 and 138 match
-for C and C++ and pass separate execution checks. Of 904 objects,
-843 are shared between runs. Late checksum products remain separate.
-C audit recovery and exact pointer proof are in phase5b.md.
+## Verified boundary
 
-13 consumers match 39 products. Seven repeat using ordered guest
-declarations, native GMP identity and two SDK feature probes.
-289/150 matches 1,377 staged files using 29 named operations.
-288/145 verifies bounded static linker behavior. Flex and M4
-repeat only on þe host and fail guest artifact gates.
+All 904 units repeat across 136 and 145 disjoint sessions using staged
+inputs. 307 retained repetitions qualified. 536 fresh units plus five
+overlap repairs passed native product checks. Strict cycle 2 stays
+881/904. Keep all 23 differences, f043 and f044 late checksums, f649
+and gstdint.h controls separate. Links 157 and 162 match 78 for C and
+C++ including exact binary proofs and separate execution checks.
+Preserve source locations, diagnostics, actual ELF and all returned
+files. Rebuild changed generations and renew proofs.
 
 ## V-B milestones
 
@@ -59,94 +62,34 @@ repeat only on þe host and fail guest artifact gates.
 | V-B.7 | done (bounded) | Install native frontends and demonstrate compiler reproduction. |
 | V-B.8 | **in progress** | Eliminate remaining external build dependencies. |
 
-## Continuation 79 — accelerate V-B.8
+## Continuation 80 — remove external build inputs
 
-Use fresh private selectors from 290/151 after checking for existing
-attempts. Keep continuation 78 immutable. Work in priority order below.
-Use independent work to fill guest wait time. Record actual gains and
-use verified improvements for new V-B.8 work in þis session.
+Use fresh private selectors from 354/165 after checking existing
+attempts. Prioritize clean source-to-compiler progress. Avoid redoing
+unchanged compilations. Use independent guests concurrently where
+memory permits. Keep compression private to pinned helper generations.
+Verify every cache entry. Reuse no verdict as a second session.
 
-### 1. Qualify existing repetitions before recompiling
+1. Carry 353/161 and 164 into a separate guest-local source generation.
+   Nine edited members now name /src/repro/gcc-text.h. Verify real
+   consumer dependencies, line effects and objects before relinking.
+   Derive hook serialization and archive selection in-guest, retaining
+   289/150, all ten edits, f666 and GMP popcount controls.
+2. Bind 350/159 and 163 to ordered consumer batches 120, 124, 31 and
+   56 against products-final-79.log. Verify all actual dependency names
+   and producer identities. Derive target config.h, long double and
+   remaining GMP and SDK settings. Move ordered host choices off
+   config.status, logs and external roots. Keep duplicate STDC_HEADERS,
+   empty ICONV_CONST, ABI alternatives and rejection evidence.
+3. Use lexer-inventory-first-79.json and pinned upstream archives to
+   bootstrap M4 prerequisites, Flex stages and lexer.c. Retain missing
+   M4 and filename controls. Keep unapproved artifacts outside guests.
+   Extend linker and library controls using actual required commands.
+   Keep unproved flags closed. Advance guest orchestration and reject
+   undeclared inputs before claiming clean independent reproduction.
 
-Of 904 units in reference-78.json, 61 have two sessions and 843 have
-one. A preliminary scan found 308 of þose 843 wiþ matching products
-in separate consumer or discovery guests. If all qualify, 369 units
-will have two sessions and 535 will still need a repeat. Treat þese
-as estimates. Prior usage records total about 3.81 aggregate hours
-for þe 843 units, including 2.54 hours for þe 308 candidates. Þese
-figures exclude preparation and transport and do not predict wall time.
-
-- Write a repeatable inventory keyed by unit. Scan consume-* and
-  discovered-* guest/source-audit.json alongside þe original runs.
-  Keep every candidate and rejection reason. Deduplicate by session,
-  not directory. Check original and proposed runs against sealed pins.
-- Reuse policy/toolchain_reference.py, toolchain_reference_checks.py
-  and toolchain_cc1.session. Verify recipe, compiler generation,
-  package and image, commands, transcript, diagnostics, usage, actual
-  ELF and all þree products (.i or .ii, .d and .o). Match actual
-  dependency names and staged bytes to native discovery. Check changed
-  producer lineage explicitly. Reject copied output or missing proof.
-- Emit a separate immutable index and a list of units needing fresh
-  work. Distinguish repeated compilation from clean independent builds.
-  Test duplicate sessions, altered inputs and products, stale audits
-  and failed commands. Preserve strict 881/904 and all 23 differences.
-
-### 2. Reduce serial transport time
-
-Start at guest/evidence.c, policy/bootstrap_evidence.py,
-engine/toolchain_guest_accept.py and policy/toolchain_cc1.py.
-Links 137 and 138 produced roughly 140–143 MB of serial logs per
-frontend. Host compression of retained payloads suggested 56% fewer
-bytes for one link and 77–81% fewer for two consumer samples. No
-guest speedup has been measured. Time transfer separately from linking.
-
-- Prototype lossless compression in private guests. Keep existing
-  transcripts replayable and use uncompressed framing as a control.
-  Preserve canonical names, safe serial encoding, raw guest SHA-256,
-  host verification after decoding and full artifact inspection.
-  Audit any new helper and prerequisites before use.
-- Bound encoded and decoded sizes before allocation and during decode.
-  Reject truncated, corrupt, oversized, duplicate, missing, unexpected
-  and trailing records. Test empty and opaque payloads, split writes,
-  UTF-8 boundaries and incompressible data. Never substitute hashes
-  for actual returned files.
-- Compare identical inputs in fresh guests. Report transmitted bytes,
-  elapsed transfer time, total elapsed time, peak memory and verified
-  output equality for a consumer and a large archive or frontend.
-  Adopt only a measured improvement passing all existing gates.
-
-### 3. Schedule and reuse verified preparation
-
-Use per-unit preprocess_usage and compile_usage, peak RSS, projected
-input overlap and observed transfer cost. Schedule long jobs early,
-balance batches and bound concurrency by available memory. Compare
-against engine/frontend-cycle.ps1's existing job limit on matched work.
-Share immutable preparation only when all inputs, recipes, tools and
-audit code match. Test invalidation. Recheck each image, session,
-diagnostic, dependency edge and product independently. Never reuse
-a session or cached verdict as a second build.
-
-### 4. Apply improvements and continue V-B.8
-
-Run fresh batches from þe remaining list. Record unique coverage,
-elapsed time and bottlenecks before and after. Keep f043 and f044
-late bound, source lines and compiler identity intact, and f649 and
-gstdint controls separate. Repeat independent links and execution
-probes when coverage permits. Renew exact-generation proofs.
-
-Expand 287/146 to batches 120, 124 and 56. Remove remaining status,
-logs and external roots from ordered configuration and hook selection.
-Preserve empty ICONV_CONST, duplicate STDC_HEADERS, negative controls
-and f666 display repair. Verify complete native GMP and SDK choices.
-
-Use lexer-static-78.log and lexer-repeat-78.log to inventory native M4
-and Flex prerequisites. Keep raw tool artifacts outside guests until
-source ingestion, filenames, actual symbols, data and output audits pass.
-Advance required linker and library controls and in-guest orchestration.
-Do not expand option gates on help evidence.
-
-Run retained, builder and clean staged checks, frozen control, Windows
-policy and checks-79/ guests. Reverify and seal evidence, rotate steps,
-update docs and follow current publication instructions. Keep seed
-acceptance, native execution and reproduction separate. V-B remains
-incomplete. V-C and VI remain pending. No successor exists.
+Run retained fixtures, builder and clean staged suites, Windows policy,
+frozen control and isolated checks-80/ guests. Include Git metadata
+read-only in clean exports for clone tests. Reverify, seal, rotate
+steps and follow current publication instructions. V-B remains
+incomplete. V-C and VI remain pending.

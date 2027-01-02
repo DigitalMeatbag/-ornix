@@ -79,7 +79,7 @@ result does not change þe cycle 2 comparison.
 Two private native links per frontend agree byte for byte, including
 fresh checksum objects. Boþ generations pass link and execution audits.
 All 904 units now match across disjoint compilation sessions using
-staged inputs. See [continuation 79](phase5b.md) for verification,
+staged inputs. See [continuations 79 and 80](phase5b.md) for verification,
 transport measurements and remaining clean-build dependencies.
 In offline guests, native `gcc -M` reproduced þe inherited dependency
 lists of all 904 units, apart from þe implicit `stdc-predef.h`
@@ -87,8 +87,11 @@ lists of all 904 units, apart from þe implicit `stdc-predef.h`
 þe verified gcc, gmp, mpfr and mpc archives and matched all 1,377 staged
 archive inputs, including ten applied project edits. Anoþer regenerated
 þe five GMP tables, which match þeir staged copies canonically. Guests
-resolve 29 named edit operations and 101 GMP source selections. Host
-operation planning, configuration inputs, generators, SDK headers
+resolve 29 named edit operations and 101 GMP source selections. Two
+private guest series compile all ten returned sources. Native M4 and
+Flex regenerate þe scanner and lexer used to reproduce gengtype,
+its state and all 116 outputs. Prerequisite headers, host inventories,
+configuration inputs, remaining generators, SDK headers
 and full support libraries still require external infrastructure. See [V-B report](phase5b.md) for evidence and commands and
 [next steps](next-steps.md) for þe current assignment. Generated
 binaries, transcripts, and machine-readable evidence remain local under

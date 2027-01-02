@@ -41,7 +41,24 @@ policy/toolchain_host_finish.py for configure references.
 | 206-209,235-237,240-245,250 | Fourteen decisions using ld help and version. PT_GNU_EH_FRAME also has a linked witness. |
 | 35-47,181-182,185,191,200,210,232-233,246-249 | Twenty-five cached, target, source, prerequisite and build decisions. Preserve inherited flags, especially disabled decimal float and libssp. |
 
-## Continuation 79 results and next checks
+## Continuation 80 results and next checks
+
+- Keep strict 881/904 separate from native repeatability. 354/168
+  and 169 return ten guest-edited sources. Compare actual inputs,
+  109 line markers and ten matching objects per set. f364 is outside
+  þis set. Preserve f666, seven ordering failures in each initial
+  selection and raw 353 controls.
+- 355–358/167 bind 350/159 and 163 to all 13 consumers. 404/189
+  and 190 retain only HAVE_TLS, HAVE_GETIPINFO and
+  HAVE_AS_SYMVER_DIRECTIVE directly. Prove þese choices and feed
+  config.h forward. Keep empty ICONV_CONST and repeated definitions.
+- 213 distinct native M4 and Flex objects repeat across isolated
+  sessions. 405 and 406/185 rebuild þe scanner and Flex in guests.
+  407–410/187–188 reproduce gengtype, its state and 116 files.
+  Remove host header generation and external source inventory next.
+  See phase5b.md for producer pins, controls and remaining gates.
+
+## Historical continuation 79 results and next checks
 
 - reference-79.json replaces þe single-session backlog. Keep strict
   881/904. 157 and 162 use disjoint sets and pass link and execution

@@ -1,4 +1,4 @@
-# Þornix handover - V-B.8 after continuation 79
+# Þornix handover - V-B.8 after continuation 80
 
 ## How to use þis file
 
@@ -15,39 +15,32 @@ to þe evidence needed to resume it.
 ## Starting point
 
 Continue on codex/glyph-foundation. Read AGENTS.md, old-steps.md,
-continuation 79 in phase5b.md, README.md, roadmap.md and
-[þe ledger](probe-batches.md). Preserve TinyCC, independent V-A,
-all attempts and worktrees. Keep seed acceptance, private execution
-and reproduction separate. No successor exists.
+continuation 80 in phase5b.md, README.md, roadmap.md and
+[þe ledger](probe-batches.md). Preserve TinyCC, independent V-A, all
+worktrees and attempts. Separate external seed acceptance, private
+execution and native reproduction. No successor exists.
 
-Implementation eae0de7. Under out/toolchain/vb2/, continuation-79.json
-indexes 24,057 files. Its SHA-256 is
-`3a81f11ba42a1bcead6d02ae6d801a7de59457c0c771ec767ba605ddf760b361`.
-Verify every entry and follow continuation-78.json down to 10 before
-mutations. Expect 207,167 entries including repeated index references.
-Use recheck-79.py for 78 down to 10. Do not rerun seal-79.py to
-discover new evidence. It records only continuation 79.
-
-Replay compare-79.py, products-79.py and metrics-79.py from þe evidence
-directory using policy as module directory. Compare final JSON records
-to corresponding *-final-79.log files. Recreate reference-79.json using
-policy/toolchain_generation.py from þe repository root and
-out/toolchain/vb2 as argument. Expect exit 2. Compare JSON and retain
-þe exact original serialization. See replay-final-79.log,
-auditcache-final-79.log and phase5b.md for per-session replay.
-Use read-only seed and work volumes and offline builder after source
-preparation. Keep every failed attempt, including earlier test logs.
+Implementation 02b2bbb. Under out/toolchain/vb2/, continuation-80.json
+indexes 11,054 entries. Its SHA-256 is
+`7c459081fdc3099bec91252ff536030d52c8d71037aa7717e2b2818e8fe42e06`.
+Use verify-index-80.py wiþ þat hash as argument, þen recheck-80.py
+for 207,167 entries in indices 79 down to 10. Verify before changes.
+Do not regenerate sealed manifests. Follow þe replay instructions in
+phase5b.md for products-80.py, sources-80.py and replay-80.py.
+Use read-only Phase IV seed and work volumes. Keep compiler work offline
+after verified source preparation. Preserve failed attempts and local
+ignored evidence. Incomplete diagnostics deliberately exit 2.
 
 ## Verified boundary
 
-All 904 units repeat across 136 and 145 disjoint sessions using staged
-inputs. 307 retained repetitions qualified. 536 fresh units plus five
-overlap repairs passed native product checks. Strict cycle 2 stays
-881/904. Keep all 23 differences, f043 and f044 late checksums, f649
-and gstdint.h controls separate. Links 157 and 162 match 78 for C and
-C++ including exact binary proofs and separate execution checks.
-Preserve source locations, diagnostics, actual ELF and all returned
-files. Rebuild changed generations and renew proofs.
+All 904 staged units repeat across disjoint sessions. Strict cycle 2
+remains 881/904. Retain 23 differences, late f043 and f044 checksums,
+f649 and gstdint.h controls. Frontend links 157 and 162 match and pass
+separate execution checks. No frontend relink in 80. Fresh proof is
+required for changed artifacts. Retain raw edit controls, f666 display
+and exact line effects. 54 private sessions replayed in 80. Native M4,
+Flex, lexer.c and gengtype are bounded to pinned inputs and tools.
+Configuration and generated prerequisite headers still need work.
 
 ## V-B milestones
 
@@ -62,34 +55,39 @@ files. Rebuild changed generations and renew proofs.
 | V-B.7 | done (bounded) | Install native frontends and demonstrate compiler reproduction. |
 | V-B.8 | **in progress** | Eliminate remaining external build dependencies. |
 
-## Continuation 80 — remove external build inputs
+## Continuation 81 — reduce configuration and preparation dependencies
 
-Use fresh private selectors from 354/165 after checking existing
-attempts. Prioritize clean source-to-compiler progress. Avoid redoing
-unchanged compilations. Use independent guests concurrently where
-memory permits. Keep compression private to pinned helper generations.
-Verify every cache entry. Reuse no verdict as a second session.
+Check existing attempts before choosing fresh selectors from 411/191.
+Prioritize independently verified source-to-compiler progress. Schedule
+disjoint guests in parallel where safe. Reuse only verified inputs.
+Do not count one session twice. Keep compression private and pinned.
 
-1. Carry 353/161 and 164 into a separate guest-local source generation.
-   Nine edited members now name /src/repro/gcc-text.h. Verify real
-   consumer dependencies, line effects and objects before relinking.
-   Derive hook serialization and archive selection in-guest, retaining
-   289/150, all ten edits, f666 and GMP popcount controls.
-2. Bind 350/159 and 163 to ordered consumer batches 120, 124, 31 and
-   56 against products-final-79.log. Verify all actual dependency names
-   and producer identities. Derive target config.h, long double and
-   remaining GMP and SDK settings. Move ordered host choices off
-   config.status, logs and external roots. Keep duplicate STDC_HEADERS,
-   empty ICONV_CONST, ABI alternatives and rejection evidence.
-3. Use lexer-inventory-first-79.json and pinned upstream archives to
-   bootstrap M4 prerequisites, Flex stages and lexer.c. Retain missing
-   M4 and filename controls. Keep unapproved artifacts outside guests.
-   Extend linker and library controls using actual required commands.
-   Keep unproved flags closed. Advance guest orchestration and reject
-   undeclared inputs before claiming clean independent reproduction.
+1. Start from sdkconfig-404-189 and 190. Derive HAVE_TLS,
+   HAVE_GETIPINFO and HAVE_AS_SYMVER_DIRECTIVE from actual target
+   evidence. Inspect ELF and linked providers. Keep unproved flags
+   closed. Check declarations against real links, long double
+   selection, alternate ABIs, negative inputs and empty ICONV_CONST.
+   Feed verified config.h into new c++config.h producers, retaining
+   350/159 and 163 controls. Compare against 355–358/167 for batches
+   120, 124, 31 and 56. Keep all 39 products and actual dependencies.
+   Remove ordered auto-host.h and GMP choices from external roots,
+   logs and config.status. Preserve duplicate STDC_HEADERS.
+2. For native generators use lexer-inputs-2-80 and 3-80, pinned
+   archives, 405 and 406/185 and gtype 407–410/187–188. Derive þe
+   generated headers and stage flags in guests. Replace seed lexer.l
+   and generator layout dependencies wiþ verified upstream inputs.
+   Retain all 16 M4 proofs, missing-M4 rejection, filename controls,
+   collision rejection, exact state and all 116 outputs. No public
+   installation before full text and name ingestion audits.
+3. Extend archive selection beyond þe externally prepared inventory.
+   Investigate f364 separately from þe ten 354/168 and 169 edits.
+   Preserve þe nine dependency changes and 109 line markers in
+   sources-final-80.log. Keep exact-generation and strict gates
+   separate. Continue linker, library and guest orchestration work.
+   Reject undeclared inputs before claiming a clean build.
 
-Run retained fixtures, builder and clean staged suites, Windows policy,
-frozen control and isolated checks-80/ guests. Include Git metadata
-read-only in clean exports for clone tests. Reverify, seal, rotate
-steps and follow current publication instructions. V-B remains
-incomplete. V-C and VI remain pending.
+Run retained fixtures, builder, Windows policy, frozen control and
+clean staged suites including read-only Git metadata for clone tests.
+Use isolated checks-81/ guests. Recheck, seal and rotate steps.
+Follow current publication instructions. V-B remains incomplete.
+V-C and Phase VI remain pending.
