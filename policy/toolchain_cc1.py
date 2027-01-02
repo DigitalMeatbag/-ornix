@@ -285,6 +285,15 @@ def package(base, run, source):
 
 
 def commands(source):
+    if 'lexer_native' in source:
+        from toolchain_lexer_native import steps
+        return steps(source['lexer_native'])
+    if 'lexer_links' in source:
+        from toolchain_lexer_links import steps
+        return steps(source)
+    if 'lexer_objects' in source:
+        from toolchain_lexer_objects import steps
+        return steps(source)
     if 'transport_trial' in source:
         return [['MEASURE', '/usr/bin/gcc -O2 /src/repro/measure.c -o measure', ''],
                 ['SAMPLE', 'cp /src/repro/f001.* .', 'f001.ii f001.d f001.o']]
@@ -323,7 +332,7 @@ def commands(source):
         return steps(source)
     if 'sdkconfig' in source:
         from toolchain_sdkconfig import steps
-        return steps()
+        return steps(source['sdkconfig']['number'])
     if 'cxxconfig' in source:
         from toolchain_cxxconfig import steps
         return steps(source['cxxconfig']['number'])

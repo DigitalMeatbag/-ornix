@@ -35,7 +35,7 @@ def reference(base):
     return seed['attempt_directory'], report
 
 
-def build_inputs(base, root, report):
+def build_inputs(base, root, report, scanner=None):
     prior = base + '/smallgen-139-31/inputs/'
     meta = manifest(base, 'smallgen-139-31/inputs/projections.json', HEADERS)
     files = {}
@@ -60,7 +60,10 @@ def build_inputs(base, root, report):
             raise ValueError('Changed state or generator edits')
         files['tree/gcc/' + name] = normalize(operation(raw))
     pinned(gen + 'lexer.l', GRAMMAR)
-    files['tree/gcc/lexer.c'] = normalize(pinned(gen + 'lexer.c', LEXER))
+    oracle = normalize(pinned(gen + 'lexer.c', LEXER))
+    files['tree/gcc/lexer.c'] = oracle if scanner is None else scanner
+    if files['tree/gcc/lexer.c'] != oracle:
+        raise ValueError('Changed projected scanner')
     files['version.rsp'] = tp.response_bytes([k + '=' + v for k, v in tp.VERSION_STRINGS.items()])
     for name, data in files.items():
         if name != 'libiberty.a':
@@ -87,11 +90,17 @@ def layout(root, names):
     return ('\n'.join(lines) + '\n};\n').encode()
 
 
-def execution_inputs(base, root, report):
-    run = base + '/gtype-152-43'
-    evidence = manifest(run, 'guest/gtype-audit.json', BUILD)
+GENERATORS = {
+    409: (407, 'aa5a3f15ad2760f62230b3f3aa9204af3cfe2311571b5d19ad4620f19f2ec41d'),
+    410: (408, 'c6796af5c0bbefe0d38282c8e9f6ad2ba4d1799d8cd0b93df4c18fe29c560760')}
+
+
+def execution_inputs(base, root, report, number=None):
+    build, pin = GENERATORS.get(number, (152, BUILD))
+    run = base + ('/gtype-152-43' if build == 152 else f'/gtype-{build}-187')
+    evidence = manifest(run, 'guest/gtype-audit.json', pin)
     actual, outputs = session(base, run)
-    expected, build_files = plan(base, 152)
+    expected, build_files = plan(base, build)
     if (not evidence['probe_passed'] or actual != expected or outputs['compile.log'] or
             evidence['session_sha256'] != digest(run + '/guest/acceptance.json')):
         raise ValueError('Build session changed')
@@ -114,7 +123,7 @@ def execution_inputs(base, root, report):
     for name, data in files.items():
         tp.checked(name, data)
     files['gengtype'] = binary
-    return files, dict(mode='execute', root=root, build_audit=BUILD, tool=TOOL, outputs=names,
+    return files, dict(mode='execute', root=root, build_audit=pin, tool=TOOL, outputs=names,
                        native_header=report['native_header'], inherited='generated/auto-host.h',
                        state=report['state_sha256'])
 
@@ -158,7 +167,45 @@ def execution_audit(base, run, source, outputs):
     passed = inventory and helper['passed'] and not any(logs.values()) and state['identical'] and matched == len(rows)
     return dict(accepted=False, tools_installed=False, mode='execute', probe_passed=passed,
                 state=state, matched=matched, comparisons=rows, inventory=inventory, helper=helper,
-                diagnostics=logs, build_audit=BUILD, tool=TOOL, session_sha256=digest(run + '/guest/acceptance.json'))
+                diagnostics=logs, build_audit=info['build_audit'], tool=TOOL, session_sha256=digest(run + '/guest/acceptance.json'))
+
+
+SCANNERS = {
+    407: ('lexer-405-185', '0e7e48cac33db80a4f98a84b6fb0e9a726bfb7f3474d86c7a87a64ba2ce14849'),
+    408: ('lexer-406-185', '608f4be342bbcbad6b8344d72eb99bab9629d14e931f37de2d03cb4b3ef26949')}
+
+
+def scanner_build(base, root, report, number):
+    run, pin = SCANNERS[number]
+    folder = base+'/'+run
+    audit = manifest(folder, 'guest/scanner-audit.json', pin)
+    guest = manifest(folder, 'guest/acceptance.json', audit['session'])
+    local = pinned(folder+'/guest/artifacts/lexer.c', audit['lexer'])
+    if (guest['guest_exit'] or guest['artifacts']['lexer.c'] != sha(local) or
+            digest(folder+'/guest/serial.log') != guest['transcript_sha256']):
+        raise ValueError('Changed native lexer session')
+    lines = (b'#include "bconfig.h"\n'+local).splitlines(True)
+    for i in audit['lines']:
+        line = lines[i-1]
+        if line[:6] != b'#line ' or line.count(b'"lexer.') != 1:
+            raise ValueError('Unexpected location')
+        lines[i-1] = line.replace(b'"lexer.', b'"'+root.encode()+b'/generator/lexer.')
+    files, info = build_inputs(base, root, report, b''.join(lines))
+    prior = base+'/gtype-152-43'
+    stored = manifest(prior, 'guest/gtype-audit.json', BUILD)
+    old, outputs = session(base, prior)
+    expected, inputs = plan(base, 152)
+    if (old != expected or inputs != files or not stored['probe_passed'] or
+            digest(prior+'/guest/acceptance.json') != stored['session_sha256']):
+        raise ValueError('Changed generator baseline')
+    for n in UNITS[:-1]:
+        key = n+'.o'
+        row, = [v for v in stored['artifacts'] if v['name'] == key]
+        if not row['passed'] or sha(outputs[key]) != row['sha256']:
+            raise ValueError(key)
+        files[key] = outputs[key]
+    info.update(scanner=pin, reused=BUILD)
+    return files, info
 
 
 def plan(base, number, execute=False):
@@ -167,20 +214,39 @@ def plan(base, number, execute=False):
     root, report = reference(base)
     if execute and number < 153:
         raise ValueError('Execution requires a fresh guest')
-    files, info = (execution_inputs if execute else build_inputs)(base, root, report)
+    if number in GENERATORS and execute:
+        files, info = execution_inputs(base, root, report, number)
+    elif number in SCANNERS and not execute:
+        files, info = scanner_build(base, root, report, number)
+    elif number in GENERATORS or number in SCANNERS:
+        raise ValueError('Wrong generator mode')
+    else:
+        files, info = (execution_inputs if execute else build_inputs)(base, root, report)
     installed = base + '/native-pair-2'
     source = dict(accepted=False, installation=installed, frontends=tp.native_tools(installed),
                   gtype=dict(info, number=number, index=INDEX),
                   projections=[dict(file=k, sha256=sha(v)) for k, v in sorted(files.items())])
+    if 'scanner' in info or number in GENERATORS:
+        from toolchain_pack import enable
+        files['measure.c'] = tp.MEASURE
+        source['projections'].append(dict(file='measure.c', sha256=sha(tp.MEASURE)))
+        enable(base, source, files)
     return source, files
 
 
 def steps(source):
     info = source['gtype']
     if info['mode'] == 'execute':
+        if info.get('number') in GENERATORS:
+            return [['MEASURE', '/usr/bin/gcc -O2 /src/repro/measure.c -o measure', '']] + execute_steps(info)
         return execute_steps(info)
     result = []
+    if 'scanner' in info:
+        result.append(['MEASURE', '/usr/bin/gcc -O2 /src/repro/measure.c -o measure', ''])
     for unit in UNITS:
+        if 'scanner' in info and unit != 'lexer':
+            result.append(['REUSE', 'cp /src/repro/'+unit+'.o '+unit+'.o', unit+'.o'])
+            continue
         flags = ' '.join(info['flags'])
         if unit == 'gengtype':
             # Keep __FILE__ in serialized locations equal to þe recorded build.
@@ -214,8 +280,18 @@ def audit(base, run, number, execute=False):
     artifacts = [elf_record(n + '.o', outputs[n + '.o'], 1, [], []) for n in UNITS]
     artifacts.append(elf_record('gengtype', outputs['gengtype'], 2, ['main'], []))
     deps = {}
+    if 'scanner' in actual['gtype']:
+        prior = manifest(base+'/gtype-152-43', 'guest/gtype-audit.json', BUILD)
+        if artifacts != prior['artifacts'] or sha(outputs['gengtype']) != TOOL:
+            raise ValueError('Different native generator')
     for n in UNITS:
+        if 'scanner' in actual['gtype'] and n != 'lexer':
+            if outputs[n+'.o'] != files[n+'.o']:
+                raise ValueError(n)
+            continue
         data = tp.checked(n + '.d', outputs[n + '.d'])
+        if 'scanner' in actual['gtype'] and sha(data) != prior['dependencies'][n]:
+            raise ValueError('Changed lexer dependencies')
         if ('../../tree/gcc/' + n + '.c').encode() not in data:
             raise ValueError('Missing source dependency')
         deps[n] = sha(data)

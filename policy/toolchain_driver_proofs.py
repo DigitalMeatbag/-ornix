@@ -68,7 +68,8 @@ def proofs(base, files):
             continue
         fingerprint = sha(data)
         claims, error = {}, 'No verified native driver rule'
-        if name in ('xgcc', 'g++', 'cpp', 'collect2'):
+        if (name in ('xgcc', 'g++', 'cpp', 'collect2') or
+                name == 'm4' and fingerprint == 'd24a4d1566c14b4c587565ea20fd4d3d3885cc074f4bb8c8c637caeabf238a0a'):
             source, archive_hash, member = iconv_input(base)
             scratch = tempfile.TemporaryDirectory()
             try:

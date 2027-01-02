@@ -224,6 +224,9 @@ REPEATS = {269: [449, 60, 286, 223], 270: [446, 67, 163, 411],
 
 
 def plan(base, number):
+    if number in range(359, 369):
+        from toolchain_local_sources import plan as local_plan
+        return local_plan(base, number)
     if number not in REPEATS and number not in range(len(BATCHES)):
         raise ValueError('Unknown batch')
     for file, expected in PINS.items():
@@ -451,6 +454,9 @@ def audit(base, run, number, planner=None):
                   inputs_sha256=digest(run + '/inputs/projections.json'),
                   session_sha256=digest(run + '/guest/acceptance.json'),
                   commands_sha256=digest(run + '/guest/commands.log'))
+    if 'local_sources' in source:
+        from toolchain_local_sources import compare
+        report['include_changes'] = compare(base, source, outputs)
     file = run + '/guest/source-audit.json'
     if os.access(file, os.F_OK):
         if load(file) != report:

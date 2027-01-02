@@ -110,11 +110,13 @@ PROBES = {
     'c++config.h': ('cxxconfig-284-141', 'cxxconfig', '8146b16cc92c6452a8f5dfcdfb51b2e42cabbbf834e7fd2a3b954176f0c201ae')}
 
 
-def measured(base, group=281, batch=31):
+def measured(base, group=281, batch=31, probes=None):
+    if probes is None:
+        probes = PROBES
     source, files = combined(base, group, batch)
     selection = source['consumption']
     projections = {v['file']: v for v in source['projections']}
-    for name, (producer, kind, pin) in PROBES.items():
+    for name, (producer, kind, pin) in probes.items():
         folder = producer+'/guest/'
         report = manifest(base, folder+kind+'-audit.json', pin)
         session = manifest(base, folder+'acceptance.json', report['session_sha256'])
@@ -129,5 +131,14 @@ def measured(base, group=281, batch=31):
         files[target] = files[target][:row['prefix_bytes']] + data
         projections[target]['sha256'] = sha(files[target])
         row.update(native_sha256=sha(data), projected_sha256=sha(files[target]), artifact=artifact)
-    selection['configuration']['probes'] = {k: v[2] for k, v in PROBES.items()}
+    selection['configuration']['probes'] = {k: v[2] for k, v in probes.items()}
     return source, files
+
+
+def policy_header(base, number, batch):
+    pairs = [('cxxconfig-350-159', 'c439e617535397d341ad36066a23c9dea65982c5dc4e499ee0b614a102ad45d8'),
+             ('cxxconfig-350-163', '99c24c1116df9239470db9dcb03f91e8d054b8a330fe33209ba08fc6c547602f')]
+    run, pin = pairs[(number-355) % 2]
+    probes = dict(PROBES)
+    probes['c++config.h'] = (run, 'cxxconfig', pin)
+    return measured(base, number-76, batch, probes)

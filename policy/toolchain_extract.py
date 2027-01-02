@@ -284,7 +284,7 @@ def plan(base, number):
         files[name] = data
         origins[name] = dict(kind='verified archive', sha512=record['sha512'])
     gcc = '/work/toolchain/gcc-9.5.0.tar.xz'
-    if number in (277, 286, 289, 353):
+    if number in (277, 286, 289, 353, 354):
         from toolchain_edit_replay import derive
         names = {name for (tag, name), record in members.items() if tag == 'gcc'
                  and any('edited source' in staged[k]['roles'] for k in record['files'])}
@@ -316,14 +316,14 @@ def plan(base, number):
     files['splices.txt'] = ('\n'.join(table) + '\n').encode()
     origins['select.txt'] = dict(kind='selection')
     origins['splices.txt'] = dict(kind='recorded project edits')
-    if number in (277, 286, 289, 353):
+    if number in (277, 286, 289, 353, 354):
         if (len(edits) != 10 or len(table) != 30 or sha(files['splices.txt']) !=
                 'cd0515b83e3afd3b201a2c79bc3393668fcdb0ed7a70c6b34ec30c876dd0a7ef'):
             raise ValueError('Changed owned transformation table')
         origins['splices.txt'] = dict(kind='owned project hooks', modules={
             k: digest('/repo/policy/'+k+'.py') for k in
             ('toolchain_generator', 'toolchain_gcc_inputs', 'toolchain_edit_replay')})
-    if number in (286, 289, 353):
+    if number in (286, 289, 353, 354):
         from toolchain_gmp_abi import CONFIGURE
         conf = archive_members('/work/toolchain/gmp-6.1.0.tar.bz2', {'gmp-6.1.0/configure'})['gmp-6.1.0/configure']
         if sha(conf) != CONFIGURE or conf.count(b'popcount|hamdist)  tmp_mulfunc="popham"') != 2:
@@ -340,10 +340,10 @@ def plan(base, number):
     for name in HELPERS:
         files['extract/' + name] = read_bytes('/repo/guest/extract/' + name)
         origins['extract/' + name] = dict(kind='project helper')
-    if number in (289, 353):
+    if number in (289, 353, 354):
         from toolchain_hook_plan import stage
-        stage(root, files, origins, selected, number == 353)
-    if number == 353:
+        stage(root, files, origins, selected, number in (353, 354))
+    if number in (353, 354):
         from toolchain_edit_replay import transform
         from toolchain_pack import enable
         files['gcc-text.h'] = read_bytes('/repo/guest/gcc-text.h')
@@ -364,6 +364,9 @@ def plan(base, number):
                 raise ValueError('Non-include change')
             row['local_sha256'] = sha(owned)
             row['local_canonical'] = sha(normalize(owned))
+        if number == 354:
+            from toolchain_project import stage as private_stage
+            private_stage(root, staged, files, origins)
     files['measure.c'] = MEASURE
     origins['measure.c'] = dict(kind='measurement')
     for name, data in files.items():
@@ -377,7 +380,7 @@ def plan(base, number):
                       kernel_archive_sha256=KERNEL[1]),
                   pins=dict(tp.PINS, **{INVENTORY[0]: INVENTORY[1]}),
                   projections=[dict(file=k, sha256=sha(v), origins=[origins[k]]) for k, v in sorted(files.items())])
-    if number == 353:
+    if number in (353, 354):
         enable(base, source, files)
     return source, files
 
@@ -394,17 +397,24 @@ def steps(source):
               ['EXTRACT', d + '/usr/bin/gcc -O2 ' + shared + ' -I$d/linux/lib/xz -I' + GUEST_HELPERS +
                ' $d/extract/extract.c $d/linux/lib/xz/xz_crc32.c $d/linux/lib/xz/xz_dec_stream.c'
                ' $d/linux/lib/xz/xz_dec_lzma2.c bz2.o gz.o -o extract 2>> compile.log', 'compile.log']]
-    hooks = '$d/hooks.in' if source['extract'].get('number') in (289, 353) else '$d/splices.txt'
+    hooks = '$d/hooks.in' if source['extract'].get('number') in (289, 353, 354) else '$d/splices.txt'
     selection = '$d/select.txt'
-    if source['extract'].get('number') in (286, 289, 353):
+    if source['extract'].get('number') in (286, 289, 353, 354):
         selection = 'select.txt'
         result += [['SELECTBUILD', '/usr/bin/gcc -O2 -static -no-pie /src/repro/select.c -o selectmpn', 'selectmpn'],
                    ['SELECTBAD', 'if ./selectmpn < /src/repro/invalid.in; þen exit 1; else test "$?" = 2; fi', ''],
                    ['SELECT', './selectmpn < /src/repro/requests.in > select.txt', selection]]
+    private = source['extract'].get('number') == 354
+    if private:
+        hooks = 'hooks.in'
+        result[-1] = ['SELECT', './selectmpn < /src/repro/names.in > select.txt', 'select.txt hooks.in']
     for tag, row in source['extract']['archives'].items():
         cmd = (d + './measure usage.log ' + tag + ' ./extract $d/' + row['archive'] + ' ' + row['decoder'] +
                ' ' + tag + ' ' + selection + ' ' + hooks + ' ' + tag + '.log; test -f ' + tag + '.log')
         result.append(['ARCHIVE', cmd, tag + '.log usage.log'])
+        if private and tag == 'gcc':
+            result[-1][2] += ''.join(' unit%d.c' % v['index'] for v in source['extract']['members']
+                                     if 'local_canonical' in v)
     for _, cmd, _ in result:
         if len(cmd.encode()) > 840 or normalize(cmd.encode()) != cmd.encode():
             raise ValueError(cmd)
@@ -508,9 +518,10 @@ def audit(base, run, number):
             final = got
             if 'edited_sha256' in want:
                 final = edit or {}
+                compare = 'local_canonical' if number == 354 else 'local_sha256'
                 record.update(edit_applied=bool(edit) and edit['splices'] == want['splices'],
                               edited_sha256=final.get('sha256'),
-                              edit_matched=final.get('sha256') == want.get('local_sha256', want['edited_sha256']))
+                              edit_matched=final.get('sha256') == want.get(compare, want['edited_sha256']))
             elif edit:
                 record['unexpected_edit'] = True
             record['staged'] = {}
@@ -520,9 +531,11 @@ def audit(base, run, number):
                                               canonical_matched=final.get('canonical_sha256') ==
                                               want.get('local_canonical', staged['canonical_sha256']),
                                               roles=staged['roles'], configure_link=staged.get('configure_link'))
+                if number == 354 and 'local_canonical' in want:
+                    record['staged'][file]['canonical_edit'] = final.get('sha256') == want['local_canonical']
             record['passed'] = (record['member_matched'] and record.get('edit_matched', True)
                                 and record.get('edit_applied', True) and not record.get('unexpected_edit')
-                                and all(v['raw_matched'] and v['canonical_matched']
+                                and all(v.get('canonical_edit', v['raw_matched']) and v['canonical_matched']
                                         for v in record['staged'].values()))
             members[want['index']] = record
     compile_log = outputs['compile.log'].decode(errors='replace')
@@ -542,18 +555,21 @@ def audit(base, run, number):
                   inputs_sha256=digest(run + '/inputs/projections.json'),
                   session_sha256=digest(run + '/guest/acceptance.json'),
                   commands_sha256=digest(run + '/guest/commands.log'))
-    if number == 353:
+    if number in (353, 354):
         changed = [v for v in plan_rows['members'] if 'local_sha256' in v and v['local_sha256'] != v['edited_sha256']]
         if len(changed) != 9 or compile_log or not passed:
             raise ValueError('Private include generation failed')
         report['guest_include_changes'] = [v['member'] for v in changed]
-    if number in (286, 289, 353):
+    if number in (286, 289, 353, 354):
         from toolchain_as import elf_record
         expected = ''.join(v['tag']+' '+v['member']+'\n' for v in plan_rows['members']).encode()
         helper = elf_record('selectmpn', outputs['selectmpn'], 2, ['main'], [])
         if not helper['passed'] or outputs['select.txt'] != expected or summary['configure_links'] != 101:
             raise ValueError('Changed generic mpn selection')
         report.update(selector=helper, selection_sha256=sha(expected))
+    if number == 354:
+        from toolchain_project import verify
+        verify(report, plan_rows['members'], outputs)
     file = run + '/guest/extract-audit.json'
     if os.access(file, os.F_OK):
         if load(file) != report:
